@@ -265,8 +265,10 @@ fun TorrentsScreen(
                     TabletTopBar(
                         ui = ui,
                         searchAvailable = searchAvailable,
+                        rssAvailable = rssAvailable,
                         onOpenDrawer = { scope.launch { drawerState.open() } },
                         onOpenSearch = onOpenSearch,
+                        onOpenRss = onOpenRss,
                         onRefresh = { viewModel.refresh() },
                         onSortSelect = { viewModel.setSort(it); scrollToTop() },
                         onTitleClick = scrollToTop,
@@ -394,8 +396,10 @@ fun TorrentsScreen(
 private fun TabletTopBar(
     ui: TorrentsUiState,
     searchAvailable: Boolean,
+    rssAvailable: Boolean,
     onOpenDrawer: () -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenRss: () -> Unit,
     onRefresh: () -> Unit,
     onSortSelect: (TorrentSort) -> Unit,
     onTitleClick: () -> Unit,
@@ -453,6 +457,13 @@ private fun TabletTopBar(
                     IconTooltip(stringResource(R.string.search_title)) {
                         IconButton(onClick = onOpenSearch) {
                             Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search_title))
+                        }
+                    }
+                }
+                if (rssAvailable) {
+                    IconTooltip(stringResource(R.string.rss_title)) {
+                        IconButton(onClick = onOpenRss) {
+                            Icon(Icons.Rounded.RssFeed, contentDescription = stringResource(R.string.rss_title))
                         }
                     }
                 }

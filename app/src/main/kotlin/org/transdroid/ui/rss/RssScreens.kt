@@ -43,7 +43,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RssFeed
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -111,7 +110,6 @@ private val DownloadButtonSize = 46.dp
 @Composable
 fun RssScreen(
     viewModel: RssViewModel,
-    onManageFeeds: () -> Unit,
     onAddFeed: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -182,11 +180,6 @@ fun RssScreen(
                         IconTooltip(stringResource(R.string.torrents_refresh)) {
                             IconButton(onClick = { viewModel.refresh() }) {
                                 Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.torrents_refresh))
-                            }
-                        }
-                        IconTooltip(stringResource(R.string.rss_manage_feeds)) {
-                            IconButton(onClick = onManageFeeds) {
-                                Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.rss_manage_feeds))
                             }
                         }
                     },

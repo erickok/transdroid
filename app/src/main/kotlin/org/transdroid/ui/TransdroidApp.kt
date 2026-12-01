@@ -146,7 +146,6 @@ fun TransdroidApp(
         composable(Routes.RSS) {
             RssScreen(
                 viewModel = rssViewModel,
-                onManageFeeds = { navController.navigate(Routes.SETTINGS) },
                 onAddFeed = { navController.navigate(Routes.editFeed(null)) },
                 onBack = { navController.popBackStack() },
             )
