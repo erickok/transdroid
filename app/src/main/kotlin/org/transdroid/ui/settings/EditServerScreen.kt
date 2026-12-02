@@ -306,7 +306,17 @@ private fun ConnectionSection(form: EditServerFormState) {
             placeholder = { Text(stringResource(R.string.settings_url_placeholder)) },
             leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
             singleLine = true,
-            isError = form.hostError,
+            // Host and port errors belong to fields that are hidden while the URL drives them
+            isError = form.urlError || (!form.showManualFields && form.hostError),
+            supportingText = when {
+                form.urlError -> {
+                    { Text(stringResource(R.string.settings_invalid_url)) }
+                }
+                !form.showManualFields && form.hostError -> {
+                    { Text(stringResource(R.string.settings_invalid_host)) }
+                }
+                else -> null
+            },
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
@@ -318,7 +328,12 @@ private fun ConnectionSection(form: EditServerFormState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!form.overridden) {
-            DetectedSettingsPanel(secure = form.useSsl, host = form.host, port = form.port, path = form.path)
+            if (form.urlUnparsed) {
+                // Don't show the last good values as if they came from this URL
+                DetectedSettingsPanel(secure = false, host = "", port = "", path = "")
+            } else {
+                DetectedSettingsPanel(secure = form.useSsl, host = form.host, port = form.port, path = form.path)
+            }
             TextButton(onClick = { form.toggleOverride(true) }) {
                 Text(stringResource(R.string.settings_override_parts))
                 Spacer(Modifier.width(2.dp))
@@ -506,6 +521,8 @@ private fun LocalNetworkFormSection(form: EditServerFormState) {
         },
         url = form.localUrl,
         onUrlChange = form::applyParsedLocalUrl,
+        urlError = form.localUrlError,
+        urlUnparsed = form.localUrlUnparsed,
         secure = form.localUseSsl,
         host = form.localHost,
         port = form.localPort,
@@ -671,6 +688,7 @@ internal fun parseServerUrl(raw: String): ParsedServerUrl? {
     }
     val host = uri.host?.takeIf { it.isNotBlank() } ?: return null
     val port = if (uri.port != -1) uri.port else if (hadHttps) 443 else 80
+    if (port !in 1..65535) return null
     val path = uri.rawPath.orEmpty().let { if (it.isBlank() || it == "/") "" else it }
     return ParsedServerUrl(secure = hadHttps, host = host, port = port, path = path)
 }
@@ -829,6 +847,8 @@ private fun LocalNetworkSection(
     onUseCurrentSsid: () -> Unit,
     url: String,
     onUrlChange: (String) -> Unit,
+    urlError: Boolean,
+    urlUnparsed: Boolean,
     secure: Boolean,
     host: String,
     port: String,
@@ -927,10 +947,20 @@ private fun LocalNetworkSection(
             label = { Text(stringResource(R.string.settings_local_url_label)) },
             placeholder = { Text(stringResource(R.string.settings_local_url_placeholder)) },
             leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
+            isError = urlError,
+            supportingText = if (urlError) {
+                { Text(stringResource(R.string.settings_invalid_url)) }
+            } else {
+                null
+            },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        DetectedSettingsPanel(secure = secure, host = host, port = port, path = path)
+        if (urlUnparsed) {
+            DetectedSettingsPanel(secure = false, host = "", port = "", path = "")
+        } else {
+            DetectedSettingsPanel(secure = secure, host = host, port = port, path = path)
+        }
         Text(
             stringResource(R.string.settings_local_override_login),
             style = MaterialTheme.typography.labelMedium,

@@ -250,6 +250,7 @@
     <string name="settings_testing">Testing connection…</string>
     <string name="settings_test_success">Connected to %1$s</string>
     <string name="settings_invalid_host">Enter a host name</string>
+    <string name="settings_invalid_url">Not a valid address. Check the host name and the port (1–65535).</string>
     <string name="settings_invalid_port">Enter a valid port number (1–65535)</string>
     <string name="settings_about">Transdroid %1$s — GNU GPL v3</string>
     <string name="settings_preferences">Preferences</string>

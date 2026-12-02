@@ -46,6 +46,14 @@ class EditServerFormState(existing: ServerProfile?) {
     var hostError by mutableStateOf(false)
     var portError by mutableStateOf(false)
 
+    /** The URL (or local URL) text doesn't parse right now, so host/port/path still hold older values. */
+    var urlUnparsed by mutableStateOf(false)
+    var localUrlUnparsed by mutableStateOf(false)
+
+    /** Set on save, not while typing: a half-typed "http://" shouldn't turn the field red. */
+    var urlError by mutableStateOf(false)
+    var localUrlError by mutableStateOf(false)
+
     // Single-URL-first connection entry (Transmission/qBittorrent/Deluge web UIs, and rTorrent's
     // ruTorrent-URL sub-mode): the URL is the primary input, and host/port/ssl/path are derived
     // from it. "Override individual parts" reveals those raw fields for direct editing.
@@ -104,17 +112,24 @@ class EditServerFormState(existing: ServerProfile?) {
 
     fun applyParsedUrl(raw: String) {
         url = raw
-        val parsed = parseServerUrl(raw) ?: return
+        val parsed = parseServerUrl(raw)
+        urlUnparsed = raw.isNotBlank() && parsed == null
+        urlError = false
+        if (parsed == null) return
         useSsl = parsed.secure
         host = parsed.host
         port = parsed.port.toString()
         path = parsed.path
         hostError = false
+        portError = false
     }
 
     fun applyParsedLocalUrl(raw: String) {
         localUrl = raw
-        val parsed = parseServerUrl(raw) ?: return
+        val parsed = parseServerUrl(raw)
+        localUrlUnparsed = raw.isNotBlank() && parsed == null
+        localUrlError = false
+        if (parsed == null) return
         localUseSsl = parsed.secure
         localHost = parsed.host
         localPort = parsed.port.toString()
@@ -122,7 +137,10 @@ class EditServerFormState(existing: ServerProfile?) {
     }
 
     fun toggleOverride(enabled: Boolean) {
-        if (!enabled) url = composeServerUrl(useSsl, host, port.toIntOrNull() ?: type.defaultPort, path)
+        if (!enabled) {
+            url = composeServerUrl(useSsl, host, port.toIntOrNull() ?: type.defaultPort, path)
+            urlUnparsed = false
+        }
         overridden = enabled
     }
 
@@ -136,13 +154,17 @@ class EditServerFormState(existing: ServerProfile?) {
         type = newType
         if (!overridden) {
             url = composeServerUrl(useSsl, host, port.toIntOrNull() ?: newType.defaultPort, path)
+            urlUnparsed = false
         }
     }
 
     fun changeHost(value: String) {
         host = value
         hostError = false
-        if (!overridden) url = composeServerUrl(useSsl, host, port.toIntOrNull() ?: type.defaultPort, path)
+        if (!overridden) {
+            url = composeServerUrl(useSsl, host, port.toIntOrNull() ?: type.defaultPort, path)
+            urlUnparsed = false
+        }
     }
 
     fun changePort(value: String) {
@@ -189,6 +211,8 @@ class EditServerFormState(existing: ServerProfile?) {
         if (name.isBlank()) name = daemon.type.displayName()
         hostError = false
         portError = false
+        urlUnparsed = false
+        urlError = false
     }
 
     /** Fills the form from a Xirvik auto-configuration attempt; [detectedPath] is empty on a miss. */
@@ -205,13 +229,21 @@ class EditServerFormState(existing: ServerProfile?) {
         url = composeServerUrl(true, xirvikServer.trim(), 443, detectedPath)
         if (name.isBlank()) name = "Xirvik"
         hostError = false
+        urlUnparsed = false
+        urlError = false
         xirvikExpanded = !found
     }
 
+    /**
+     * Checks the form before save or test. A URL that doesn't parse would otherwise keep the host,
+     * port and path from before it was edited, and save those as if nothing was wrong.
+     */
     fun validate(): Boolean {
         hostError = host.isBlank()
         portError = port.toIntOrNull() !in 1..65535
-        return !hostError && !portError
+        urlError = showUrlSection && !overridden && urlUnparsed
+        localUrlError = localNetworkEnabled && localUrlUnparsed
+        return !hostError && !portError && !urlError && !localUrlError
     }
 
     fun toProfile(id: String) = ServerProfile(
@@ -265,6 +297,8 @@ class EditServerFormState(existing: ServerProfile?) {
                     localSsidDraft = string(); localHost = string(); localPort = string(); localUseSsl = bool()
                     localPath = string(); localUsername = string(); localPassword = string(); localUrl = string()
                     xirvikExpanded = bool(); xirvikServer = string(); xirvikUser = string(); xirvikPass = string()
+                    urlUnparsed = url.isNotBlank() && parseServerUrl(url) == null
+                    localUrlUnparsed = localUrl.isNotBlank() && parseServerUrl(localUrl) == null
                 }
             },
         )
