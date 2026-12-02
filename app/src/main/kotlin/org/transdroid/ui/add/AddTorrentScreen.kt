@@ -63,7 +63,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,7 +108,7 @@ fun AddTorrentScreen(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
-    val initialIsFile = initialUrl.startsWith("content:") || initialUrl.startsWith("file:")
+    val initialIsFile = initialUrl.startsWith("content:")
     var url by rememberSaveable { mutableStateOf(if (initialIsFile) "" else initialUrl) }
     var fileUri by rememberSaveable { mutableStateOf(if (initialIsFile) initialUrl else null) }
     var invalidInput by rememberSaveable { mutableStateOf(false) }
@@ -120,13 +119,6 @@ fun AddTorrentScreen(
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiError?>(null) }
     var fileReadFailed by remember { mutableStateOf(false) }
-
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            fileUri = uri.toString()
-            invalidInput = false
-        }
-    }
 
     fun submit() {
         val pickedFile = fileUri
@@ -163,12 +155,15 @@ fun AddTorrentScreen(
         }
     }
 
-    // With a single configured server there is nothing to choose: a picked or opened
-    // .torrent file is added right away instead of asking for another confirming tap.
-    // (The paused checkbox sits above the picker, so that choice still comes first.)
-    LaunchedEffect(fileUri, ui.profileCount) {
-        if (fileUri != null && ui.profileCount == 1 && !submitting && error == null && !fileReadFailed) {
-            submit()
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            fileUri = uri.toString()
+            invalidInput = false
+            // With a single configured server there is nothing to choose: a file the user just
+            // picked here is added right away instead of asking for another confirming tap. (The
+            // paused checkbox sits above the picker, so that choice still comes first.) A file
+            // opened from another app always waits for the Add tap: any app can send one.
+            if (ui.profileCount == 1 && !submitting) submit()
         }
     }
 

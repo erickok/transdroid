@@ -86,7 +86,9 @@ class MainActivity : ComponentActivity() {
     /** Pulls a magnet link, torrent URL or .torrent content URI out of VIEW/SEND intents. */
     private fun extractTorrentUrl(intent: Intent?): String? = when (intent?.action) {
         Intent.ACTION_VIEW -> intent.dataString?.takeIf {
-            it.startsWith("magnet:") || it.startsWith("content:") || it.startsWith("file:")
+            // Not file: - no app targeting Android 7+ can send one, and this app has no storage
+            // access, so the only file: paths it could read are its own private files
+            it.startsWith("magnet:") || it.startsWith("content:")
         }
         Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf {
             it.startsWith("magnet:") || it.startsWith("http://") || it.startsWith("https://")
