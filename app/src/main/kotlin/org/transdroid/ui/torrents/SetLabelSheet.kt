@@ -86,11 +86,14 @@ fun SetLabelSheet(
     onDismiss: () -> Unit,
     /** Replaces the "for <torrent name>" line, e.g. for several selected torrents. */
     subtitle: String? = null,
+    /** The selected torrents have different labels: tick nothing until the user picks one. */
+    mixedLabels: Boolean = false,
     // Fully expanded right away, so the action buttons at the bottom are visible without dragging
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
     var filterText by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(currentLabel) }
+    var picked by remember { mutableStateOf(!mixedLabels) }
     val trimmedFilter = filterText.trim()
     val matches = availableLabels.filter { it.contains(trimmedFilter, ignoreCase = true) }
     val exactMatch = availableLabels.any { it.equals(trimmedFilter, ignoreCase = true) }
@@ -128,8 +131,8 @@ fun SetLabelSheet(
                         icon = Icons.AutoMirrored.Rounded.LabelOff,
                         name = stringResource(R.string.drawer_no_label),
                         count = null,
-                        selected = selected == null,
-                        onClick = { selected = null; filterText = "" },
+                        selected = picked && selected == null,
+                        onClick = { selected = null; picked = true; filterText = "" },
                     )
                 }
             }
@@ -138,8 +141,8 @@ fun SetLabelSheet(
                     dotColor = labelHue(label).dot,
                     name = label,
                     count = countForLabel(label),
-                    selected = selected == label,
-                    onClick = { selected = label; filterText = "" },
+                    selected = picked && selected == label,
+                    onClick = { selected = label; picked = true; filterText = "" },
                 )
             }
             if (trimmedFilter.isNotEmpty() && !exactMatch) {
@@ -153,6 +156,7 @@ fun SetLabelSheet(
                         selected = false,
                         onClick = {
                             selected = trimmedFilter
+                            picked = true
                             filterText = ""
                         },
                     )
@@ -166,7 +170,7 @@ fun SetLabelSheet(
         ) {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.details_cancel)) }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = {
+            Button(enabled = picked || trimmedFilter.isNotEmpty(), onClick = {
                 // Whatever is still typed wins over a previous row tap - so typing a brand-new
                 // name and tapping this button directly creates it, without first requiring a
                 // separate tap on the "Create …" row below.

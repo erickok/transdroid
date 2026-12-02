@@ -199,15 +199,19 @@ fun TorrentsScreen(
     val chosen = ui.selectedTorrents
     if (chosen.isEmpty()) bulkDialog = null
     when (bulkDialog) {
-        BulkAction.LABEL -> SetLabelSheet(
-            torrentName = chosen.first().name,
-            currentLabel = chosen.map { it.labels.firstOrNull() }.distinct().singleOrNull(),
-            availableLabels = ui.availableLabels,
-            countForLabel = ui::countForLabel,
-            onSetLabel = { label -> viewModel.setLabelSelected(label); bulkDialog = null },
-            onDismiss = { bulkDialog = null },
-            subtitle = if (chosen.size > 1) stringResource(R.string.selection_subtitle, chosen.size) else null,
-        )
+        BulkAction.LABEL -> {
+            val labels = chosen.map { it.labels.firstOrNull() }.distinct()
+            SetLabelSheet(
+                torrentName = chosen.first().name,
+                currentLabel = labels.singleOrNull(),
+                mixedLabels = labels.size > 1,
+                availableLabels = ui.availableLabels,
+                countForLabel = ui::countForLabel,
+                onSetLabel = { label -> viewModel.setLabelSelected(label); bulkDialog = null },
+                onDismiss = { bulkDialog = null },
+                subtitle = if (chosen.size > 1) stringResource(R.string.selection_subtitle, chosen.size) else null,
+            )
+        }
         BulkAction.MOVE -> SetLocationSheet(
             torrentName = chosen.first().name,
             currentLocation = chosen.map { it.downloadDir.orEmpty() }.distinct().singleOrNull().orEmpty(),
