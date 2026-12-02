@@ -664,8 +664,9 @@ internal fun parseServerUrl(raw: String): ParsedServerUrl? {
     val uri = try {
         URI(withScheme)
     } catch (e: Exception) {
-        // Never log the raw URL itself - a pasted server URL can embed credentials.
-        ErrorLog.log("EditServer", "Failed to parse server URL", e)
+        // Never log the raw URL itself - a pasted server URL can embed credentials, and
+        // URISyntaxException's message quotes the whole input, so only its type is logged.
+        ErrorLog.log("EditServer", "Failed to parse server URL (${e.javaClass.simpleName})")
         return null
     }
     val host = uri.host?.takeIf { it.isNotBlank() } ?: return null

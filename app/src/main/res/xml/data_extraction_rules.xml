@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Server profiles hold credentials encrypted with a device-bound Keystore key; the key does
-     not survive backup/transfer, so the blob is useless elsewhere and must not leave the device. -->
+     not survive backup/transfer, so the blob is useless elsewhere and must not leave the device.
+     The error log stays on the device too: it is shared only on purpose, via "Send error report". -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="datastore/server_profiles.bin" />
+        <exclude domain="file" path="errorlog.txt" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/server_profiles.bin" />
+        <exclude domain="file" path="errorlog.txt" />
     </device-transfer>
 </data-extraction-rules>

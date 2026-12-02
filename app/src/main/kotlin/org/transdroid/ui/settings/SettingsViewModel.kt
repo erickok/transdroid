@@ -344,7 +344,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 // A mistyped passphrase is routine user input, not an app fault - not logged.
                 RestoreResult.WrongPassphrase
             } catch (e: Exception) {
-                ErrorLog.log("Settings", "Backup restore failed", e)
+                // Only the type: a JSON decoding message quotes the decrypted backup, credentials and all
+                ErrorLog.log("Settings", "Backup restore failed (${e.javaClass.simpleName})")
                 RestoreResult.InvalidFile
             }
             onResult(result)
