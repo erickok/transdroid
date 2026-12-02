@@ -90,14 +90,16 @@ class FinishedTorrentsWorker(
     }
 
     private suspend fun checkFinished(container: AppContainer, profile: ServerProfile, torrents: List<Torrent>) {
-        val previouslyUnfinished = container.settingsRepository.unfinishedTorrentIds(profile.id).first()
-        val newlyFinished = torrents.filter { it.isFinished && it.id in previouslyUnfinished }
-        if (newlyFinished.isNotEmpty()) {
-            notifyFinished(newlyFinished.map { it.name })
+        // An empty list can be a server mid-restart; storing it would announce every finished torrent next time
+        if (torrents.isEmpty()) return
+        val previouslyFinished = container.settingsRepository.finishedTorrentIds(profile.id).first()
+        val finished = newlyFinished(torrents, previouslyFinished)
+        if (finished.isNotEmpty()) {
+            notifyFinished(finished.map { it.name })
         }
-        container.settingsRepository.setUnfinishedTorrentIds(
+        container.settingsRepository.setFinishedTorrentIds(
             profile.id,
-            torrents.filterNot { it.isFinished }.map { it.id }.toSet(),
+            torrents.filter { it.isFinished }.map { it.id }.toSet(),
         )
     }
 
@@ -127,7 +129,10 @@ class FinishedTorrentsWorker(
             .setContentIntent(tapIntent)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        // A new id per batch, so it doesn't replace an earlier batch the user hasn't seen yet.
+        // Checks run at least 15 minutes apart, so seconds never collide.
+        val id = (System.currentTimeMillis() / 1000).toInt()
+        NotificationManagerCompat.from(context).notify(id, notification)
     }
 
     private fun ensureChannel(context: Context) {
@@ -142,9 +147,15 @@ class FinishedTorrentsWorker(
     }
 
     companion object {
+        /**
+         * Torrents finished now that weren't on the last check, including ones added and finished
+         * in between. Nothing on the very first check ([previouslyFinished] null): that only sets the baseline.
+         */
+        internal fun newlyFinished(torrents: List<Torrent>, previouslyFinished: Set<String>?): List<Torrent> =
+            if (previouslyFinished == null) emptyList() else torrents.filter { it.isFinished && it.id !in previouslyFinished }
+
         private const val WORK_NAME = "finished_torrents_check"
         private const val CHANNEL_ID = "torrents_finished"
-        private const val NOTIFICATION_ID = 1
 
         /** Idempotent; safe to call on every app start. */
         fun schedule(context: Context) {

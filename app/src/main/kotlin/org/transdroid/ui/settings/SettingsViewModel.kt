@@ -117,6 +117,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             val wasActive = container.settingsRepository.activeServerId.first() == profileId
             container.profilesRepository.delete(profileId)
+            container.settingsRepository.forgetServer(profileId)
             if (wasActive) container.settingsRepository.setActiveServer(null)
         }
     }

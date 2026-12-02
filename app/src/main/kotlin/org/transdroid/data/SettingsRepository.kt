@@ -172,21 +172,40 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    /** Ids of torrents seen unfinished on the last background check, per server profile. */
-    fun unfinishedTorrentIds(profileId: String): Flow<Set<String>> =
-        context.settingsDataStore.data.map { it[unfinishedKey(profileId)] ?: emptySet() }
+    /**
+     * Ids of torrents seen finished on the last background check, per server profile; null
+     * before the first check, so torrents finished long ago aren't all announced at once.
+     */
+    fun finishedTorrentIds(profileId: String): Flow<Set<String>?> =
+        context.settingsDataStore.data.map { it[finishedKey(profileId)] }
 
-    suspend fun setUnfinishedTorrentIds(profileId: String, ids: Set<String>) {
-        context.settingsDataStore.edit { it[unfinishedKey(profileId)] = ids }
+    suspend fun setFinishedTorrentIds(profileId: String, ids: Set<String>) {
+        context.settingsDataStore.edit {
+            it[finishedKey(profileId)] = ids
+            // Replaced by the finished ids; remove what older versions stored
+            it.remove(stringSetPreferencesKey("unfinished_ids_$profileId"))
+        }
     }
 
-    private fun unfinishedKey(profileId: String) = stringSetPreferencesKey("unfinished_ids_$profileId")
+    private fun finishedKey(profileId: String) = stringSetPreferencesKey("finished_ids_$profileId")
+
+    /** Drops everything stored for a deleted server, so its keys don't linger forever. */
+    suspend fun forgetServer(profileId: String) {
+        context.settingsDataStore.edit {
+            it.remove(filterStatusKey(profileId))
+            it.remove(filterLabelsKey(profileId))
+            it.remove(filterTrackersKey(profileId))
+            it.remove(finishedKey(profileId))
+            it.remove(stringSetPreferencesKey("unfinished_ids_$profileId"))
+            it.remove(recentLocationsKey(profileId))
+        }
+    }
 
     /**
      * Download locations the user has previously typed or picked when adding a torrent to this
      * server, most-recently-used first - shown on the add-torrent screen as quick-pick chips so a
      * full path rarely needs retyping. A plain delimited string (not a string set) because, unlike
-     * [unfinishedTorrentIds], the order itself is the point.
+     * [finishedTorrentIds], the order itself is the point.
      */
     fun recentDownloadLocations(profileId: String): Flow<List<String>> =
         context.settingsDataStore.data.map { prefs ->
