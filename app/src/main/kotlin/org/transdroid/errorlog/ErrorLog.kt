@@ -18,19 +18,30 @@ package org.transdroid.errorlog
 
 import android.content.Context
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 /**
  * A small capped on-device error log, backed by a flat file so recent entries survive process
  * death (crashes included). Each [append] is one "entry" - a multi-line crash dump still only
- * costs one slot, so a single crash can't evict the rest of the history. No Android dependency,
- * so this is unit-testable with a plain [File].
+ * costs one slot, so a single crash can't evict the rest of the history. An entry that repeats
+ * the previous one (say, every poll while a server is offline) only bumps a counter on that
+ * entry. File writes go through [writer]; [appendNow] writes before returning, for crashes.
+ * No Android dependency, so this is unit-testable with a plain [File].
  */
-internal class ErrorLogStore(private val file: File, private val maxEntries: Int = 200) {
+internal class ErrorLogStore(
+    private val file: File,
+    private val maxEntries: Int = 200,
+    private val writer: Executor = Executor { it.run() },
+) {
 
     private val entries = ArrayDeque<String>()
+    private var lastBody: String? = null
+    private var lastFirst = ""
+    private var repeats = 0
+    private var writePending = false
 
     init {
         try {
@@ -47,19 +58,50 @@ internal class ErrorLogStore(private val file: File, private val maxEntries: Int
         }
     }
 
+    /** Adds "[timestamp] [body]", or counts it on the previous entry when [body] is the same. */
     @Synchronized
-    fun append(entry: String) {
-        entries.addLast(entry)
-        trim()
+    fun append(timestamp: String, body: String) {
+        add(timestamp, body)
+        if (!writePending) {
+            writePending = true
+            writer.execute { write() }
+        }
+    }
+
+    /** Like [append], but on disk before it returns - the process may be about to die. */
+    @Synchronized
+    fun appendNow(timestamp: String, body: String) {
+        add(timestamp, body)
+        write()
+    }
+
+    @Synchronized
+    fun entries(): List<String> = entries.toList()
+
+    private fun add(timestamp: String, body: String) {
+        if (body == lastBody && entries.isNotEmpty()) {
+            repeats++
+            entries[entries.lastIndex] = "$lastFirst (repeated $repeats more ${if (repeats == 1) "time" else "times"}, last at $timestamp)"
+        } else {
+            lastBody = body
+            lastFirst = "$timestamp $body"
+            repeats = 0
+            entries.addLast(lastFirst)
+            trim()
+        }
+    }
+
+    // Always writes the current entries under the lock, so an older pending write can't land
+    // after a newer one (a crash entry included).
+    @Synchronized
+    private fun write() {
+        writePending = false
         try {
             file.writeText(entries.joinToString(ENTRY_SEPARATOR))
         } catch (e: Exception) {
             // Logging must never itself throw.
         }
     }
-
-    @Synchronized
-    fun entries(): List<String> = entries.toList()
 
     private fun trim() {
         while (entries.size > maxEntries) entries.removeFirst()
@@ -86,26 +128,26 @@ internal class ErrorLogStore(private val file: File, private val maxEntries: Int
 object ErrorLog {
 
     private var store: ErrorLogStore? = null
-    private val timestampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+    private val timestampFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
     fun init(context: Context) {
         if (store != null) return
-        store = ErrorLogStore(File(context.filesDir, "errorlog.txt"))
+        // Callers are mostly on the main thread; keep the file write off it
+        store = ErrorLogStore(File(context.filesDir, "errorlog.txt"), writer = Executors.newSingleThreadExecutor())
     }
 
     /** One compact entry for a regular caught exception - no stack trace. */
     fun log(tag: String, message: String, throwable: Throwable? = null) {
         val suffix = throwable?.let { " (${it.javaClass.simpleName}: ${it.message})" }.orEmpty()
-        store?.append("${timestamp()} $tag: $message$suffix")
+        store?.append(timestamp(), "$tag: $message$suffix")
     }
 
-    /** One entry for an uncaught crash: a header plus every stack frame, mirroring Transdroid 2's crash log. */
+    /** One entry for an uncaught crash: the full stack trace, "Caused by" parts included. */
     fun logCrash(throwable: Throwable) {
-        val frames = throwable.stackTrace.joinToString("\n") { "  at $it" }
-        store?.append("${timestamp()} FATAL: $throwable\n$frames")
+        store?.appendNow(timestamp(), "FATAL: ${throwable.stackTraceToString().trimEnd()}")
     }
 
     fun entries(): List<String> = store?.entries().orEmpty()
 
-    private fun timestamp(): String = timestampFormat.format(Date())
+    private fun timestamp(): String = LocalDateTime.now().format(timestampFormat)
 }

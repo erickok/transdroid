@@ -19,6 +19,7 @@ package org.transdroid.errorlog
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -42,42 +43,78 @@ class ErrorLogStoreTest {
     @Test
     fun keepsEntriesInOrderUnderTheCap() {
         val store = ErrorLogStore(file, maxEntries = 5)
-        store.append("one")
-        store.append("two")
-        store.append("three")
+        store.append("t", "one")
+        store.append("t", "two")
+        store.append("t", "three")
 
-        assertEquals(listOf("one", "two", "three"), store.entries())
+        assertEquals(listOf("t one", "t two", "t three"), store.entries())
     }
 
     @Test
     fun evictsTheOldestEntryFirstOnceOverTheCap() {
         val store = ErrorLogStore(file, maxEntries = 3)
-        store.append("one")
-        store.append("two")
-        store.append("three")
-        store.append("four")
+        store.append("t", "one")
+        store.append("t", "two")
+        store.append("t", "three")
+        store.append("t", "four")
 
-        assertEquals(listOf("two", "three", "four"), store.entries())
+        assertEquals(listOf("t two", "t three", "t four"), store.entries())
     }
 
     @Test
     fun aMultiLineCrashDumpCountsAsASingleEntry() {
         val store = ErrorLogStore(file, maxEntries = 2)
-        store.append("one")
-        store.append("crash header\n  at Foo.bar\n  at Baz.qux")
+        store.append("t", "one")
+        store.append("t", "crash header\n  at Foo.bar\n  at Baz.qux")
 
-        assertEquals(listOf("one", "crash header\n  at Foo.bar\n  at Baz.qux"), store.entries())
+        assertEquals(listOf("t one", "t crash header\n  at Foo.bar\n  at Baz.qux"), store.entries())
     }
 
     @Test
     fun persistsAcrossReconstructionSurvivingASimulatedProcessRestart() {
         val first = ErrorLogStore(file, maxEntries = 5)
-        first.append("one")
-        first.append("two")
+        first.append("t", "one")
+        first.append("t", "two")
 
         val second = ErrorLogStore(file, maxEntries = 5)
 
-        assertEquals(listOf("one", "two"), second.entries())
+        assertEquals(listOf("t one", "t two"), second.entries())
+    }
+
+    @Test
+    fun aRepeatOfThePreviousEntryOnlyCountsUp() {
+        val store = ErrorLogStore(file, maxEntries = 5)
+        store.append("10:00:00", "Daemon: offline")
+        store.append("10:00:05", "Daemon: offline")
+        store.append("10:00:10", "Daemon: offline")
+
+        assertEquals(listOf("10:00:00 Daemon: offline (repeated 2 more times, last at 10:00:10)"), store.entries())
+        assertEquals(store.entries(), ErrorLogStore(file, maxEntries = 5).entries())
+    }
+
+    @Test
+    fun theSameLineAfterAnotherOneIsANewEntry() {
+        val store = ErrorLogStore(file, maxEntries = 5)
+        store.append("1", "offline")
+        store.append("2", "other")
+        store.append("3", "offline")
+
+        assertEquals(listOf("1 offline", "2 other", "3 offline"), store.entries())
+    }
+
+    @Test
+    fun appendWaitsForTheWriterButACrashEntryIsWrittenAtOnce() {
+        val queued = mutableListOf<Runnable>()
+        val store = ErrorLogStore(file, maxEntries = 5, writer = { queued += it })
+        store.append("1", "offline")
+        assertFalse(file.exists())
+
+        store.appendNow("2", "FATAL: boom")
+        assertEquals(listOf("1 offline", "2 FATAL: boom"), ErrorLogStore(file, maxEntries = 5).entries())
+
+        // The late queued write still writes everything, so it can't drop the crash entry
+        queued.forEach { it.run() }
+        assertEquals(listOf("1 offline", "2 FATAL: boom"), ErrorLogStore(file, maxEntries = 5).entries())
     }
 
     @Test
