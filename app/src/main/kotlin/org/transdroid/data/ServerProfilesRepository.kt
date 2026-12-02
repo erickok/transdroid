@@ -51,24 +51,30 @@ class ServerProfilesRepository(context: Context, cipher: ProfilesCipher = Keysto
         produceFile = { context.dataStoreFile(FILE_NAME) },
     )
 
-    /**
-     * The store's data, retrying briefly when the Keystore is transiently unavailable.
-     * If it stays broken past the retries, fall back to an empty view instead of letting
-     * the exception crash every collector — the data on disk is untouched and reappears
-     * once the Keystore recovers (typically next app start).
-     */
-    private val data: Flow<ProfilesData> = dataStore.data
+    /** The store's data, retrying briefly when the Keystore is transiently unavailable. */
+    private val retriedData: Flow<ProfilesData> = dataStore.data
         .retryWhen { cause, attempt ->
             (cause is IOException && attempt < 3).also { retrying -> if (retrying) delay(250 * (attempt + 1)) }
         }
+
+    /**
+     * If the store stays broken past the retries, fall back to an empty view instead of letting
+     * the exception crash every collector — the data on disk is untouched and reappears
+     * once the Keystore recovers (typically next app start).
+     */
+    private val data: Flow<ProfilesData> = retriedData
         .catch { cause ->
             if (cause is IOException) emit(ProfilesData()) else throw cause
         }
 
     val profiles: Flow<List<ServerProfile>> = data.map { it.profiles }
 
-    /** A snapshot of everything in the store, for backup export. */
-    suspend fun currentData(): ProfilesData = data.first()
+    /**
+     * A snapshot of everything in the store, for backup export. Throws [IOException] when the
+     * store can't be read, rather than the empty fallback: that would export a valid-looking
+     * backup with no servers in it.
+     */
+    suspend fun currentData(): ProfilesData = retriedData.first()
 
     /** Replaces the entire store with restored backup contents. */
     suspend fun replaceData(newData: ProfilesData) {

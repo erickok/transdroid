@@ -373,6 +373,7 @@
     <string name="backup_import_confirm">Import</string>
     <string name="backup_export_done">Backup saved</string>
     <string name="backup_export_failed">Could not write the backup file</string>
+    <string name="backup_export_unreadable">Could not read your settings, so no backup was made. Restart the app and try again.</string>
     <string name="backup_wrong_passphrase">Wrong passphrase for this backup</string>
     <string name="backup_invalid_file">That is not a readable Transdroid backup file</string>
     <string name="backup_restored">Restored %1$d server(s)</string>

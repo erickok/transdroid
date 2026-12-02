@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.io.IOException
 import java.util.UUID
 import javax.crypto.AEADBadTagException
 import kotlinx.coroutines.CancellationException
@@ -313,9 +314,16 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** Serializes and encrypts the whole settings store with the given passphrase. */
-    fun createBackup(passphrase: String, onReady: (ByteArray) -> Unit) {
+    /** [onReady] gets null when the settings can't be read right now (Keystore unavailable). */
+    fun createBackup(passphrase: String, onReady: (ByteArray?) -> Unit) {
         viewModelScope.launch {
-            val data = container.profilesRepository.currentData()
+            val data = try {
+                container.profilesRepository.currentData()
+            } catch (e: IOException) {
+                ErrorLog.log("Settings", "Backup export could not read settings (${e.javaClass.simpleName})")
+                onReady(null)
+                return@launch
+            }
             val bytes = withContext(Dispatchers.Default) {
                 BackupCrypto.encrypt(
                     backupJson.encodeToString(ProfilesData.serializer(), data).encodeToByteArray(),

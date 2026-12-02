@@ -137,6 +137,7 @@ fun SettingsScreen(
     var importUri by remember { mutableStateOf<Uri?>(null) }
     val exportWrittenMessage = stringResource(R.string.backup_export_done)
     val exportFailedMessage = stringResource(R.string.backup_export_failed)
+    val exportUnreadableMessage = stringResource(R.string.backup_export_unreadable)
     val restoreWrongPassphrase = stringResource(R.string.backup_wrong_passphrase)
     val restoreInvalid = stringResource(R.string.backup_invalid_file)
     val restoredTemplate = stringResource(R.string.backup_restored)
@@ -508,8 +509,12 @@ fun SettingsScreen(
             onConfirm = { passphrase ->
                 showExportDialog = false
                 viewModel.createBackup(passphrase) { bytes ->
-                    pendingBackup = bytes
-                    exportCreator.launch("transdroid-backup.tdbk")
+                    if (bytes == null) {
+                        scope.launch { snackbarHostState.showSnackbar(exportUnreadableMessage) }
+                    } else {
+                        pendingBackup = bytes
+                        exportCreator.launch("transdroid-backup.tdbk")
+                    }
                 }
             },
         )
