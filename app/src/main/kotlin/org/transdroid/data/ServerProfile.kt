@@ -122,7 +122,11 @@ data class RssFeed(
     val excludeFilter: String = "",
 ) {
     val displayName: String
-        get() = name.ifBlank { url }
+        get() = name.ifBlank { host }
+
+    /** Private tracker feed URLs carry the user's passkey, so only the host is shown; see [displayHost]. */
+    val host: String
+        get() = displayHost(url)
 
     /** Whether the filters hide anything; matches how [RssFilter] applies them. */
     val hasFilters: Boolean
@@ -156,8 +160,19 @@ data class SearchProviderConfig(
     val password: String = "",
 ) {
     val displayName: String
-        get() = name.ifBlank { url }
+        get() = name.ifBlank { host }
+
+    /** A pasted URL may hold an API key or passkey, so only the host is shown; see [displayHost]. */
+    val host: String
+        get() = displayHost(url)
 }
+
+/**
+ * Just the host (and port) of [url], for showing on screen: no path, query or login before the
+ * host, which is where passkeys and API keys sit in feed and indexer URLs.
+ */
+internal fun displayHost(url: String): String =
+    url.trim().substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
 
 /** Root object stored in the encrypted profiles DataStore. */
 @Serializable

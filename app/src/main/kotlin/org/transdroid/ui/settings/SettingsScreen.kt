@@ -289,7 +289,7 @@ fun SettingsScreen(
                             SettingsRow(
                                 icon = Icons.Rounded.RssFeed,
                                 title = feed.displayName,
-                                subtitle = feed.url,
+                                subtitle = feed.host,
                                 // Like the servers above: a tap edits (its items are on the RSS screen)
                                 onClick = { onEditFeed(feed.id) },
                                 trailing = {
@@ -316,7 +316,7 @@ fun SettingsScreen(
                             SettingsRow(
                                 icon = Icons.Rounded.Search,
                                 title = provider.displayName,
-                                subtitle = provider.url,
+                                subtitle = provider.host,
                                 onClick = { onEditSearchIndexer(provider.id) },
                             )
                         }

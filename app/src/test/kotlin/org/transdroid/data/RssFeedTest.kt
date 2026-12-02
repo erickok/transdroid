@@ -56,4 +56,20 @@ class RssFeedTest {
         // A space is a word, as the filter applies it
         assertTrue(feed.copy(includeFilter = "", excludeFilter = " ").hasFilters)
     }
+
+    @Test
+    fun aFeedWithoutANameShowsOnlyItsHostNeverThePasskey() {
+        val unnamed = feed.copy(name = "", url = "https://tracker.example.org:8443/rss/download?passkey=s3cret&cat=5")
+        assertEquals("tracker.example.org:8443", unnamed.displayName)
+        assertEquals("tracker.example.org", unnamed.copy(url = " https://user:pw@tracker.example.org/s3cret/rss.xml").host)
+        assertEquals("tracker.example.org", unnamed.copy(url = "tracker.example.org/s3cret/rss").host)
+        assertEquals("Shows", feed.displayName)
+    }
+
+    @Test
+    fun anIndexerWithoutANameShowsOnlyItsHostNeverTheApiKey() {
+        val indexer = SearchProviderConfig(id = "i", name = "", url = "https://jackett.example.org/api/v2.0/indexers/all/results/torznab?apikey=s3cret")
+        assertEquals("jackett.example.org", indexer.displayName)
+        assertEquals("Jackett", indexer.copy(name = "Jackett").displayName)
+    }
 }
