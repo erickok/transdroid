@@ -80,19 +80,36 @@ class TransmissionAdapter(
     override suspend fun listTorrents(): List<Torrent> =
         torrentGet(TorrentInfo.serializer(), TORRENT_FIELDS, torrentId = null).map { it.toTorrent() }
 
-    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?) {
-        request("torrent-add") {
-            put("filename", url)
+    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) {
+        addTorrent(startPaused, downloadLocation, label) { put("filename", url) }
+    }
+
+    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?, label: String?) {
+        addTorrent(startPaused, downloadLocation, label) { put("metainfo", Base64.getEncoder().encodeToString(contents)) }
+    }
+
+    /**
+     * torrent-add only takes `labels` from Transmission 4.0 (rpc 17), while torrent-set has it
+     * since 3.00 (rpc 16), so the label is always set in a follow-up call on the returned id.
+     */
+    private suspend fun addTorrent(
+        startPaused: Boolean,
+        downloadLocation: String?,
+        label: String?,
+        source: JsonObjectBuilder.() -> Unit,
+    ) {
+        val added = request("torrent-add", TorrentAddArguments.serializer()) {
+            source()
             if (startPaused) put("paused", true)
             if (!downloadLocation.isNullOrBlank()) put("download-dir", downloadLocation)
         }
-    }
-
-    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?) {
-        request("torrent-add") {
-            put("metainfo", Base64.getEncoder().encodeToString(contents))
-            if (startPaused) put("paused", true)
-            if (!downloadLocation.isNullOrBlank()) put("download-dir", downloadLocation)
+        if (label.isNullOrBlank()) return
+        val id = (added?.added ?: added?.duplicate)?.id
+            ?: throw DaemonException.LabelNotSet(DaemonException.UnexpectedResponse("torrent-add returned no id"))
+        try {
+            setLabel(id.toString(), label)
+        } catch (e: DaemonException) {
+            throw DaemonException.LabelNotSet(e)
         }
     }
 
@@ -361,6 +378,15 @@ class TransmissionAdapter(
     /** For methods whose reply arguments aren't needed; unknown keys are skipped, not kept. */
     @Serializable
     private class NoArguments
+
+    @Serializable
+    private data class TorrentAddArguments(
+        @SerialName("torrent-added") val added: AddedTorrent? = null,
+        @SerialName("torrent-duplicate") val duplicate: AddedTorrent? = null,
+    )
+
+    @Serializable
+    private data class AddedTorrent(val id: Long? = null)
 
     @Serializable
     private data class TorrentGetArguments<T>(val torrents: List<T>? = null)

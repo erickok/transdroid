@@ -293,6 +293,16 @@ class RtorrentAdapterTest {
     }
 
     @Test
+    fun `add with a label sets custom1 url-encoded in the load call`() = runTest {
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+
+        adapter.addByUrl("magnet:?xt=urn:btih:abc", label = "my films")
+
+        assertTrue(server.takeRequest().body.readUtf8().contains("d.custom1.set=my%20films"))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
     fun `add by url without a download location sends no extra command`() = runTest {
         server.enqueue(xmlResponse("<i8>0</i8>"))
 

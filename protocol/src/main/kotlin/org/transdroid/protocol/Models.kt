@@ -227,4 +227,7 @@ sealed class DaemonException(message: String, cause: Throwable? = null) : Except
 
     /** TLS failed because the server's certificate is not trusted (e.g. self-signed). */
     class UntrustedServer(message: String, cause: Throwable? = null) : DaemonException(message, cause)
+
+    /** The torrent was added, but setting its label in the follow-up call failed. */
+    class LabelNotSet(cause: Throwable) : DaemonException("Torrent added, but the label could not be set: ${cause.message}", cause)
 }

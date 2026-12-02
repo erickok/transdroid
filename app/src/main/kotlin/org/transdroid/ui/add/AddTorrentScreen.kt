@@ -23,6 +23,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -38,14 +39,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Label
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Description
@@ -90,6 +94,8 @@ import org.transdroid.errorlog.ErrorLog
 import org.transdroid.ui.components.AddTorrentOptionsSection
 import org.transdroid.ui.components.IconTooltip
 import org.transdroid.ui.message
+import org.transdroid.ui.theme.labelHue
+import org.transdroid.ui.torrents.SetLabelSheet
 import org.transdroid.ui.torrents.TorrentsViewModel
 import org.transdroid.ui.torrents.UiError
 
@@ -114,6 +120,8 @@ fun AddTorrentScreen(
     var invalidInput by rememberSaveable { mutableStateOf(false) }
     var location by rememberSaveable { mutableStateOf("") }
     var startPaused by rememberSaveable { mutableStateOf(false) }
+    var label by rememberSaveable { mutableStateOf<String?>(null) }
+    var showLabelSheet by remember { mutableStateOf(false) }
     // Deliberately not saveable: the completion callback writes to this composition's state,
     // so restoring `true` across recreation would leave the button disabled forever
     var submitting by remember { mutableStateOf(false) }
@@ -133,7 +141,7 @@ fun AddTorrentScreen(
                     submitting = false
                     fileReadFailed = true
                 } else {
-                    viewModel.addFile(contents.first, contents.second, startPaused, downloadLocation) { result ->
+                    viewModel.addFile(contents.first, contents.second, startPaused, downloadLocation, label) { result ->
                         submitting = false
                         if (result == null) onDone() else error = result
                     }
@@ -148,7 +156,7 @@ fun AddTorrentScreen(
             invalidInput = true
         } else {
             submitting = true
-            viewModel.add(trimmed, startPaused, downloadLocation) { result ->
+            viewModel.add(trimmed, startPaused, downloadLocation, label) { result ->
                 submitting = false
                 if (result == null) onDone() else error = result
             }
@@ -269,6 +277,8 @@ fun AddTorrentScreen(
                 startPaused = startPaused,
                 onStartPausedChange = { startPaused = it },
             )
+            Spacer(Modifier.height(12.dp))
+            AddLabelRow(label = label, onClick = { showLabelSheet = true })
             if (fileReadFailed) {
                 Spacer(Modifier.height(12.dp))
                 Text(
@@ -282,6 +292,47 @@ fun AddTorrentScreen(
                 Text(it.message(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
         }
+    }
+
+    if (showLabelSheet) {
+        SetLabelSheet(
+            torrentName = "",
+            subtitle = stringResource(R.string.add_label_subtitle),
+            currentLabel = label,
+            availableLabels = ui.availableLabels,
+            countForLabel = ui::countForLabel,
+            onSetLabel = { label = it?.trim()?.ifBlank { null } },
+            onDismiss = { showLabelSheet = false },
+        )
+    }
+}
+
+/** Same card as [AddPausedRow]: shows the chosen label (or none) and opens the label sheet. */
+@Composable
+private fun AddLabelRow(label: String?, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.add_label), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                label ?: stringResource(R.string.drawer_no_label),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+        if (label != null) {
+            Box(Modifier.size(13.dp).clip(RoundedCornerShape(4.dp)).background(labelHue(label).dot))
+        }
+        Icon(Icons.AutoMirrored.Rounded.Label, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

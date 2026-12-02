@@ -63,7 +63,7 @@ internal fun Throwable.toUiError(host: String): UiError {
         is DaemonException.Connection -> UiError.Connection(host)
         is DaemonException.Authentication -> UiError.Authentication(message)
         is DaemonException.UntrustedServer -> UiError.Ssl
-        is DaemonException.UnexpectedResponse -> UiError.Unexpected(message)
+        is DaemonException.UnexpectedResponse, is DaemonException.LabelNotSet -> UiError.Unexpected(message)
         else -> UiError.Unexpected()
     }
 }
@@ -659,11 +659,17 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** Adds a torrent by magnet/URL; invokes [onResult] with null on success. */
-    fun add(url: String, startPaused: Boolean = false, downloadLocation: String? = null, onResult: (UiError?) -> Unit) {
+    fun add(
+        url: String,
+        startPaused: Boolean = false,
+        downloadLocation: String? = null,
+        label: String? = null,
+        onResult: (UiError?) -> Unit,
+    ) {
         val profile = _ui.value.activeProfile ?: return
         viewModelScope.launch {
             try {
-                container.adapterFor(profile).addByUrl(url, startPaused, downloadLocation)
+                container.adapterFor(profile).addByUrl(url, startPaused, downloadLocation, label)
                 rememberDownloadLocation(profile.id, downloadLocation)
                 refreshNow(showSpinner = false)
                 onResult(null)
@@ -681,12 +687,13 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         contents: ByteArray,
         startPaused: Boolean = false,
         downloadLocation: String? = null,
+        label: String? = null,
         onResult: (UiError?) -> Unit,
     ) {
         val profile = _ui.value.activeProfile ?: return
         viewModelScope.launch {
             try {
-                container.adapterFor(profile).addByFile(fileName, contents, startPaused, downloadLocation)
+                container.adapterFor(profile).addByFile(fileName, contents, startPaused, downloadLocation, label)
                 rememberDownloadLocation(profile.id, downloadLocation)
                 refreshNow(showSpinner = false)
                 onResult(null)

@@ -397,6 +397,18 @@ class QbittorrentAdapterTest {
     }
 
     @Test
+    fun `add with a label sends it as the category in the same request`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody("Ok."))
+
+        adapter().addByUrl("magnet:?xt=urn:btih:abcdef", label = "film")
+
+        server.takeRequest() // login
+        assertTrue(server.takeRequest().body.readUtf8().contains("category=film"))
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
     fun `add without a download location omits savepath and autoTMM`() = runTest {
         server.enqueue(loginOk())
         server.enqueue(MockResponse().setBody("Ok."))

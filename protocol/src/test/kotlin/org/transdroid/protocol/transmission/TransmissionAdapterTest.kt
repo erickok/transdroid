@@ -253,6 +253,39 @@ class TransmissionAdapterTest {
     }
 
     @Test
+    fun `add with a label sets it on the returned id`() = runTest {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"result":"success","arguments":{"torrent-added":{"id":42,"name":"x","hashString":"abc"}}}"""
+            )
+        )
+        server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{}}"""))
+
+        adapter.addByUrl("magnet:?xt=urn:btih:abcdef", label = "film")
+
+        assertTrue(!server.takeRequest().body.readUtf8().contains("labels"))
+        val set = server.takeRequest().body.readUtf8()
+        assertTrue(set.contains("\"method\":\"torrent-set\""))
+        assertTrue(set.contains("\"ids\":[42]"))
+        assertTrue(set.contains("\"labels\":[\"film\"]"))
+    }
+
+    @Test
+    fun `add whose label call fails still reports that the torrent was added`() = runTest {
+        server.enqueue(
+            MockResponse().setBody("""{"result":"success","arguments":{"torrent-added":{"id":42}}}""")
+        )
+        server.enqueue(MockResponse().setBody("""{"result":"invalid argument","arguments":{}}"""))
+
+        try {
+            adapter.addByUrl("magnet:?xt=urn:btih:abcdef", label = "film")
+            fail("Expected LabelNotSet")
+        } catch (e: DaemonException.LabelNotSet) {
+            assertTrue(e.message!!.startsWith("Torrent added"))
+        }
+    }
+
+    @Test
     fun `add without a download location omits download-dir`() = runTest {
         server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{}}"""))
 

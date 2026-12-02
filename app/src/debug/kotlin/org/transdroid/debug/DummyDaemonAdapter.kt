@@ -89,12 +89,12 @@ class DummyDaemonAdapter : DaemonAdapter {
         torrents.values.toList()
     }
 
-    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?) = mutex.withLock {
-        addGeneric(startPaused, downloadLocation)
+    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) = mutex.withLock {
+        addGeneric(startPaused, downloadLocation, label)
     }
 
-    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?) = mutex.withLock {
-        addGeneric(startPaused, downloadLocation)
+    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?, label: String?) = mutex.withLock {
+        addGeneric(startPaused, downloadLocation, label)
     }
 
     override suspend fun start(torrentId: String) = mutex.withLock {
@@ -300,7 +300,7 @@ class DummyDaemonAdapter : DaemonAdapter {
         )
     }
 
-    private fun addGeneric(startPaused: Boolean, downloadLocation: String?) {
+    private fun addGeneric(startPaused: Boolean, downloadLocation: String?, label: String?) {
         val number = nextId++
         val sizeBytes = (Random.nextDouble(0.1, 4.0) * 1024.0 * 1024.0 * 1024.0).toLong()
         torrents[number.toString()] = Torrent(
@@ -316,6 +316,7 @@ class DummyDaemonAdapter : DaemonAdapter {
             ratio = 0f,
             addedTimestamp = System.currentTimeMillis() / 1000,
             downloadDir = downloadLocation?.takeIf { it.isNotBlank() } ?: "/downloads",
+            labels = listOfNotNull(label?.takeIf { it.isNotBlank() }),
         )
     }
 

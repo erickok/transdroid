@@ -165,6 +165,8 @@
     <string name="add_location_hint">Server default folder</string>
     <string name="add_location_helper">Leave empty to use the server\'s default folder, or pick a recent location:</string>
     <string name="add_paused">Add paused</string>
+    <string name="add_label">Label</string>
+    <string name="add_label_subtitle">for the new torrent</string>
     <string name="add_paused_summary">Choose which files to download first, then start it from the details screen</string>
     <string name="add_button">Add to %1$s</string>
     <string name="add_success">Torrent added</string>

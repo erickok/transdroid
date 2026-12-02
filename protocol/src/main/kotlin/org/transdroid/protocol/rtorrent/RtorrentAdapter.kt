@@ -65,15 +65,15 @@ class RtorrentAdapter(
     override suspend fun listTorrents(): List<Torrent> =
         multicall("d.multicall2", TorrentRow.serializer(), "", "main").map { it.toTorrent() }
 
-    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?) {
+    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) {
         // load.normal loads without starting; load.start loads and starts. Both accept extra
         // trailing command strings that run against the item right after it's loaded but before
         // it starts - d.directory.set here is the only way to steer where rTorrent places it,
         // since there is no dedicated directory argument on load.* itself.
-        call(if (startPaused) "load.normal" else "load.start", "", url, *directoryCommand(downloadLocation))
+        call(if (startPaused) "load.normal" else "load.start", "", url, *loadCommands(downloadLocation, label))
     }
 
-    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?) {
+    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?, label: String?) {
         // Stock rTorrent rejects XML-RPC requests over ~512 KiB, which a base64-encoded
         // .torrent for a large multi-file torrent easily exceeds; raise the limit first like
         // ruTorrent does. The limit is server-wide, so only ever raise it: never shrink a
@@ -86,11 +86,14 @@ class RtorrentAdapter(
         } catch (e: DaemonException.UnexpectedResponse) {
             // Proceed; the load below fails with a clear fault if the file really is too big
         }
-        call(if (startPaused) "load.raw" else "load.raw_start", "", contents, *directoryCommand(downloadLocation))
+        call(if (startPaused) "load.raw" else "load.raw_start", "", contents, *loadCommands(downloadLocation, label))
     }
 
-    private fun directoryCommand(downloadLocation: String?): Array<String> =
-        if (downloadLocation.isNullOrBlank()) emptyArray() else arrayOf("d.directory.set=$downloadLocation")
+    /** Commands run on the new item right after loading. The label is URL-encoded like ruTorrent does. */
+    private fun loadCommands(downloadLocation: String?, label: String?): Array<String> = listOfNotNull(
+        downloadLocation?.takeIf { it.isNotBlank() }?.let { "d.directory.set=$it" },
+        label?.takeIf { it.isNotBlank() }?.let { "d.custom1.set=${encodeURIComponent(it)}" },
+    ).toTypedArray()
 
     override suspend fun start(torrentId: String) {
         call("d.start", torrentId)

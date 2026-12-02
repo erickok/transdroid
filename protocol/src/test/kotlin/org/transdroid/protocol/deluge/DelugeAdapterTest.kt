@@ -430,10 +430,28 @@ class DelugeAdapterTest {
         server.takeRequest() // web.connected
         val add = server.takeRequest().body.readUtf8()
         assertTrue(add.contains("\"method\":\"label.add\""))
-        assertTrue(add.contains("Movies"))
+        // label.add lowercases the name itself, and label.set_torrent must use that same name
+        assertTrue(add.contains("[\"movies\"]"))
         val set = server.takeRequest().body.readUtf8()
         assertTrue(set.contains("\"method\":\"label.set_torrent\""))
-        assertTrue(set.contains("abcdef"))
+        assertTrue(set.contains("[\"abcdef\",\"movies\"]"))
+    }
+
+    @Test
+    fun `add with a label labels the torrent id the add call returned`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(connectedOk())
+        server.enqueue(MockResponse().setBody("""{"result": "abcdef", "error": null, "id": 3}"""))
+        server.enqueue(MockResponse().setBody("""{"result": null, "error": null, "id": 4}"""))
+        server.enqueue(MockResponse().setBody("""{"result": null, "error": null, "id": 5}"""))
+
+        adapter.addByUrl("magnet:?xt=urn:btih:abcdef", label = "Film")
+
+        server.takeRequest() // login
+        server.takeRequest() // web.connected
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"method\":\"core.add_torrent_magnet\""))
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"method\":\"label.add\""))
+        assertTrue(server.takeRequest().body.readUtf8().contains("[\"abcdef\",\"film\"]"))
     }
 
     @Test

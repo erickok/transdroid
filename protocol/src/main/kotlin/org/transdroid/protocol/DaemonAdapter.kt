@@ -44,15 +44,21 @@ interface DaemonAdapter {
      * client is asked to place the torrent there directly at add time (see each adapter's
      * implementation for how - rTorrent has no add-time parameter for this and instead passes an
      * extra `d.directory.set` command alongside the load call).
+     *
+     * A blank or null [label] adds the torrent without one. qBittorrent and rTorrent set it in
+     * the add request itself; Transmission and Deluge need a follow-up call with the new
+     * torrent's id. If only that follow-up fails, the torrent is added and a
+     * [DaemonException.LabelNotSet] is thrown.
      */
-    suspend fun addByUrl(url: String, startPaused: Boolean = false, downloadLocation: String? = null)
+    suspend fun addByUrl(url: String, startPaused: Boolean = false, downloadLocation: String? = null, label: String? = null)
 
-    /** Adds a torrent from the raw bytes of a .torrent file. See [addByUrl] for [downloadLocation]. */
+    /** Adds a torrent from the raw bytes of a .torrent file. See [addByUrl] for [downloadLocation] and [label]. */
     suspend fun addByFile(
         fileName: String,
         contents: ByteArray,
         startPaused: Boolean = false,
         downloadLocation: String? = null,
+        label: String? = null,
     )
 
     suspend fun start(torrentId: String)

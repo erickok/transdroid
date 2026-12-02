@@ -83,7 +83,7 @@ class QbittorrentAdapter(
         return infos.map { it.toTorrent() }
     }
 
-    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?) {
+    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) {
         val form = FormBody.Builder().add("urls", url).apply {
             if (startPaused) {
                 // qBittorrent 4.x reads "paused", 5.x reads "stopped"; unknown fields are ignored
@@ -96,11 +96,13 @@ class QbittorrentAdapter(
                 add("autoTMM", "false")
                 add("savepath", downloadLocation)
             }
+            // qBittorrent creates a category that doesn't exist yet
+            if (!label.isNullOrBlank()) add("category", label)
         }.build()
         post("api/v2/torrents/add", form).use { it.checkAddSucceeded() }
     }
 
-    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?) {
+    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?, label: String?) {
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart(
@@ -116,6 +118,7 @@ class QbittorrentAdapter(
                     addFormDataPart("autoTMM", "false")
                     addFormDataPart("savepath", downloadLocation)
                 }
+                if (!label.isNullOrBlank()) addFormDataPart("category", label)
             }
             .build()
         post("api/v2/torrents/add", body).use { it.checkAddSucceeded() }

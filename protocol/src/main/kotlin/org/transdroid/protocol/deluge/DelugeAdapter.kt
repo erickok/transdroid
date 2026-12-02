@@ -24,6 +24,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -103,26 +104,35 @@ class DelugeAdapter(
         return torrents.map { (hash, fields) -> fields.toTorrent(hash) }
     }
 
-    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?) {
+    override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) {
         ensureAuthenticated()
-        val options = buildJsonObject {
-            if (startPaused) put("add_paused", true)
-            if (!downloadLocation.isNullOrBlank()) put("download_location", downloadLocation)
-        }
-        if (url.startsWith("magnet:")) {
-            callIgnoringResult("core.add_torrent_magnet", url, options)
-        } else {
-            callIgnoringResult("core.add_torrent_url", url, options)
-        }
+        val method = if (url.startsWith("magnet:")) "core.add_torrent_magnet" else "core.add_torrent_url"
+        val id = call(method, String.serializer().nullable, url, addOptions(startPaused, downloadLocation))
+        labelAdded(id, label)
     }
 
-    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?) {
+    override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?, label: String?) {
         ensureAuthenticated()
-        val options = buildJsonObject {
-            if (startPaused) put("add_paused", true)
-            if (!downloadLocation.isNullOrBlank()) put("download_location", downloadLocation)
+        val id = call(
+            "core.add_torrent_file", String.serializer().nullable,
+            fileName, Base64.getEncoder().encodeToString(contents), addOptions(startPaused, downloadLocation),
+        )
+        labelAdded(id, label)
+    }
+
+    private fun addOptions(startPaused: Boolean, downloadLocation: String?) = buildJsonObject {
+        if (startPaused) put("add_paused", true)
+        if (!downloadLocation.isNullOrBlank()) put("download_location", downloadLocation)
+    }
+
+    /** The add options have no label, so it's set on the id the add call returned. */
+    private suspend fun labelAdded(torrentId: String?, label: String?) {
+        if (label.isNullOrBlank()) return
+        try {
+            setLabel(torrentId ?: throw DaemonException.UnexpectedResponse("Deluge returned no torrent id"), label)
+        } catch (e: DaemonException) {
+            throw DaemonException.LabelNotSet(e)
         }
-        callIgnoringResult("core.add_torrent_file", fileName, Base64.getEncoder().encodeToString(contents), options)
     }
 
     override suspend fun start(torrentId: String) {
@@ -246,14 +256,16 @@ class DelugeAdapter(
      */
     override suspend fun setLabel(torrentId: String, label: String) {
         ensureAuthenticated()
-        if (label.isNotBlank()) {
+        // label.add stores the name lowercased, but label.set_torrent looks it up exactly as given
+        val name = label.lowercase()
+        if (name.isNotBlank()) {
             try {
-                callIgnoringResult("label.add", label)
+                callIgnoringResult("label.add", name)
             } catch (e: DaemonException.UnexpectedResponse) {
                 // Most likely already exists; label.set_torrent below still works
             }
         }
-        callIgnoringResult("label.set_torrent", torrentId, label)
+        callIgnoringResult("label.set_torrent", torrentId, name)
     }
 
     private suspend fun ensureAuthenticated() {
