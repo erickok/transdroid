@@ -147,4 +147,14 @@ class WidgetStateRepository(private val context: Context) {
         context.widgetDataStore.edit { prefs -> prefs[statesKey] = json.encodeToString(updated) }
         TransdroidWidget().updateAll(context)
     }
+
+    /** Drops a deleted server's snapshot, so its torrent list isn't kept forever. */
+    suspend fun forget(serverId: String) {
+        val current = lastWritten.ifEmpty { states.first() }
+        if (serverId !in current) return
+        val updated = current - serverId
+        lastWritten = updated
+        context.widgetDataStore.edit { prefs -> prefs[statesKey] = json.encodeToString(updated) }
+        TransdroidWidget().updateAll(context)
+    }
 }
