@@ -89,10 +89,14 @@ class RtorrentAdapter(
         call(if (startPaused) "load.raw" else "load.raw_start", "", contents, *loadCommands(downloadLocation, label))
     }
 
-    /** Commands run on the new item right after loading. The label is URL-encoded like ruTorrent does. */
+    /**
+     * Commands run on the new item right after loading. rTorrent parses these strings itself,
+     * splitting unquoted arguments at , and ; - so values are quoted, like ruTorrent does. The
+     * label is URL-encoded like ruTorrent does too.
+     */
     private fun loadCommands(downloadLocation: String?, label: String?): Array<String> = listOfNotNull(
-        downloadLocation?.takeIf { it.isNotBlank() }?.let { "d.directory.set=$it" },
-        label?.takeIf { it.isNotBlank() }?.let { "d.custom1.set=${encodeURIComponent(it)}" },
+        downloadLocation?.takeIf { it.isNotBlank() }?.let { "d.directory.set=${quoteArgument(it)}" },
+        label?.takeIf { it.isNotBlank() }?.let { "d.custom1.set=${quoteArgument(encodeURIComponent(it))}" },
     ).toTypedArray()
 
     override suspend fun start(torrentId: String) {
@@ -128,14 +132,16 @@ class RtorrentAdapter(
     /**
      * Unlike the other three daemons, rTorrent has no RPC call that moves data on disk - this
      * only repoints where rTorrent looks for the torrent's files (see DaemonAdapter's doc on
-     * this method). d.directory_base.set only takes effect once the item is closed, so this
-     * stops it (harmless if already stopped), closes, repoints, then reopens - deliberately left
-     * stopped afterward rather than guessing whether it's safe to resume.
+     * this method). [location] is the parent folder, as with the other clients: d.directory.set
+     * adds a multi-file torrent's own folder name to it (d.directory_base.set would not, so two
+     * multi-file torrents moved to one folder would share it). The directory only changes while
+     * the item is closed, so this stops it (harmless if already stopped), closes, repoints, then
+     * reopens - deliberately left stopped afterward rather than guessing whether it's safe to resume.
      */
     override suspend fun setDownloadLocation(torrentId: String, location: String) {
         call("d.stop", torrentId)
         call("d.close", torrentId)
-        call("d.directory_base.set", torrentId, location)
+        call("d.directory.set", torrentId, location)
         call("d.open", torrentId)
     }
 
@@ -263,6 +269,7 @@ class RtorrentAdapter(
         @SerialName("d.ratio=") val ratio: Long = 0,
         @SerialName("d.peers_connected=") val peersConnected: Long = 0,
         @SerialName("d.timestamp.started=") val startedAt: Long = 0,
+        /** For a multi-file torrent this is its own folder, inside the folder it was added to. */
         @SerialName("d.directory=") val directory: String = "",
         @SerialName("d.message=") val message: String = "",
         /** ruTorrent's label, encodeURIComponent-encoded. */
@@ -271,6 +278,7 @@ class RtorrentAdapter(
         @SerialName("d.peers_complete=") val peersComplete: Long = 0,
         /** When the download finished; 0 while it hasn't. */
         @SerialName("d.timestamp.finished=") val finishedAt: Long = 0,
+        @SerialName("d.is_multi_file=") val isMultiFile: Long = 0,
     ) {
         fun toTorrent(): Torrent {
             // rTorrent sets d.message to "Tracker: [<reason>]" when an announce fails and clears it
@@ -309,7 +317,7 @@ class RtorrentAdapter(
                 leechersConnected = (peersConnected - peersComplete).toInt().coerceAtLeast(0),
                 addedTimestamp = startedAt.takeIf { it > 0 },
                 completedTimestamp = finishedAt.takeIf { it > 0 },
-                downloadDir = directory.takeIf { it.isNotBlank() },
+                downloadDir = parentLocation(directory, isMultiFile == 1L),
                 error = message.takeIf { it.isNotBlank() },
                 canStart = stopped,
                 // ruTorrent stores its label encodeURIComponent-encoded in custom1; that
@@ -362,3 +370,19 @@ class RtorrentAdapter(
 
 /** rTorrent's d.message after every tracker failed: a notice, not proof the torrent is stuck. */
 private const val TRIED_ALL_TRACKERS = "Tracker: [Tried all trackers.]"
+
+/** Quotes [value] for rTorrent's command-string parser, which reads \ as an escape inside quotes. */
+internal fun quoteArgument(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+/**
+ * The folder a torrent was added to or moved to: d.directory for a single file, and the folder
+ * around it for a multi-file torrent, whose d.directory is its own folder.
+ */
+internal fun parentLocation(directory: String, isMultiFile: Boolean): String? {
+    val dir = directory.trimEnd('/').ifEmpty { directory }
+    if (dir.isBlank()) return null
+    if (!isMultiFile) return directory
+    val parent = dir.substringBeforeLast('/', missingDelimiterValue = "")
+    return if (parent.isEmpty()) "/" else parent
+}

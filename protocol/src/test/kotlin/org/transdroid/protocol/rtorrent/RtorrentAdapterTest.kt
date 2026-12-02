@@ -119,7 +119,10 @@ class RtorrentAdapterTest {
     }
 
     /** One d.multicall2 row, in TorrentRow's field order. */
-    private fun torrentRow(hash: String, state: Int, complete: Int, isActive: Int, hashing: Int = 0, message: String = "") =
+    private fun torrentRow(
+        hash: String, state: Int, complete: Int, isActive: Int, hashing: Int = 0, message: String = "",
+        directory: String = "/downloads", multiFile: Int = 0,
+    ) =
         """<value><array><data>
           <value><string>$hash</string></value><value><string>$hash.iso</string></value>
           <value><i8>$state</i8></value><value><i8>$complete</i8></value>
@@ -127,8 +130,9 @@ class RtorrentAdapterTest {
           <value><i8>0</i8></value><value><i8>0</i8></value>
           <value><i8>100</i8></value><value><i8>${if (complete == 1) 100 else 50}</i8></value>
           <value><i8>0</i8></value><value><i8>0</i8></value><value><i8>0</i8></value><value><i8>0</i8></value>
-          <value><string>/downloads</string></value><value><string>$message</string></value>
+          <value><string>$directory</string></value><value><string>$message</string></value>
           <value><string></string></value><value><i8>0</i8></value><value><i8>0</i8></value>
+          <value><i8>$multiFile</i8></value>
         </data></array></value>"""
 
     @Test
@@ -289,7 +293,32 @@ class RtorrentAdapterTest {
         adapter.addByUrl("magnet:?xt=urn:btih:abc", downloadLocation = "/downloads/movies")
 
         val body = server.takeRequest().body.readUtf8()
-        assertTrue(body.contains("d.directory.set=/downloads/movies"))
+        assertTrue(body.contains("d.directory.set=\"/downloads/movies\""))
+    }
+
+    @Test
+    fun `a download location with commas, quotes and backslashes is quoted for rTorrent's parser`() {
+        assertEquals("\"/data/Movies, TV; 4K\"", quoteArgument("/data/Movies, TV; 4K"))
+        assertEquals("\"/data/say \\\"hi\\\" a\\\\b\"", quoteArgument("/data/say \"hi\" a\\b"))
+    }
+
+    @Test
+    fun `a multi-file torrent reports the folder around its own folder, like the other clients`() = runTest {
+        server.enqueue(
+            xmlResponse(
+                "<array><data>" +
+                    torrentRow("SINGLE", state = 1, complete = 1, isActive = 1, directory = "/data/movies") +
+                    torrentRow("MULTI", state = 1, complete = 1, isActive = 1, directory = "/data/movies/Some Show", multiFile = 1) +
+                    torrentRow("ROOT", state = 1, complete = 1, isActive = 1, directory = "/Some Show/", multiFile = 1) +
+                    "</data></array>"
+            )
+        )
+
+        val byId = adapter.listTorrents().associateBy { it.id }
+
+        assertEquals("/data/movies", byId.getValue("SINGLE").downloadDir)
+        assertEquals("/data/movies", byId.getValue("MULTI").downloadDir)
+        assertEquals("/", byId.getValue("ROOT").downloadDir)
     }
 
     @Test
@@ -298,7 +327,8 @@ class RtorrentAdapterTest {
 
         adapter.addByUrl("magnet:?xt=urn:btih:abc", label = "my films")
 
-        assertTrue(server.takeRequest().body.readUtf8().contains("d.custom1.set=my%20films"))
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body.contains("d.custom1.set=\"my%20films\""))
         assertEquals(1, server.requestCount)
     }
 
@@ -382,7 +412,7 @@ class RtorrentAdapterTest {
     }
 
     @Test
-    fun `set download location stops, closes, repoints, then reopens`() = runTest {
+    fun `set download location stops, closes, repoints to the parent folder, then reopens`() = runTest {
         repeat(4) { server.enqueue(xmlResponse("<i8>0</i8>")) }
 
         adapter.setDownloadLocation("ABCDEF", "/downloads/new")
@@ -392,7 +422,8 @@ class RtorrentAdapterTest {
         val close = server.takeRequest().body.readUtf8()
         assertTrue(close.contains("<methodName>d.close</methodName>"))
         val setDir = server.takeRequest().body.readUtf8()
-        assertTrue(setDir.contains("<methodName>d.directory_base.set</methodName>"))
+        // d.directory.set adds a multi-file torrent's own folder name, like a move in the other clients
+        assertTrue(setDir.contains("<methodName>d.directory.set</methodName>"))
         assertTrue(setDir.contains("/downloads/new"))
         val open = server.takeRequest().body.readUtf8()
         assertTrue(open.contains("<methodName>d.open</methodName>"))
