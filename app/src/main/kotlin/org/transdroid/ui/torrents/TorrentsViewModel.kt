@@ -210,8 +210,9 @@ data class TorrentsUiState(
     val drawerTrackers: List<String>
         get() = (availableTrackers + trackerFilters).distinct().sorted()
 
-    val visibleTorrents: List<Torrent>
-        get() = torrents
+    // Computed once per state (every change makes a new copy), not on each of its several reads per redraw
+    val visibleTorrents: List<Torrent> by lazy {
+        torrents
             .filter {
                 filter.matches(it) &&
                     (
@@ -223,6 +224,7 @@ data class TorrentsUiState(
                     (nameQuery.isBlank() || it.name.contains(nameQuery, ignoreCase = true))
             }
             .sortedWith(sort.comparator(sortDescending).thenBy { it.name.lowercase() })
+    }
 
     val selecting: Boolean
         get() = selection.isNotEmpty()
