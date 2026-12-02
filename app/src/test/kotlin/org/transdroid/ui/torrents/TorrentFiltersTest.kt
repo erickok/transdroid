@@ -41,6 +41,19 @@ class TorrentFiltersTest {
     )
 
     @Test
+    fun `selection drops torrents a filter hides`() {
+        val ui = TorrentsUiState(
+            torrents = listOf(torrent("a", labels = listOf("tv")), torrent("b", labels = listOf("film")), torrent("c")),
+            selection = setOf("a", "b", "c"),
+        )
+        val filtered = ui.copy(labelFilters = setOf("tv")).withPrunedSelection()
+        assertEquals(setOf("a"), filtered.selection)
+        assertEquals(listOf("a"), filtered.selectedTorrents.map { it.id })
+        // Hiding every selected torrent ends selection mode
+        assertFalse(ui.copy(nameQuery = "zzz").withPrunedSelection().selecting)
+    }
+
+    @Test
     fun `stored filter names fall back to all`() {
         assertEquals(TorrentFilter.COMPLETED, TorrentFilter.fromName("COMPLETED"))
         assertEquals(TorrentFilter.ALL, TorrentFilter.fromName("RENAMED"))

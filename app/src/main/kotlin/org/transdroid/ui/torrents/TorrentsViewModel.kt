@@ -227,6 +227,16 @@ data class TorrentsUiState(
     val selecting: Boolean
         get() = selection.isNotEmpty()
 
+    /**
+     * Drops selected torrents that are no longer visible, after a refresh or a filter change, so
+     * a bulk action never reaches torrents the user can't see. Empty ends selection mode.
+     */
+    fun withPrunedSelection(): TorrentsUiState {
+        if (selection.isEmpty()) return this
+        val visibleIds = visibleTorrents.mapTo(HashSet()) { it.id }
+        return copy(selection = selection intersect visibleIds)
+    }
+
     val selectedTorrents: List<Torrent>
         get() = torrents.filter { it.id in selection }
 
@@ -349,14 +359,12 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                 if (it.activeProfile?.id != profile.id) it
                 else it.copy(
                     torrents = torrents,
-                    // Torrents removed elsewhere drop out of the selection
-                    selection = it.selection.intersect(torrents.mapTo(HashSet()) { t -> t.id }),
                     hasLoaded = true,
                     refreshing = false,
                     error = null,
                     altSpeedSupported = adapter.supportsAltSpeedLimits,
                     altSpeedEnabled = altSpeedEnabled,
-                )
+                ).withPrunedSelection() // Torrents removed elsewhere, or that left the filter, drop out
             }
             container.widgetStateRepository.update(profile.id, profile.displayName, torrents)
             // Keep an open torrent-details screen's Files/Trackers tabs current too, not just the
@@ -407,7 +415,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         container.geoIpDatabase.withCountries(adapter.listPeers(torrentId))
 
     fun setFilter(filter: TorrentFilter) {
-        _ui.update { it.copy(filter = filter) }
+        _ui.update { it.copy(filter = filter).withPrunedSelection() }
         saveFilters()
     }
 
@@ -433,6 +441,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
     fun toggleLabelFilter(label: String) {
         _ui.update {
             it.copy(labelFilters = if (label in it.labelFilters) it.labelFilters - label else it.labelFilters + label)
+                .withPrunedSelection()
         }
         saveFilters()
     }
@@ -440,6 +449,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
     fun toggleTrackerFilter(tracker: String) {
         _ui.update {
             it.copy(trackerFilters = if (tracker in it.trackerFilters) it.trackerFilters - tracker else it.trackerFilters + tracker)
+                .withPrunedSelection()
         }
         saveFilters()
     }
@@ -453,7 +463,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setNameQuery(query: String) {
-        _ui.update { it.copy(nameQuery = query) }
+        _ui.update { it.copy(nameQuery = query).withPrunedSelection() }
     }
 
     fun switchProfile(profileId: String) {
