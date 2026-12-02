@@ -300,6 +300,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                         peers = if (switched) emptyMap() else state.peers,
                         error = if (switched) null else state.error,
                         selection = if (switched) emptySet() else state.selection,
+                        selectedTorrentId = if (switched) null else state.selectedTorrentId,
                     )
                 }
                 if (profile != null) refresh(showSpinner = false)

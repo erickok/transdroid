@@ -20,6 +20,7 @@ import android.net.Uri
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
@@ -162,6 +163,15 @@ fun TransdroidApp(
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
         ) { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
+            // Details refresh with every list refresh while this torrent is the open one, so stop
+            // that once the screen goes away (also re-selects after rotation recreates it)
+            DisposableEffect(id) {
+                torrentsViewModel.select(id)
+                onDispose {
+                    // A quick tap on another torrent may already have opened that one
+                    if (torrentsViewModel.ui.value.selectedTorrentId == id) torrentsViewModel.select(null)
+                }
+            }
             TorrentDetailsScreen(
                 viewModel = torrentsViewModel,
                 torrentId = id,
