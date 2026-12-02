@@ -141,24 +141,20 @@ fun SetLabelSheet(
                     dotColor = labelHue(label).dot,
                     name = label,
                     count = countForLabel(label),
-                    selected = picked && selected == label,
+                    // While typing, the tick follows the typed name, since that is what Set label applies
+                    selected = if (trimmedFilter.isEmpty()) picked && selected == label else label.equals(trimmedFilter, ignoreCase = true),
                     onClick = { selected = label; picked = true; filterText = "" },
                 )
             }
             if (trimmedFilter.isNotEmpty() && !exactMatch) {
+                // Not tappable: it only tells what Set label will do with the typed name
                 item {
                     LabelRow(
                         icon = Icons.Rounded.Add,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        nameColor = MaterialTheme.colorScheme.primary,
                         name = stringResource(R.string.details_label_create, trimmedFilter),
                         count = null,
-                        selected = false,
-                        onClick = {
-                            selected = trimmedFilter
-                            picked = true
-                            filterText = ""
-                        },
+                        selected = true,
+                        onClick = null,
                     )
                 }
             }
@@ -171,9 +167,8 @@ fun SetLabelSheet(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.details_cancel)) }
             Spacer(Modifier.width(8.dp))
             Button(enabled = picked || trimmedFilter.isNotEmpty(), onClick = {
-                // Whatever is still typed wins over a previous row tap - so typing a brand-new
-                // name and tapping this button directly creates it, without first requiring a
-                // separate tap on the "Create …" row below.
+                // Whatever is still typed wins over a previous row tap, so typing a brand-new
+                // name and tapping this button creates it.
                 onSetLabel(if (trimmedFilter.isNotEmpty()) trimmedFilter else selected)
                 onDismiss()
             }) { Text(stringResource(R.string.details_set_label)) }
@@ -225,20 +220,18 @@ private fun LabelRow(
     name: String,
     count: Int?,
     selected: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     dotColor: Color? = null,
     icon: ImageVector? = null,
-    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    nameColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val containerColor = if (selected) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent
-    val contentColor = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else nameColor
+    val contentColor = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(containerColor)
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -247,7 +240,7 @@ private fun LabelRow(
             icon != null -> Icon(
                 icon,
                 contentDescription = null,
-                tint = if (selected) contentColor else iconTint,
+                tint = if (selected) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
             dotColor != null -> Box(Modifier.size(13.dp).clip(RoundedCornerShape(4.dp)).background(dotColor))

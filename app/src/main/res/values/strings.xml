@@ -108,7 +108,7 @@
     <string name="selection_done_move">Moved %1$d torrent(s)</string>
     <string name="selection_failed">%1$d of %2$d torrents couldn\'t be updated</string>
     <string name="details_label_filter_hint">Filter or create a label</string>
-    <string name="details_label_create">Create “%1$s”</string>
+    <string name="details_label_create">Creates new label “%1$s”</string>
     <string name="details_tab_overview">Overview</string>
     <string name="details_tab_files">Files (%d)</string>
     <string name="details_tab_trackers">Trackers (%d)</string>
