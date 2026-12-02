@@ -269,11 +269,25 @@ data class TorrentsUiState(
         get() = torrents.count { it.status == TorrentStatus.SEEDING }
 }
 
+/** Numbers refreshes as they start, so a slow older one can't overwrite a newer one that finished first. */
+internal class LatestOnly {
+    private var started = 0L
+    private var applied = 0L
+
+    fun start(): Long = ++started
+
+    /** True when [ticket] is newer than anything shown so far; it then becomes the newest. */
+    fun tryApply(ticket: Long): Boolean = (ticket > applied).also { if (it) applied = ticket }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
 class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
 
     private val _ui = MutableStateFlow(TorrentsUiState())
     val ui: StateFlow<TorrentsUiState> = _ui.asStateFlow()
+
+    // Only touched on the main thread, where viewModelScope runs refreshNow
+    private val refreshOrder = LatestOnly()
 
     init {
         viewModelScope.launch {
@@ -340,6 +354,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
 
     private suspend fun refreshNow(showSpinner: Boolean) {
         val profile = _ui.value.activeProfile ?: return
+        val ticket = refreshOrder.start()
         if (showSpinner) _ui.update { it.copy(refreshing = true) }
         try {
             val adapter = container.adapterFor(profile)
@@ -356,6 +371,8 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
             } else {
                 false
             }
+            // A poll that started before an action can land after the action's own refresh
+            if (!refreshOrder.tryApply(ticket)) return
             _ui.update {
                 if (it.activeProfile?.id != profile.id) it
                 else it.copy(
@@ -376,6 +393,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (!refreshOrder.tryApply(ticket)) return
             _ui.update {
                 // A late failure from a server the user already switched away from is stale
                 if (it.activeProfile?.id != profile.id) it
