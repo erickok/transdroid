@@ -71,4 +71,11 @@ class MergeFeedEntriesTest {
 
         assertEquals(listOf("u3", "u1", "u2"), merged.map { it.item.torrentUrl })
     }
+
+    @Test
+    fun anOldestFirstFeedIsShownNewestFirst() {
+        val merged = mergeFeedEntries(listOf(listOf(entry(feedA, "old", 10), entry(feedA, "mid", 20), entry(feedA, "new", 30))))
+
+        assertEquals(listOf("new", "mid", "old"), merged.map { it.item.torrentUrl })
+    }
 }

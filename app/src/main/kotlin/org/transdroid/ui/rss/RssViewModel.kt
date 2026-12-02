@@ -73,6 +73,22 @@ internal fun mergeFeedEntries(perFeedResults: List<List<RssEntry>?>): List<RssEn
         .distinctBy { it.key }
         .sortedByDescending { it.item.timestamp ?: Long.MIN_VALUE }
 
+/**
+ * The feed's new last-viewed marker after a fetch with [items]: their newest date, but only when
+ * it moves [current] forward. Null means keep the marker. Feeds list oldest-first as often as
+ * newest-first, so the first item's date isn't the newest.
+ */
+internal fun advancedMarker(items: List<RssItem>, current: Long?): Long? {
+    val newest = items.mapNotNull { it.timestamp }.maxOrNull() ?: return null
+    return newest.takeIf { current == null || it > current }
+}
+
+/** New means published after the marker as it was when this screen first fetched the feed. */
+internal fun isNewItem(item: RssItem, sessionMarker: Long?): Boolean {
+    val timestamp = item.timestamp ?: return false
+    return sessionMarker != null && timestamp > sessionMarker
+}
+
 /** Whether [entry] can be picked in selection mode: it has a torrent link and isn't added yet. */
 internal fun canSelect(entry: RssEntry, addedKeys: Set<String>): Boolean =
     entry.item.torrentUrl != null && entry.key !in addedKeys
@@ -169,6 +185,19 @@ class RssViewModel(private val container: AppContainer) : ViewModel() {
 
     private var fetchJob: Job? = null
 
+    /**
+     * Each feed's last-viewed marker from before this visit's first fetch of it, keyed by feed id
+     * and URL (a changed URL resets the marker). Refreshes compare against this, not the stored
+     * marker that the first fetch already moved, so "new" items stay new until the screen is left.
+     * This view model outlives the screen, so [startViewing] clears it on every visit.
+     */
+    private val sessionMarkers = mutableMapOf<String, Long?>()
+
+    /** Call when the RSS screen is opened (not on rotation): new items are counted from here. */
+    fun startViewing() {
+        synchronized(sessionMarkers) { sessionMarkers.clear() }
+    }
+
     init {
         viewModelScope.launch {
             container.activeProfile.collect { profile -> _ui.update { it.copy(activeProfile = profile) } }
@@ -255,22 +284,17 @@ class RssViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Null on failure - the caller treats that feed as skipped rather than failing the whole refresh. */
     private suspend fun fetchFeed(feed: RssFeed): List<RssEntry>? {
-        val sinceTimestamp = feed.lastViewedTimestamp
+        val markerKey = feed.id + "|" + feed.url
         return try {
             // Filtered before anything else, as in Transdroid 2, so hidden items don't count as new either
             val channel = container.rssFetcher.fetch(feed.url).filtered(RssFilter(feed.includeFilter, feed.excludeFilter))
-            val newest = channel.items.firstNotNullOfOrNull { it.timestamp }
-            if (newest != null && newest != feed.lastViewedTimestamp) {
-                container.profilesRepository.markFeedViewed(feed.id, newest)
+            // Only remembered once the feed actually loaded, so a failed first fetch doesn't lose the marker
+            val sessionMarker = synchronized(sessionMarkers) {
+                if (markerKey !in sessionMarkers) sessionMarkers[markerKey] = feed.lastViewedTimestamp
+                sessionMarkers[markerKey]
             }
-            channel.items.map { item ->
-                val itemTimestamp = item.timestamp
-                RssEntry(
-                    feed = feed,
-                    item = item,
-                    isNew = sinceTimestamp != null && itemTimestamp != null && itemTimestamp > sinceTimestamp,
-                )
-            }
+            advancedMarker(channel.items, feed.lastViewedTimestamp)?.let { container.profilesRepository.markFeedViewed(feed.id, it) }
+            channel.items.map { item -> RssEntry(feed = feed, item = item, isNew = isNewItem(item, sessionMarker)) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

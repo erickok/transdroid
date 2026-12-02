@@ -65,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,7 +119,15 @@ fun RssScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var confirmEntry by remember { mutableStateOf<RssEntry?>(null) }
 
-    LaunchedEffect(Unit) { viewModel.refresh() }
+    // Saveable, so a rotation doesn't count as opening the screen again (that would clear the new dots)
+    var opened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!opened) {
+            opened = true
+            viewModel.startViewing()
+        }
+        viewModel.refresh()
+    }
 
     val addedMessage = ui.addedItemTitle?.let { stringResource(R.string.add_success) + ": " + it }
     val addErrorMessage = ui.addError?.message()
