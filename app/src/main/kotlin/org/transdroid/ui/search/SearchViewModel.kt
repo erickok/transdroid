@@ -62,6 +62,8 @@ data class SearchUiState(
     val selectedProviderId: String? = null,
     val searching: Boolean = false,
     val results: List<SearchResult> = emptyList(),
+    /** The indexer that returned [results]; the dropdown may since point at another one. */
+    val resultsProviderId: String? = null,
     val searched: Boolean = false,
     val error: UiError? = null,
     val addedTitle: String? = null,
@@ -140,12 +142,18 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
                     username = provider.username,
                     password = provider.password,
                 ).search(query)
-                _ui.update { it.copy(searching = false, results = results, searched = true) }
+                _ui.update { it.copy(searching = false, results = results, resultsProviderId = provider.id, searched = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _ui.update {
-                    it.copy(searching = false, results = emptyList(), searched = true, error = e.toUiError(provider.displayName))
+                    it.copy(
+                        searching = false,
+                        results = emptyList(),
+                        resultsProviderId = null,
+                        searched = true,
+                        error = e.toUiError(provider.displayName),
+                    )
                 }
             }
         }
@@ -160,24 +168,23 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
             }
             try {
                 val adapter = container.adapterFor(profile)
-                val provider = providers.value.firstOrNull { it.id == _ui.value.selectedProviderId }
-                    ?: providers.value.firstOrNull()
-                val authedProvider = provider
-                    ?.takeIf { it.username.isNotBlank() && it.password.isNotBlank() }
-                    ?.takeIf { !result.torrentUrl.startsWith("magnet:") }
-                if (authedProvider != null) {
+                // The indexer that returned this result, not the one the dropdown shows now
+                val torznab = providers.value.firstOrNull { it.id == _ui.value.resultsProviderId }?.let { provider ->
+                    TorznabProvider(
+                        endpointUrl = provider.url,
+                        apiKey = provider.apiKey,
+                        httpClient = container.httpClient,
+                        username = provider.username,
+                        password = provider.password,
+                    )
+                }
+                if (torznab != null && torznab.sendsLoginTo(result.torrentUrl)) {
                     // The download link commonly sits behind the exact same member-area login as
                     // the Torznab endpoint itself (common on Jackett-fronted seedboxes) - handing
                     // it straight to the daemon as a URL fails there, silently, since the daemon
                     // has no way to authenticate to it. Fetch the bytes here instead, where the
                     // indexer's own credentials are already known, then upload them directly.
-                    val bytes = TorznabProvider(
-                        endpointUrl = authedProvider.url,
-                        apiKey = authedProvider.apiKey,
-                        httpClient = container.httpClient,
-                        username = authedProvider.username,
-                        password = authedProvider.password,
-                    ).fetchTorrentBytes(result.torrentUrl)
+                    val bytes = torznab.fetchTorrentBytes(result.torrentUrl)
                     adapter.addByFile(torrentFileName(result.title), bytes, startPaused, downloadLocation)
                 } else {
                     adapter.addByUrl(result.torrentUrl, startPaused, downloadLocation)

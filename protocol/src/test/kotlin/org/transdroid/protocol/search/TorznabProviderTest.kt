@@ -148,6 +148,31 @@ class TorznabProviderTest {
     }
 
     @Test
+    fun `fetchTorrentBytes keeps the login away from another host`() = runTest {
+        server.enqueue(MockResponse().setBody("torrent-bytes"))
+        // Same server, but reached via another host name than the endpoint's
+        val endpoint = server.url("/api").newBuilder().host("127.0.0.1").build().toString()
+        val link = server.url("/dl/1002.torrent").newBuilder().host("localhost").build().toString()
+
+        TorznabProvider(endpoint, "key123", OkHttpClient(), username = "member", password = "secret")
+            .fetchTorrentBytes(link)
+
+        assertEquals(null, server.takeRequest().getHeader("Authorization"))
+    }
+
+    @Test
+    fun `sendsLoginTo only matches the endpoint's own scheme, host and port`() {
+        val authed = TorznabProvider("https://idx.example.org/api", null, OkHttpClient(), "member", "secret")
+        assertEquals(true, authed.sendsLoginTo("https://idx.example.org/dl/1.torrent"))
+        assertEquals(false, authed.sendsLoginTo("http://idx.example.org/dl/1.torrent"))
+        assertEquals(false, authed.sendsLoginTo("https://idx.example.org:8443/dl/1.torrent"))
+        assertEquals(false, authed.sendsLoginTo("https://tracker.example.net/dl/1.torrent"))
+        assertEquals(false, authed.sendsLoginTo("magnet:?xt=urn:btih:abc"))
+        val anonymous = TorznabProvider("https://idx.example.org/api", null, OkHttpClient())
+        assertEquals(false, anonymous.sendsLoginTo("https://idx.example.org/dl/1.torrent"))
+    }
+
+    @Test
     fun `fetchTorrentBytes omits basic auth header when not configured`() = runTest {
         server.enqueue(MockResponse().setBody("torrent-bytes"))
 

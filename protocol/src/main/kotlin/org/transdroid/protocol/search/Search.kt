@@ -101,8 +101,20 @@ class TorznabProvider(
     }
 
     /**
+     * Whether [fetchTorrentBytes] would send this indexer's login along to [url]: only when a
+     * login is configured and the link has the endpoint's own scheme, host and port. A result
+     * can link anywhere (another host, or plain http), and the password must not follow it there.
+     */
+    fun sendsLoginTo(url: String): Boolean {
+        if (username.isNullOrBlank() || password.isNullOrBlank()) return false
+        val endpoint = endpointUrl.toHttpUrlOrNull() ?: return false
+        val target = url.toHttpUrlOrNull() ?: return false
+        return target.scheme == endpoint.scheme && target.host == endpoint.host && target.port == endpoint.port
+    }
+
+    /**
      * Downloads the raw bytes of a .torrent file at [url], attaching the same Basic Auth as
-     * [search] when configured. Needed because a result's download link commonly sits behind
+     * [search] when configured and [url] is on the indexer's own origin (see [sendsLoginTo]). Needed because a result's download link commonly sits behind
      * the exact same member-area login as the Torznab endpoint itself (common on Jackett-fronted
      * seedboxes) - handing that URL straight to a daemon via addByUrl fails there, silently,
      * since the daemon has no way to authenticate to it itself. Never call this for a magnet URI.
@@ -110,8 +122,8 @@ class TorznabProvider(
     suspend fun fetchTorrentBytes(url: String): ByteArray {
         val request = try {
             Request.Builder().url(url).apply {
-                if (!username.isNullOrBlank() && !password.isNullOrBlank()) {
-                    header("Authorization", Credentials.basic(username, password, Charsets.UTF_8))
+                if (sendsLoginTo(url)) {
+                    header("Authorization", Credentials.basic(username!!, password!!, Charsets.UTF_8))
                 }
             }.build()
         } catch (e: IllegalArgumentException) {
