@@ -116,6 +116,8 @@ data class Torrent(
     val leechersConnected: Int = 0,
     /** Unix timestamp (seconds) the torrent was added, or null when unknown. */
     val addedTimestamp: Long? = null,
+    /** Unix timestamp (seconds) the download finished, or null when it hasn't (or the daemon doesn't say). */
+    val completedTimestamp: Long? = null,
     val downloadDir: String? = null,
     /** Human-readable error reported by the daemon, or null when none. */
     val error: String? = null,

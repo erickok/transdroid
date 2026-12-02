@@ -390,6 +390,7 @@ class TransmissionAdapter(
         val peersSendingToUs: Int = 0,
         val peersGettingFromUs: Int = 0,
         val addedDate: Long = 0,
+        val doneDate: Long = 0,
         val downloadDir: String? = null,
         val error: Int = 0,
         val errorString: String? = null,
@@ -432,6 +433,7 @@ class TransmissionAdapter(
                 seedersConnected = peersSendingToUs,
                 leechersConnected = peersGettingFromUs,
                 addedTimestamp = addedDate.takeIf { it > 0 },
+                completedTimestamp = doneDate.takeIf { it > 0 },
                 downloadDir = downloadDir,
                 error = errorString?.takeIf { it.isNotBlank() && error != 0 },
                 labels = labels.filter { it.isNotBlank() },
@@ -516,7 +518,7 @@ class TransmissionAdapter(
             "id", "name", "status", "percentDone", "rateDownload", "rateUpload", "eta",
             "sizeWhenDone", "haveValid", "haveUnchecked", "uploadedEver", "uploadRatio", "peersConnected",
             "peersSendingToUs", "peersGettingFromUs",
-            "addedDate", "downloadDir", "error", "errorString", "labels", "metadataPercentComplete",
+            "addedDate", "doneDate", "downloadDir", "error", "errorString", "labels", "metadataPercentComplete",
             // Just the static tracker list (announce URLs) - not "trackerStats", which adds a lot
             // of live per-tracker announce/scrape history this app has no use for in the list view.
             "trackers",

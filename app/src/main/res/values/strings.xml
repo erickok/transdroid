@@ -142,8 +142,12 @@
     <!-- Sorting -->
     <string name="sort_title">Sort</string>
     <string name="sort_date_added">Date added</string>
+    <string name="sort_date_completed">Date completed</string>
     <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_progress">Progress</string>
     <string name="sort_download_speed">Download speed</string>
+    <string name="sort_upload_speed">Upload speed</string>
     <string name="sort_ratio">Ratio</string>
     <string name="sort_ascending">Ascending</string>
     <string name="sort_descending">Descending</string>

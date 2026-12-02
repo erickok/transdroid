@@ -1,6 +1,7 @@
 [
   {
     "added_on": 1753526401,
+    "completion_on": -1,
     "completed": 2608512724,
     "dlspeed": 1250000,
     "eta": 1220,
@@ -20,6 +21,7 @@
   },
   {
     "added_on": 1753440001,
+    "completion_on": 1753450000,
     "completed": 661651456,
     "dlspeed": 0,
     "eta": 8640000,
@@ -37,6 +39,7 @@
   },
   {
     "added_on": 1753353601,
+    "completion_on": 4294967295,
     "completed": 142690222,
     "dlspeed": 0,
     "eta": 8640000,

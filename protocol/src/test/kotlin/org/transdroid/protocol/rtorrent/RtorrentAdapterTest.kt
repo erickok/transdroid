@@ -101,8 +101,11 @@ class RtorrentAdapterTest {
         assertEquals(28, downloading.leechersConnected)
         assertEquals("urlencoded ruTorrent label decoded", listOf("Linux ISOs"), downloading.labels)
 
+        assertNull("not finished yet", downloading.completedTimestamp)
+
         val seeding = torrents[1]
         assertEquals(TorrentStatus.SEEDING, seeding.status)
+        assertEquals(1753450000L, seeding.completedTimestamp)
         assertEquals(2.0f, seeding.ratio, 0.001f)
         assertNull(seeding.etaSeconds)
 
@@ -125,7 +128,7 @@ class RtorrentAdapterTest {
           <value><i8>100</i8></value><value><i8>${if (complete == 1) 100 else 50}</i8></value>
           <value><i8>0</i8></value><value><i8>0</i8></value><value><i8>0</i8></value><value><i8>0</i8></value>
           <value><string>/downloads</string></value><value><string>$message</string></value>
-          <value><string></string></value><value><i8>0</i8></value>
+          <value><string></string></value><value><i8>0</i8></value><value><i8>0</i8></value>
         </data></array></value>"""
 
     @Test

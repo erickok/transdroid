@@ -142,6 +142,8 @@ class TransmissionAdapterTest {
         assertNull("eta -1 must normalize to null", seeding.etaSeconds)
         assertEquals(2.0f, seeding.ratio, 0.0001f)
         assertTrue(seeding.isFinished)
+        assertEquals(1753450000L, seeding.completedTimestamp)
+        assertNull("doneDate 0 means not finished", downloading.completedTimestamp)
         assertEquals("no trackers field in the fixture must normalize to empty", emptyList<String>(), seeding.trackers)
 
         val paused = torrents[2]

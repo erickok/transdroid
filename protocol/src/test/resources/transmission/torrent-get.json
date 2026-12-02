@@ -18,6 +18,7 @@
         "peersSendingToUs": 12,
         "peersGettingFromUs": 22,
         "addedDate": 1753526401,
+        "doneDate": 0,
         "downloadDir": "/downloads/complete",
         "errorString": "",
         "labels": ["isos"],
@@ -41,6 +42,7 @@
         "uploadRatio": 2.0,
         "peersConnected": 6,
         "addedDate": 1753440001,
+        "doneDate": 1753450000,
         "downloadDir": "/downloads/complete",
         "error": 2,
         "errorString": "Tracker announce timed out"

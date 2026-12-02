@@ -161,11 +161,14 @@ class DelugeAdapterTest {
         val seeding = torrents[1]
         assertEquals(TorrentStatus.SEEDING, seeding.status)
         assertNull("eta 0 must normalize to null", seeding.etaSeconds)
+        assertEquals(1753450000L, seeding.completedTimestamp)
+        assertNull("completed_time 0 means not finished", downloading.completedTimestamp)
         assertEquals("no trackers field in the fixture must normalize to empty", emptyList<String>(), seeding.trackers)
 
         val paused = torrents[2]
         assertEquals(TorrentStatus.PAUSED, paused.status)
         assertEquals("negative ratio must clamp to 0", 0f, paused.ratio, 0.001f)
+        assertNull("absent on Deluge 1.3", paused.completedTimestamp)
 
         val errored = torrents[3]
         assertEquals(TorrentStatus.ERROR, errored.status)

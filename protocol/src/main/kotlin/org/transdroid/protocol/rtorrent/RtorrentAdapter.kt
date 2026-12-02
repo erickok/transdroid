@@ -266,6 +266,8 @@ class RtorrentAdapter(
         @SerialName("d.custom1=") val custom1: String = "",
         /** The number of connected peers that are seeding (complete). */
         @SerialName("d.peers_complete=") val peersComplete: Long = 0,
+        /** When the download finished; 0 while it hasn't. */
+        @SerialName("d.timestamp.finished=") val finishedAt: Long = 0,
     ) {
         fun toTorrent(): Torrent {
             // rTorrent sets d.message to "Tracker: [<reason>]" when an announce fails and clears it
@@ -303,6 +305,7 @@ class RtorrentAdapter(
                 seedersConnected = peersComplete.toInt(),
                 leechersConnected = (peersConnected - peersComplete).toInt().coerceAtLeast(0),
                 addedTimestamp = startedAt.takeIf { it > 0 },
+                completedTimestamp = finishedAt.takeIf { it > 0 },
                 downloadDir = directory.takeIf { it.isNotBlank() },
                 error = message.takeIf { it.isNotBlank() },
                 canStart = stopped,

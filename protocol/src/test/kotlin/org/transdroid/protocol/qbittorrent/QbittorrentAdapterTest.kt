@@ -224,6 +224,10 @@ class QbittorrentAdapterTest {
         assertNull("eta 8640000 must normalize to null", seeding.etaSeconds)
         assertEquals("blank tracker field must normalize to empty", emptyList<String>(), seeding.trackers)
 
+        assertEquals(1753450000L, seeding.completedTimestamp)
+        assertNull("completion_on -1 means not finished", downloading.completedTimestamp)
+        assertNull("older versions send -1 unsigned", torrents[2].completedTimestamp)
+
         assertEquals("qBittorrent 5 stoppedDL state", TorrentStatus.PAUSED, torrents[2].status)
         assertEquals(TorrentStatus.ERROR, torrents[3].status)
     }

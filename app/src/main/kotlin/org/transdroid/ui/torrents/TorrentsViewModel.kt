@@ -103,27 +103,37 @@ data class TorrentFilters(
 )
 
 enum class TorrentSort {
-    DATE_ADDED, NAME, DOWNLOAD_SPEED, RATIO;
+    DATE_ADDED, DATE_COMPLETED, NAME, SIZE, PROGRESS, DOWNLOAD_SPEED, UPLOAD_SPEED, RATIO;
 
     /**
      * The direction a field starts in the first time it's selected - matches Transdroid 2's
-     * per-field defaults (newest/fastest/highest first; name A-to-Z).
+     * per-field defaults (newest/largest/fastest/highest first; name A-to-Z).
      */
     val defaultDescending: Boolean
         get() = this != NAME
 
-    private fun ascending(): Comparator<Torrent> = when (this) {
-        DATE_ADDED -> compareBy { it.addedTimestamp ?: Long.MIN_VALUE }
-        NAME -> compareBy { it.name.lowercase() }
-        DOWNLOAD_SPEED -> compareBy { it.downloadRate }
-        RATIO -> compareBy { it.ratio }
+    fun comparator(descending: Boolean): Comparator<Torrent> = when (this) {
+        DATE_ADDED -> compareBy<Torrent> { it.addedTimestamp ?: Long.MIN_VALUE }.directed(descending)
+        DATE_COMPLETED -> unfinishedLast(descending) { it.completedTimestamp }
+        NAME -> compareBy<Torrent> { it.name.lowercase() }.directed(descending)
+        SIZE -> compareBy<Torrent> { it.sizeBytes }.directed(descending)
+        PROGRESS -> compareBy<Torrent> { it.progress }.directed(descending)
+        DOWNLOAD_SPEED -> compareBy<Torrent> { it.downloadRate }.directed(descending)
+        UPLOAD_SPEED -> compareBy<Torrent> { it.uploadRate }.directed(descending)
+        RATIO -> compareBy<Torrent> { it.ratio }.directed(descending)
     }
-
-    fun comparator(descending: Boolean): Comparator<Torrent> =
-        ascending().let { if (descending) it.reversed() else it }
 
     companion object {
         val DEFAULT = DATE_ADDED
+
+        fun <T> Comparator<T>.directed(descending: Boolean): Comparator<T> = if (descending) reversed() else this
+
+        /**
+         * By completion time, with torrents that haven't finished (no timestamp) at the end in
+         * either direction: most recently finished on top is what this sort is for.
+         */
+        fun <T> unfinishedLast(descending: Boolean, completedAt: (T) -> Long?): Comparator<T> =
+            compareBy(nullsLast(if (descending) reverseOrder() else naturalOrder()), completedAt)
 
         /** Tolerates a stored name that no longer exists, e.g. after a constant is renamed. */
         fun fromName(name: String?): TorrentSort = entries.firstOrNull { it.name == name } ?: DEFAULT

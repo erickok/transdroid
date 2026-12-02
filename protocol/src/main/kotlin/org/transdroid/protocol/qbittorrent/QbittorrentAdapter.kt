@@ -434,6 +434,7 @@ class QbittorrentAdapter(
         val num_seeds: Int = 0,
         val num_leechs: Int = 0,
         val added_on: Long = 0,
+        val completion_on: Long = 0,
         val save_path: String? = null,
         val category: String = "",
         /** URL of the first tracker with working status; empty if none is. The list endpoint only exposes this one, not the full tracker list. */
@@ -463,6 +464,8 @@ class QbittorrentAdapter(
             seedersConnected = num_seeds,
             leechersConnected = num_leechs,
             addedTimestamp = added_on.takeIf { it > 0 },
+            // Unfinished torrents report -1, or 2^32-1 on older versions that sent it unsigned
+            completedTimestamp = completion_on.takeIf { it in 1 until 0xFFFFFFFFL },
             downloadDir = save_path,
             error = if (state == "error" || state == "missingFiles") "Torrent in error state ($state)" else null,
             labels = listOf(category).filter { it.isNotBlank() },

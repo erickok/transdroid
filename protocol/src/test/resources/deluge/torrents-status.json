@@ -14,6 +14,7 @@
       "num_peers": 12,
       "num_seeds": 22,
       "time_added": 1753526401.0,
+      "completed_time": 0.0,
       "save_path": "/downloads/complete",
       "message": "OK",
       "label": "linux-isos",
@@ -36,6 +37,7 @@
       "num_peers": 4,
       "num_seeds": 2,
       "time_added": 1753440001.0,
+      "completed_time": 1753450000.0,
       "save_path": "/downloads/complete",
       "message": "OK"
     },

@@ -44,6 +44,8 @@ data class WidgetTorrent(
     // Defaults let snapshots stored before widget sorting existed still decode
     val addedTimestamp: Long? = null,
     val ratio: Float = 0f,
+    val completedTimestamp: Long? = null,
+    val sizeBytes: Long = 0,
     /** See [Torrent.canStart]; a running rTorrent torrent can be in ERROR. */
     val canStart: Boolean = status.canStart,
 )
@@ -107,7 +109,21 @@ class WidgetStateRepository(private val context: Context) {
 
     suspend fun update(serverId: String, serverName: String, torrents: List<Torrent>) {
         val all = torrents
-            .map { WidgetTorrent(it.id, it.name, it.status, it.progress, it.downloadRate, it.uploadRate, it.addedTimestamp, it.ratio, it.canStart) }
+            .map {
+                WidgetTorrent(
+                    id = it.id,
+                    name = it.name,
+                    status = it.status,
+                    progress = it.progress,
+                    downloadRate = it.downloadRate,
+                    uploadRate = it.uploadRate,
+                    addedTimestamp = it.addedTimestamp,
+                    ratio = it.ratio,
+                    completedTimestamp = it.completedTimestamp,
+                    sizeBytes = it.sizeBytes,
+                    canStart = it.canStart,
+                )
+            }
         val widgetTorrents = widgetConfiguredListOptions(context)
             .flatMap { options -> options.select(all) }
             .distinctBy { it.id }

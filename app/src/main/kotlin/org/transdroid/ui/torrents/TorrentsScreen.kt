@@ -901,8 +901,12 @@ private fun SortMenuButton(current: TorrentSort, descending: Boolean, onSelect: 
 internal fun TorrentSort.label(): String = stringResource(
     when (this) {
         TorrentSort.DATE_ADDED -> R.string.sort_date_added
+        TorrentSort.DATE_COMPLETED -> R.string.sort_date_completed
         TorrentSort.NAME -> R.string.sort_name
+        TorrentSort.SIZE -> R.string.sort_size
+        TorrentSort.PROGRESS -> R.string.sort_progress
         TorrentSort.DOWNLOAD_SPEED -> R.string.sort_download_speed
+        TorrentSort.UPLOAD_SPEED -> R.string.sort_upload_speed
         TorrentSort.RATIO -> R.string.sort_ratio
     }
 )

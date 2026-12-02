@@ -28,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import org.transdroid.appContainer
 import org.transdroid.ui.torrents.TorrentSort
+import org.transdroid.ui.torrents.TorrentSort.Companion.directed
 
 /** Per-widget-instance preference key: which server (profile id) this widget instance shows. */
 val WIDGET_SERVER_ID_KEY = stringPreferencesKey("server_id")
@@ -55,13 +56,17 @@ data class WidgetListOptions(val sort: TorrentSort, val descending: Boolean, val
     /** Orders rows like [TorrentSort.comparator]; the exhaustive `when` keeps the two in step. */
     private val comparator: Comparator<WidgetTorrent>
         get() {
-            val ascending: Comparator<WidgetTorrent> = when (sort) {
-                TorrentSort.DATE_ADDED -> compareBy { it.addedTimestamp ?: Long.MIN_VALUE }
-                TorrentSort.NAME -> compareBy { it.name.lowercase() }
-                TorrentSort.DOWNLOAD_SPEED -> compareBy { it.downloadRate }
-                TorrentSort.RATIO -> compareBy { it.ratio }
+            val ordered: Comparator<WidgetTorrent> = when (sort) {
+                TorrentSort.DATE_ADDED -> compareBy<WidgetTorrent> { it.addedTimestamp ?: Long.MIN_VALUE }.directed(descending)
+                TorrentSort.DATE_COMPLETED -> TorrentSort.unfinishedLast(descending) { it.completedTimestamp }
+                TorrentSort.NAME -> compareBy<WidgetTorrent> { it.name.lowercase() }.directed(descending)
+                TorrentSort.SIZE -> compareBy<WidgetTorrent> { it.sizeBytes }.directed(descending)
+                TorrentSort.PROGRESS -> compareBy<WidgetTorrent> { it.progress }.directed(descending)
+                TorrentSort.DOWNLOAD_SPEED -> compareBy<WidgetTorrent> { it.downloadRate }.directed(descending)
+                TorrentSort.UPLOAD_SPEED -> compareBy<WidgetTorrent> { it.uploadRate }.directed(descending)
+                TorrentSort.RATIO -> compareBy<WidgetTorrent> { it.ratio }.directed(descending)
             }
-            return (if (descending) ascending.reversed() else ascending).thenBy { it.name.lowercase() }
+            return ordered.thenBy { it.name.lowercase() }
         }
 
     /** The rows a widget with these options shows, at most [MAX_WIDGET_TORRENTS]. */

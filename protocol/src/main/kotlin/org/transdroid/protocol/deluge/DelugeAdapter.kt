@@ -450,6 +450,8 @@ class DelugeAdapter(
         val num_peers: Double = 0.0,
         val num_seeds: Double = 0.0,
         val time_added: Double = 0.0,
+        /** Deluge 2.x only; 1.3 skips keys it doesn't know, so this stays 0 there. */
+        val completed_time: Double = 0.0,
         val save_path: String? = null,
         val message: String? = null,
         /** Present only when Deluge's Label plugin is enabled. */
@@ -483,6 +485,7 @@ class DelugeAdapter(
                 // Deluge's own "num_peers" already excludes seeds (it's total connections minus num_seeds)
                 leechersConnected = num_peers.toInt(),
                 addedTimestamp = time_added.toLong().takeIf { it > 0 },
+                completedTimestamp = completed_time.toLong().takeIf { it > 0 },
                 downloadDir = save_path,
                 error = if (status == TorrentStatus.ERROR) message ?: "Torrent in error state" else null,
                 labels = label?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: emptyList(),
@@ -535,7 +538,7 @@ class DelugeAdapter(
         val TORRENT_KEYS = listOf(
             "name", "state", "progress", "download_payload_rate", "upload_payload_rate", "eta",
             "total_wanted", "total_done", "total_uploaded", "ratio", "num_peers", "num_seeds",
-            "time_added", "save_path", "message", "label", "trackers",
+            "time_added", "completed_time", "save_path", "message", "label", "trackers",
         )
     }
 }
