@@ -185,7 +185,8 @@ fun TransdroidApp(
             AddTorrentScreen(
                 viewModel = torrentsViewModel,
                 initialUrl = entry.arguments?.getString("url").orEmpty(),
-                onDone = { navController.popBackStack() },
+                // An add that finishes after the user already left must not close whatever is on top now
+                onDone = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
             )
         }
         composable(Routes.SETTINGS) {

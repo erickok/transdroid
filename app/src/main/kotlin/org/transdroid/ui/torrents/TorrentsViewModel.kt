@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
@@ -701,14 +702,16 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 container.adapterFor(profile).addByUrl(url, startPaused, downloadLocation, label)
-                rememberDownloadLocation(profile.id, downloadLocation)
-                refreshNow(showSpinner = false)
-                onResult(null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 onResult(e.toUiError(profile.host))
+                return@launch
             }
+            // Done as far as the Add screen is concerned; the list catches up after it has closed
+            onResult(null)
+            rememberDownloadLocation(profile.id, downloadLocation)
+            refreshNow(showSpinner = false)
         }
     }
 
@@ -725,20 +728,25 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 container.adapterFor(profile).addByFile(fileName, contents, startPaused, downloadLocation, label)
-                rememberDownloadLocation(profile.id, downloadLocation)
-                refreshNow(showSpinner = false)
-                onResult(null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 onResult(e.toUiError(profile.host))
+                return@launch
             }
+            // Done as far as the Add screen is concerned; the list catches up after it has closed
+            onResult(null)
+            rememberDownloadLocation(profile.id, downloadLocation)
+            refreshNow(showSpinner = false)
         }
     }
 
     private suspend fun rememberDownloadLocation(profileId: String, downloadLocation: String?) {
-        if (!downloadLocation.isNullOrBlank()) {
+        if (downloadLocation.isNullOrBlank()) return
+        try {
             container.settingsRepository.addRecentDownloadLocation(profileId, downloadLocation.trim())
+        } catch (e: IOException) {
+            // Only a suggestion for next time; the torrent was added
         }
     }
 
