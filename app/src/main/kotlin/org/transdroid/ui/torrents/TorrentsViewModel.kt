@@ -184,10 +184,6 @@ data class TorrentsUiState(
     val availableLabels: List<String>
         get() = torrents.flatMap { it.labels }.distinct().sorted()
 
-    /** Whether any torrent carries no label at all, i.e. whether the drawer's "No label" bucket applies. */
-    val hasUnlabeledTorrents: Boolean
-        get() = torrents.any { it.labels.isEmpty() }
-
     /** Distinct tracker hostnames across all loaded torrents; empty for a client with no bulk tracker data (rTorrent). */
     val availableTrackers: List<String>
         get() = torrents.flatMap { it.trackers }.distinct().sorted()

@@ -37,15 +37,10 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromStream
-import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
-import okio.Buffer
-import okio.BufferedSink
 import org.transdroid.protocol.DaemonAdapter
 import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
@@ -57,6 +52,7 @@ import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
+import org.transdroid.protocol.internal.jsonRequestBody
 import org.transdroid.protocol.internal.joinPath
 import org.transdroid.protocol.internal.trackerHost
 
@@ -389,24 +385,6 @@ class DelugeAdapter(
         return response
     }
 
-    /**
-     * Encodes straight into an Okio buffer (no intermediate Kotlin String) while still
-     * declaring a real Content-Length: request payloads here are tiny regardless of torrent
-     * count, and some servers (embedded/minimal HTTP stacks) don't handle a chunked request
-     * body with no Content-Length at all.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    private fun jsonRequestBody(value: JsonObject): RequestBody {
-        val buffer = Buffer()
-        json.encodeToStream(value, buffer.outputStream())
-        return object : RequestBody() {
-            override fun contentType() = JSON_MEDIA_TYPE
-            override fun contentLength() = buffer.size
-            override fun writeTo(sink: BufferedSink) {
-                sink.write(buffer.clone(), buffer.size)
-            }
-        }
-    }
 
     /**
      * Decodes the response directly off the body stream into [reply]'s typed shape, without
@@ -544,8 +522,6 @@ class DelugeAdapter(
 
     private companion object {
         const val NOT_AUTHENTICATED_CODE = 1
-
-        val JSON_MEDIA_TYPE = "application/json".toMediaType()
 
         val TORRENT_KEYS = listOf(
             "name", "state", "progress", "download_payload_rate", "upload_payload_rate", "eta",

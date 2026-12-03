@@ -84,7 +84,6 @@ class TorrentFiltersTest {
         assertEquals(listOf("gone.example", "t1"), ui.drawerTrackers)
         // The label picker still only offers labels that exist on the server
         assertEquals(listOf("tv"), ui.availableLabels)
-        assertFalse(ui.hasUnlabeledTorrents)
     }
 
     @Test

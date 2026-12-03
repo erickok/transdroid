@@ -27,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -58,11 +57,11 @@ fun AddTorrentOptionsSheet(
     recentLocations: List<String>,
     onAdd: (startPaused: Boolean, downloadLocation: String?) -> Unit,
     onDismiss: () -> Unit,
-    // Fully expanded right away, so the action buttons at the bottom are visible without dragging
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     // Replaces the "for “title”" line, e.g. "for 3 torrent(s)" when adding several at once
     subtitle: String? = null,
 ) {
+    // Fully expanded right away, so the action buttons at the bottom are visible without dragging
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var location by remember { mutableStateOf("") }
     var startPaused by remember { mutableStateOf(false) }
 

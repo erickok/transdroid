@@ -26,6 +26,7 @@ import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.internal.childElements
 import org.transdroid.protocol.internal.childText
 import org.transdroid.protocol.internal.executeOnIo
+import org.transdroid.protocol.internal.parsePubDate
 import org.transdroid.protocol.internal.parseXmlSafely
 
 data class SearchResult(
@@ -177,15 +178,7 @@ class TorznabProvider(
                     val seeders = attrs["seeders"]?.toIntOrNull() ?: 0
                     (peers - seeders).coerceAtLeast(0)
                 },
-                timestamp = item.childText("pubDate")?.let { pubDate ->
-                    try {
-                        java.time.ZonedDateTime
-                            .parse(pubDate, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
-                            .toEpochSecond()
-                    } catch (e: Exception) {
-                        null
-                    }
-                },
+                timestamp = parsePubDate(item.childText("pubDate")),
                 indexerName = item.childText("jackettindexer"),
             )
         }

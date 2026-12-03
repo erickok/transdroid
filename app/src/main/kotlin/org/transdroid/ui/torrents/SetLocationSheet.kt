@@ -36,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -77,9 +76,9 @@ fun SetLocationSheet(
     onDismiss: () -> Unit,
     /** Replaces the "for <torrent name>" line, e.g. for several selected torrents. */
     subtitle: String? = null,
-    // Fully expanded right away, so the action buttons at the bottom are visible without dragging
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
+    // Fully expanded right away, so the action buttons at the bottom are visible without dragging
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var location by remember { mutableStateOf(currentLocation) }
     val trimmedLocation = location.trim()
 

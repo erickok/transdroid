@@ -82,6 +82,24 @@ class TorznabProviderTest {
     }
 
     @Test
+    fun `pubDates with a zone name or in ISO form parse like in RSS feeds`() = runTest {
+        fun item(date: String) =
+            "<item><title>$date</title><pubDate>$date</pubDate><link>https://jackett.example.com/dl/$date.torrent</link></item>"
+        server.enqueue(
+            MockResponse().setBody(
+                """<?xml version="1.0"?><rss version="2.0"><channel>""" +
+                    item("Wed, 02 Dec 2026 10:00:00 EST") + item("2026-12-02T15:00:00Z") +
+                    "</channel></rss>"
+            )
+        )
+
+        val results = provider().search("x")
+
+        // Both are 2026-12-02 15:00 UTC; the zone name used to give no date at all
+        assertEquals(listOf(1796223600L, 1796223600L), results.map { it.timestamp })
+    }
+
+    @Test
     fun `torznab error document maps to unexpected response`() = runTest {
         server.enqueue(MockResponse().setBody("""<?xml version="1.0"?><error code="100" description="Invalid API Key" />"""))
 

@@ -43,7 +43,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -88,9 +87,9 @@ fun SetLabelSheet(
     subtitle: String? = null,
     /** The selected torrents have different labels: tick nothing until the user picks one. */
     mixedLabels: Boolean = false,
-    // Fully expanded right away, so the action buttons at the bottom are visible without dragging
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
+    // Fully expanded right away, so the action buttons at the bottom are visible without dragging
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var filterText by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(currentLabel) }
     var picked by remember { mutableStateOf(!mixedLabels) }

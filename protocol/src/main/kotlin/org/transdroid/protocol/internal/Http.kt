@@ -20,9 +20,17 @@ import java.io.IOException
 import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.encodeToStream
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.Response
+import okio.Buffer
+import okio.BufferedSink
 import org.transdroid.protocol.DaemonException
 
 /**
@@ -48,4 +56,25 @@ internal fun joinPath(basePath: String?, endpoint: String): String {
     val base = basePath.orEmpty().trim('/')
     val end = endpoint.trim('/')
     return if (base.isEmpty()) "/$end" else "/$base/$end"
+}
+
+private val JSON_MEDIA_TYPE = "application/json".toMediaType()
+
+/**
+ * A JSON request body for [value]. Encodes straight into an Okio buffer (no intermediate Kotlin
+ * String) while still declaring a real Content-Length: request payloads here are tiny regardless
+ * of torrent count, and some servers (embedded/minimal HTTP stacks) don't handle a chunked
+ * request body with no Content-Length at all.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+internal fun jsonRequestBody(value: JsonObject): RequestBody {
+    val buffer = Buffer()
+    Json.encodeToStream(value, buffer.outputStream())
+    return object : RequestBody() {
+        override fun contentType() = JSON_MEDIA_TYPE
+        override fun contentLength() = buffer.size
+        override fun writeTo(sink: BufferedSink) {
+            sink.write(buffer.clone(), buffer.size)
+        }
+    }
 }

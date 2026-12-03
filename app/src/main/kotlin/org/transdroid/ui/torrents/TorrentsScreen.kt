@@ -54,7 +54,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -546,28 +545,7 @@ private fun ServerChip(activeProfile: ServerProfile, allProfiles: List<ServerPro
             }
         }
         if (canSwitch) {
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                allProfiles.forEach { profile ->
-                    val isActive = profile.id == activeProfile.id
-                    DropdownMenuItem(
-                        text = { Text(profile.displayName) },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Rounded.Dns,
-                                contentDescription = null,
-                                tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        trailingIcon = {
-                            if (isActive) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        },
-                        onClick = {
-                            expanded = false
-                            if (!isActive) onSwitchProfile(profile.id)
-                        },
-                    )
-                }
-            }
+            ServerMenu(expanded, onDismiss = { expanded = false }, activeProfile, allProfiles, onSwitchProfile)
         }
     }
 }

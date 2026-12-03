@@ -16,9 +16,6 @@
  */
 package org.transdroid.protocol.rss
 
-import java.time.OffsetDateTime
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -27,6 +24,8 @@ import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.internal.childElements
 import org.transdroid.protocol.internal.childText
 import org.transdroid.protocol.internal.executeOnIo
+import org.transdroid.protocol.internal.parseIsoDate
+import org.transdroid.protocol.internal.parsePubDate
 import org.transdroid.protocol.internal.parseXmlSafely
 import org.w3c.dom.Element
 
@@ -96,7 +95,7 @@ class RssFetcher(private val httpClient: OkHttpClient) {
             title = item.childText("title") ?: "",
             link = link,
             torrentUrl = magnet ?: enclosure ?: link,
-            timestamp = parseRssDate(item.childText("pubDate") ?: item.childText("date")),
+            timestamp = parsePubDate(item.childText("pubDate") ?: item.childText("date")),
             sizeBytes = enclosureElement?.getAttribute("length")?.toLongOrNull(),
         )
     }
@@ -116,43 +115,5 @@ class RssFetcher(private val httpClient: OkHttpClient) {
             )
         }
         return RssChannel(title = root.childText("title") ?: "", items = items)
-    }
-
-    private fun parseRssDate(text: String?): Long? {
-        if (text == null) return null
-        return try {
-            val normalized = normalizeRfc822Zone(text.trim())
-            ZonedDateTime.parse(normalized, DateTimeFormatter.RFC_1123_DATE_TIME).toEpochSecond()
-        } catch (e: Exception) {
-            parseIsoDate(text)
-        }
-    }
-
-    /**
-     * RFC 822 (which RSS 2.0 pubDate follows) allows zone names - UT, UTC, EST, PDT and so on -
-     * that java.time's RFC-1123 formatter rejects; real feeds use them, so map them to offsets.
-     */
-    private fun normalizeRfc822Zone(text: String): String {
-        val lastSpace = text.lastIndexOf(' ')
-        if (lastSpace < 0) return text
-        val offset = RFC822_ZONES[text.substring(lastSpace + 1).uppercase()] ?: return text
-        return text.substring(0, lastSpace + 1) + offset
-    }
-
-    private fun parseIsoDate(text: String?): Long? {
-        if (text == null) return null
-        return try {
-            OffsetDateTime.parse(text.trim()).toEpochSecond()
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private companion object {
-        val RFC822_ZONES: Map<String, String> = mapOf(
-            "UT" to "+0000", "UTC" to "+0000", "Z" to "+0000",
-            "EST" to "-0500", "EDT" to "-0400", "CST" to "-0600", "CDT" to "-0500",
-            "MST" to "-0700", "MDT" to "-0600", "PST" to "-0800", "PDT" to "-0700",
-        )
     }
 }

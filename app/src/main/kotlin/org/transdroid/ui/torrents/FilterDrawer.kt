@@ -240,28 +240,40 @@ private fun ServerSelector(
             onClick = { if (canSwitch) expanded = true },
         )
         if (canSwitch) {
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                allProfiles.forEach { profile ->
-                    val isActive = profile.id == activeProfile.id
-                    DropdownMenuItem(
-                        text = { Text(profile.displayName) },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Rounded.Dns,
-                                contentDescription = null,
-                                tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        trailingIcon = {
-                            if (isActive) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        },
-                        onClick = {
-                            expanded = false
-                            if (!isActive) onSwitchProfile(profile.id)
-                        },
+            ServerMenu(expanded, onDismiss = { expanded = false }, activeProfile, allProfiles, onSwitchProfile)
+        }
+    }
+}
+
+/** The list of servers to switch to, shared by the drawer's [ServerSelector] and the tablet top bar's server chip. */
+@Composable
+internal fun ServerMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    activeProfile: ServerProfile,
+    allProfiles: List<ServerProfile>,
+    onSwitchProfile: (String) -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        allProfiles.forEach { profile ->
+            val isActive = profile.id == activeProfile.id
+            DropdownMenuItem(
+                text = { Text(profile.displayName) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Rounded.Dns,
+                        contentDescription = null,
+                        tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
+                },
+                trailingIcon = {
+                    if (isActive) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                },
+                onClick = {
+                    onDismiss()
+                    if (!isActive) onSwitchProfile(profile.id)
+                },
+            )
         }
     }
 }

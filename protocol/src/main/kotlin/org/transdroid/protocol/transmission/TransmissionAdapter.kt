@@ -32,16 +32,11 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromStream
-import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.Credentials
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
-import okio.Buffer
-import okio.BufferedSink
 import org.transdroid.protocol.DaemonAdapter
 import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
@@ -53,6 +48,7 @@ import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
+import org.transdroid.protocol.internal.jsonRequestBody
 import org.transdroid.protocol.internal.trackerHost
 
 /**
@@ -352,24 +348,6 @@ class TransmissionAdapter(
         return httpClient.executeOnIo(builder.build())
     }
 
-    /**
-     * Encodes straight into an Okio buffer (no intermediate Kotlin String) while still
-     * declaring a real Content-Length: request payloads here are tiny regardless of torrent
-     * count, and some servers (embedded/minimal HTTP stacks) don't handle a chunked request
-     * body with no Content-Length at all.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    private fun jsonRequestBody(value: JsonObject): RequestBody {
-        val buffer = Buffer()
-        json.encodeToStream(value, buffer.outputStream())
-        return object : RequestBody() {
-            override fun contentType() = JSON_MEDIA_TYPE
-            override fun contentLength() = buffer.size
-            override fun writeTo(sink: BufferedSink) {
-                sink.write(buffer.clone(), buffer.size)
-            }
-        }
-    }
 
     /** The reply envelope: a "success" [result] or an error text, plus method-specific arguments. */
     @Serializable
@@ -537,8 +515,6 @@ class TransmissionAdapter(
 
         /** Bytes peeked (without consuming) to sniff an HTML error page before decoding JSON. */
         private const val PEEK_BYTES = 256
-
-        private val JSON_MEDIA_TYPE = "application/json".toMediaType()
 
         private val TORRENT_FIELDS = listOf(
             "id", "name", "status", "percentDone", "rateDownload", "rateUpload", "eta",

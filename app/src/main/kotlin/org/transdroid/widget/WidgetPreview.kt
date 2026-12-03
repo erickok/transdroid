@@ -29,7 +29,6 @@ fun widgetPreviewState(context: Context): WidgetState = WidgetState(
     serverName = context.getString(R.string.widget_preview_server_name),
     downloadingCount = 2,
     seedingCount = 6,
-    pausedCount = 6,
     totalCount = 14,
     downloadRate = 4_400_000,
     uploadRate = 8_200_000,

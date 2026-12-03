@@ -19,7 +19,6 @@
     <string name="torrents_add">Add torrent</string>
     <string name="torrents_settings">Settings</string>
     <string name="torrents_retry">Retry</string>
-    <string name="torrents_alt_speed">Alternative speed limits</string>
     <string name="torrents_alt_speed_on">Alternative speed limits on</string>
     <string name="torrents_alt_speed_off">Alternative speed limits off</string>
     <string name="filter_all">All</string>
@@ -181,7 +180,6 @@
     <string name="rss_delete_feed">Delete feed</string>
     <string name="rss_feed_url">Feed URL</string>
     <string name="rss_no_items">No items</string>
-    <string name="rss_new">New</string>
     <string name="rss_all_feeds">All feeds</string>
     <string name="rss_new_only">New only</string>
     <string name="rss_summary">%1$d items · %2$d new · updated %3$s</string>
@@ -201,12 +199,10 @@
     <!-- Search -->
     <string name="search_title">Search</string>
     <string name="search_hint">Search torrents</string>
-    <string name="search_provider">Indexer</string>
     <string name="search_no_indexers_title">No search sites yet</string>
     <string name="search_no_indexers_message">Add a Torznab indexer (from Jackett or Prowlarr) to search across your trackers.</string>
     <string name="search_add_indexer">Add indexer</string>
     <string name="search_no_results">No results</string>
-    <string name="search_seeders">%1$d seeders · %2$d leechers</string>
     <string name="search_clear">Clear search</string>
     <string name="search_all_indexers">All indexers</string>
     <string name="search_sort_seeders">Seeders</string>
@@ -254,7 +250,6 @@
     <string name="settings_invalid_port">Enter a valid port number (1–65535)</string>
     <string name="settings_about">Transdroid %1$s — GNU GPL v3</string>
     <string name="settings_preferences">Preferences</string>
-    <string name="settings_notifications">Notifications</string>
     <string name="settings_notify_finished">Notify when torrents finish</string>
     <string name="settings_notify_finished_summary">Checks the active server about every 15 minutes</string>
     <string name="settings_check_updates">Check for updates</string>
@@ -412,7 +407,6 @@
     <string name="about_tagline">Manage your torrent server from anywhere — Transmission, rTorrent, qBittorrent and more.</string>
     <string name="about_license">License</string>
     <string name="about_license_subtitle">Free and open source software</string>
-    <string name="about_license_value" translatable="false">GPL-3.0</string>
     <string name="about_whats_new">What\'s new</string>
     <string name="about_whats_new_subtitle">Version history and changelog</string>
     <string name="about_project_section">Project</string>
