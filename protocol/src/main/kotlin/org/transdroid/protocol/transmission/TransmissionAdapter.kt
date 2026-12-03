@@ -196,6 +196,9 @@ class TransmissionAdapter(
                 )
             }
 
+    override suspend fun getComment(torrentId: String): String? =
+        singleTorrent(torrentId, TorrentComment.serializer(), listOf("comment")).comment.takeIf { it.isNotBlank() }
+
     override suspend fun listPeers(torrentId: String): List<Peer> =
         singleTorrent(torrentId, TorrentPeers.serializer(), listOf("peers")).peers.map { peer ->
             Peer(
@@ -475,6 +478,9 @@ class TransmissionAdapter(
         val leecherCount: Int? = null,
         val lastAnnounceResult: String? = null,
     )
+
+    @Serializable
+    private data class TorrentComment(val comment: String = "")
 
     @Serializable
     private data class TorrentPeers(val peers: List<PeerInfo> = emptyList())

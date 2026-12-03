@@ -507,4 +507,31 @@ class RtorrentAdapterTest {
             assertTrue(expected.message!!.contains("Fatal error: out of memory"))
         }
     }
+
+    @Test
+    fun `comment decodes ruTorrent's marked custom2`() = runTest {
+        server.enqueue(xmlResponse("<string>VRS24mrkerhttps%3A%2F%2Ftracker.example%2Ftorrents.php%3Fid%3D1%26a%2Bb</string>"))
+
+        assertEquals("https://tracker.example/torrents.php?id=1&a+b", adapter.getComment("HASH"))
+        assertTrue(server.takeRequest().body.readUtf8().contains("<methodName>d.custom2</methodName>"))
+    }
+
+    @Test
+    fun `comment is null when custom2 holds something else`() = runTest {
+        server.enqueue(xmlResponse("<string>1</string>"))
+
+        assertNull(adapter.getComment("HASH"))
+    }
+
+    @Test
+    fun `add file saves the torrent comment in custom2 like ruTorrent`() = runTest {
+        server.enqueue(xmlResponse("<i8>4194304</i8>"))
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+        val torrent = "d8:announce3:url7:comment22:https://t.example/?a b4:infod4:name1:xee".toByteArray()
+
+        adapter.addByFile("c.torrent", torrent, startPaused = true, downloadLocation = null)
+
+        server.takeRequest()
+        assertTrue(server.takeRequest().body.readUtf8().contains("d.custom2.set=\"VRS24mrkerhttps%3A%2F%2Ft.example%2F%3Fa%20b\""))
+    }
 }

@@ -81,6 +81,12 @@ interface DaemonAdapter {
     suspend fun listPeers(torrentId: String): List<Peer>
 
     /**
+     * The .torrent's free-text comment (often the tracker's page for the release), or null when
+     * it has none. rTorrent only knows it for torrents ruTorrent added, which saves it in custom2.
+     */
+    suspend fun getComment(torrentId: String): String? = null
+
+    /**
      * Sets (replaces) the torrent's label; a blank string clears it. Every client supports some
      * notion of a per-torrent label, but the exact model differs - qBittorrent and Deluge keep a
      * server-side registry that a label must be created in before it can be assigned (handled

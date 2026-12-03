@@ -173,6 +173,8 @@ data class TorrentsUiState(
     val files: Map<String, List<TorrentFile>> = emptyMap(),
     val trackers: Map<String, List<Tracker>> = emptyMap(),
     val peers: Map<String, List<Peer>> = emptyMap(),
+    /** Each loaded torrent's .torrent comment; a null value means it has none. */
+    val comments: Map<String, String?> = emptyMap(),
     /** The order the details screen lists [peers] in; a preference, see [org.transdroid.data.SettingsRepository.peerSort]. */
     val peerSort: PeerSort = PeerSort.DEFAULT,
     /** Whether the active server's client exposes an alternative ("turtle") speed limits toggle. */
@@ -311,6 +313,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                         files = if (switched) emptyMap() else state.files,
                         trackers = if (switched) emptyMap() else state.trackers,
                         peers = if (switched) emptyMap() else state.peers,
+                        comments = if (switched) emptyMap() else state.comments,
                         error = if (switched) null else state.error,
                         selection = if (switched) emptySet() else state.selection,
                         selectedTorrentId = if (switched) null else state.selectedTorrentId,
@@ -682,6 +685,22 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 // Leave the peers section empty; the list-level error banner covers connectivity
+            }
+        }
+    }
+
+    /** The comment is fixed in the .torrent, so it is fetched once per torrent, not on every refresh. */
+    fun loadComment(torrentId: String) {
+        val profile = _ui.value.activeProfile ?: return
+        if (torrentId in _ui.value.comments) return
+        viewModelScope.launch {
+            try {
+                val comment = container.adapterFor(profile).getComment(torrentId)
+                _ui.update { it.copy(comments = it.comments + (torrentId to comment)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // No comment row; the list-level error banner covers connectivity
             }
         }
     }

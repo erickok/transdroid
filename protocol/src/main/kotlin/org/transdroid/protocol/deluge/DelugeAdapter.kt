@@ -220,6 +220,11 @@ class DelugeAdapter(
         }
     }
 
+    override suspend fun getComment(torrentId: String): String? {
+        ensureAuthenticated()
+        return torrentStatus(torrentId, TorrentCommentField.serializer(), "comment").comment.takeIf { it.isNotBlank() }
+    }
+
     override suspend fun listPeers(torrentId: String): List<Peer> {
         ensureAuthenticated()
         return torrentStatus(torrentId, TorrentPeersField.serializer(), "peers").peers.map { peer ->
@@ -506,6 +511,9 @@ class DelugeAdapter(
         val tracker_status: String? = null,
         val tracker_host: String? = null,
     )
+
+    @Serializable
+    private data class TorrentCommentField(val comment: String = "")
 
     @Serializable
     private data class TorrentPeersField(val peers: List<PeerInfo> = emptyList())

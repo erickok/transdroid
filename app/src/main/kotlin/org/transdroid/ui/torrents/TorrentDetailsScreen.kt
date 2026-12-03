@@ -91,7 +91,13 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
@@ -197,6 +203,7 @@ fun TorrentDetailsContent(
         viewModel.loadFiles(torrent.id)
         viewModel.loadTrackers(torrent.id)
         viewModel.loadPeers(torrent.id)
+        viewModel.loadComment(torrent.id)
     }
 
     val files = ui.files[torrent.id].orEmpty()
@@ -255,7 +262,7 @@ fun TorrentDetailsContent(
             ) { page ->
                 Box(Modifier.fillMaxWidth().heightIn(min = pageMinHeight)) {
                     when (tabs[page]) {
-                        DetailsTab.OVERVIEW -> OverviewTab(torrent)
+                        DetailsTab.OVERVIEW -> OverviewTab(torrent, ui.comments[torrent.id])
                         DetailsTab.FILES -> FilesTab(torrent, files, viewModel)
                         DetailsTab.PEERS -> PeersTab(peers)
                         DetailsTab.TRACKERS -> TrackersTab(trackers)
@@ -533,7 +540,7 @@ private fun DetailPill(icon: ImageVector, text: String) {
 }
 
 @Composable
-private fun OverviewTab(torrent: Torrent) {
+private fun OverviewTab(torrent: Torrent, comment: String?) {
     val statusColors = LocalStatusColors.current
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -586,6 +593,11 @@ private fun OverviewTab(torrent: Torrent) {
             torrent.downloadDir?.let { add(StatTileData(stringResource(R.string.details_location), it, wrap = true)) }
         }
         StatTileGrid(tiles)
+        // Full width: usually the tracker's release page, which is too long for a half-width tile
+        comment?.let {
+            Spacer(Modifier.height(10.dp))
+            StatTile(StatTileData(stringResource(R.string.details_comment), it, wrap = true, linkify = true), Modifier.fillMaxWidth())
+        }
     }
 }
 
@@ -635,8 +647,25 @@ private fun OverviewCard(
     }
 }
 
-/** [wrap] wraps [value] onto multiple lines instead of ellipsizing it to one - for free-text values (a path, a label list) that can run long, unlike the fixed short values (ratio, size, ...) this grid otherwise shows. */
-private data class StatTileData(val label: String, val value: String, val wrap: Boolean = false)
+/**
+ * [wrap] wraps [value] onto multiple lines instead of ellipsizing it to one - for free-text values (a path, a label list) that can run long, unlike the fixed short values (ratio, size, ...) this grid otherwise shows.
+ * [linkify] makes the web links in [value] tappable.
+ */
+private data class StatTileData(val label: String, val value: String, val wrap: Boolean = false, val linkify: Boolean = false)
+
+/** Where the http(s) links in free text are, leaving off sentence punctuation that follows one. */
+internal fun findWebLinks(text: String): List<IntRange> =
+    Regex("""https?://\S+""").findAll(text).map { match ->
+        val trimmed = match.value.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '\'', '"')
+        match.range.first until match.range.first + trimmed.length
+    }.toList()
+
+private fun linkified(text: String, linkStyle: SpanStyle): AnnotatedString = buildAnnotatedString {
+    append(text)
+    findWebLinks(text).forEach { range ->
+        addLink(LinkAnnotation.Url(text.substring(range), TextLinkStyles(linkStyle)), range.first, range.last + 1)
+    }
+}
 
 @Composable
 private fun StatTileGrid(tiles: List<StatTileData>) {
@@ -655,8 +684,9 @@ private fun StatTile(tile: StatTileData, modifier: Modifier = Modifier) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
             Text(tile.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val linkColor = MaterialTheme.colorScheme.primary
             Text(
-                tile.value,
+                if (tile.linkify) linkified(tile.value, SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)) else AnnotatedString(tile.value),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = if (tile.wrap) Int.MAX_VALUE else 1,

@@ -42,6 +42,7 @@ import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
+import org.transdroid.protocol.internal.torrentComment
 
 /**
  * Adapter for rTorrent 0.9.7+ via XML-RPC over HTTP, the common seedbox setup where a web
@@ -86,7 +87,8 @@ class RtorrentAdapter(
         } catch (e: DaemonException.UnexpectedResponse) {
             // Proceed; the load below fails with a clear fault if the file really is too big
         }
-        call(if (startPaused) "load.raw" else "load.raw_start", "", contents, *loadCommands(downloadLocation, label))
+        val commands = loadCommands(downloadLocation, label) + listOfNotNull(rutorrentCommentCommand(contents))
+        call(if (startPaused) "load.raw" else "load.raw_start", "", contents, *commands)
     }
 
     /**
@@ -98,6 +100,16 @@ class RtorrentAdapter(
         downloadLocation?.takeIf { it.isNotBlank() }?.let { "d.directory.set=${quoteArgument(it)}" },
         label?.takeIf { it.isNotBlank() }?.let { "d.custom1.set=${quoteArgument(encodeURIComponent(it))}" },
     ).toTypedArray()
+
+    /**
+     * Saves the .torrent's comment like ruTorrent does when it adds one, so both apps can show it.
+     * rTorrent only gets the bytes for file adds; for URLs it downloads the .torrent itself.
+     */
+    private fun rutorrentCommentCommand(torrent: ByteArray): String? {
+        val value = RUTORRENT_COMMENT_MARKER + encodeURIComponent(torrentComment(torrent) ?: return null)
+        // ruTorrent's own cap, keeping the load command within rTorrent's limits
+        return if (value.length <= 4096) "d.custom2.set=${quoteArgument(value)}" else null
+    }
 
     override suspend fun start(torrentId: String) {
         call("d.start", torrentId)
@@ -195,6 +207,18 @@ class RtorrentAdapter(
                 leechers = row.scrapeIncomplete.toInt().takeIf { it >= 0 },
             )
         }
+
+    /** ruTorrent saves the comment of torrents it adds in custom2, as "VRS24mrker" + PHP rawurlencode. */
+    override suspend fun getComment(torrentId: String): String? {
+        val raw = query("d.custom2", String.serializer(), torrentId)
+        if (!raw.startsWith(RUTORRENT_COMMENT_MARKER)) return null
+        val encoded = raw.removePrefix(RUTORRENT_COMMENT_MARKER)
+        return try {
+            URLDecoder.decode(encoded.replace("+", "%2B"), "UTF-8")
+        } catch (e: IllegalArgumentException) {
+            encoded
+        }.takeIf { it.isNotBlank() }
+    }
 
     override suspend fun listPeers(torrentId: String): List<Peer> =
         multicall("p.multicall", PeerRow.serializer(), torrentId, "").map { row ->
@@ -386,3 +410,5 @@ internal fun parentLocation(directory: String, isMultiFile: Boolean): String? {
     val parent = dir.substringBeforeLast('/', missingDelimiterValue = "")
     return if (parent.isEmpty()) "/" else parent
 }
+
+private const val RUTORRENT_COMMENT_MARKER = "VRS24mrker"

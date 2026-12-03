@@ -197,6 +197,11 @@ class QbittorrentAdapter(
         return trackers.filterNot { it.url.startsWith("**") }.map { it.toTracker() }
     }
 
+    override suspend fun getComment(torrentId: String): String? =
+        get("api/v2/torrents/properties?hash=$torrentId")
+            .use { it.decodeJsonObjectOrThrow<TorrentProperties>("torrent properties") }
+            .comment.takeIf { it.isNotBlank() }
+
     override suspend fun listPeers(torrentId: String): List<Peer> {
         val response = get("api/v2/sync/torrentPeers?hash=$torrentId&rid=0")
             .use { it.decodeJsonObjectOrThrow<PeersSyncResponse>("peer list") }
@@ -478,6 +483,9 @@ class QbittorrentAdapter(
             metadataProgress = if (state == "metaDL" || state == "forcedMetaDL") 0f else null,
         )
     }
+
+    @Serializable
+    private data class TorrentProperties(val comment: String = "")
 
     @Serializable
     private data class TrackerInfo(
