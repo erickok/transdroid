@@ -450,7 +450,8 @@ class QbittorrentAdapter(
                 "downloading", "metaDL", "forcedDL", "stalledDL", "forcedMetaDL" -> TorrentStatus.DOWNLOADING
                 "uploading", "stalledUP", "forcedUP" -> TorrentStatus.SEEDING
                 "pausedDL", "pausedUP", "stoppedDL", "stoppedUP" -> TorrentStatus.PAUSED
-                "checkingDL", "checkingUP", "checkingResumeData", "allocating" -> TorrentStatus.CHECKING
+                // "moving" (files going to a new folder) shows as Checking, as Deluge's Moving does
+                "checkingDL", "checkingUP", "checkingResumeData", "allocating", "moving" -> TorrentStatus.CHECKING
                 "queuedDL", "queuedUP" -> TorrentStatus.QUEUED
                 "error", "missingFiles" -> TorrentStatus.ERROR
                 else -> TorrentStatus.UNKNOWN

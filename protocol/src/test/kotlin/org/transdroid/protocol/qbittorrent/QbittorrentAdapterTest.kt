@@ -233,6 +233,14 @@ class QbittorrentAdapterTest {
     }
 
     @Test
+    fun `a torrent whose files are moving shows as checking`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody(fixture("torrents-info.json").replace("\"stoppedDL\"", "\"moving\"")))
+
+        assertEquals(TorrentStatus.CHECKING, adapter().listTorrents()[2].status)
+    }
+
+    @Test
     fun `anonymous config skips login`() = runTest {
         server.enqueue(MockResponse().setBody(fixture("torrents-info.json")))
 
