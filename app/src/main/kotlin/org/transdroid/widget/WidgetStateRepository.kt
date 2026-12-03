@@ -21,6 +21,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -107,6 +108,8 @@ class WidgetStateRepository(private val context: Context) {
     private var lastWritten: Map<String, WidgetState> = emptyMap()
 
     suspend fun update(serverId: String, serverName: String, torrents: List<Torrent>) {
+        // Nothing to show it on; a widget placed later fetches its own data first, see TransdroidWidget
+        if (GlanceAppWidgetManager(context).getGlanceIds(TransdroidWidget::class.java).isEmpty()) return
         val all = torrents
             .map {
                 WidgetTorrent(
