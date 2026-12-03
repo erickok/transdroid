@@ -37,7 +37,7 @@ object Xirvik {
             try {
                 val request = Request.Builder()
                     .url("https://$server/browsers_addons/transdroid_autoconf.txt")
-                    .header("Authorization", Credentials.basic(username, password))
+                    .header("Authorization", Credentials.basic(username, password, Charsets.UTF_8))
                     .build()
                 httpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) return@withContext null
