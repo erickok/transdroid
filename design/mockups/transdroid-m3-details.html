@@ -28,6 +28,8 @@
   --dl:#3f68b8; --dl-track:#d3ddf2;
   --seed:#4d7d2a; --seed-track:#d3e6be;
   --idle:#8a8d80; --idle-track:#d6d9cb;
+  --error:#ba1a1a; --error-container:#ffdad6; --on-error-container:#410002;
+  --scrim:rgba(20,22,16,.42);
   --wait:#9a7b33; --wait-track:#e7ddc6;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -35,7 +37,7 @@ html,body{margin:0;height:100%;}
 body{
   font-family:"Roboto",system-ui,sans-serif;
   background:radial-gradient(120% 90% at 50% 0%, #2c3227 0%, #1a1e16 60%, #12140f 100%);
-  min-height:100%; display:flex; align-items:center; justify-content:center; padding:32px 16px;
+  min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px 16px;
 }
 .msr{
   font-family:"Material Symbols Rounded"; font-weight:normal; font-style:normal; line-height:1;
@@ -45,7 +47,7 @@ body{
 .fill{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}
 
 .phone{
-  width:390px; max-width:100%; height:820px; max-height:calc(100vh - 40px);
+  width:390px; max-width:100%; height:820px; max-height:calc(100vh - 100px);
   background:#0c0d0a; border-radius:46px; padding:8px;
   box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
 }
@@ -148,6 +150,30 @@ body{
 .tmeta b{display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .tmeta small{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;}
 .ok{font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--primary-container); color:var(--on-primary-container);}
+.chip-err{font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--error-container); color:var(--error);}
+.chip-off{font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--surface-container); color:var(--muted);}
+.titem .tact{width:40px; height:40px; margin:-8px -6px -8px -2px; flex:none;}
+.titem .tact .msr{font-size:21px;}
+.titem.off .tmeta, .titem.off > .msr{opacity:.5;}
+.titem.err .tmeta small{color:var(--error);}
+
+/* dialog (only shown over the screen) */
+.scrim{position:absolute; inset:0; background:var(--scrim); display:grid; place-items:center; z-index:20;}
+.dialog{width:min(320px,86%); background:var(--surface-high); border-radius:28px; padding:22px 22px 14px; color:var(--on-surface);}
+.dialog h3{margin:0 0 10px; font-size:21px; font-weight:500;}
+.dialog p{margin:0 0 12px; font-size:14px; line-height:1.45; color:var(--on-surface-var);}
+.dialog .warn{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:14px; background:var(--error-container); color:var(--on-error-container); font-size:13px; line-height:1.4; margin:0 0 12px;}
+.dialog .warn .msr{font-size:19px; color:var(--error);}
+.dialog .btns{display:flex; justify-content:flex-end; gap:6px;}
+.tbtn{border:none; background:transparent; cursor:pointer; font-family:inherit; font-weight:600; font-size:14px; color:var(--primary); padding:10px 14px; border-radius:20px;}
+.tbtn:hover{background:var(--surface-highest);}
+.tbtn.danger{color:var(--error);}
+
+/* mockup-only: switches which client's tracker actions are shown; not part of the app */
+.mock-ctl{display:flex; align-items:center; gap:6px; padding:4px; border-radius:999px; background:rgba(255,255,255,.08); color:#c6c9b9; font-size:12px;}
+.mock-ctl span{padding:0 8px 0 10px; opacity:.8;}
+.mock-ctl button{border:none; cursor:pointer; font-family:inherit; font-size:12px; font-weight:600; padding:7px 12px; border-radius:999px; background:transparent; color:#c6c9b9;}
+.mock-ctl button.on{background:#c0f39a; color:#0b2100;}
 
 /* peers */
 .prow{display:grid; grid-template-columns:auto 1fr; gap:0 12px; align-items:center; padding:11px 2px;}
@@ -171,7 +197,12 @@ body{
 </style>
 </head>
 <body>
-  <div class="phone"><div class="screen">
+  <div class="mock-ctl" role="group" aria-label="Mockup: tracker actions per client">
+    <span>Mockup · client</span>
+    <button class="on" data-mode="remove">qBittorrent · Transmission · Deluge</button>
+    <button data-mode="disable">rTorrent</button>
+  </div>
+  <div class="phone"><div class="screen" id="screen">
 
     <div class="statusbar">
       <span>4:52</span>
@@ -217,7 +248,7 @@ body{
         <button class="dtab sel" data-tab="overview">Overview</button>
         <button class="dtab" data-tab="files">Files <span style="opacity:.6">(4)</span></button>
         <button class="dtab" data-tab="peers">Peers <span style="opacity:.6">(5)</span></button>
-        <button class="dtab" data-tab="trackers">Trackers <span style="opacity:.6">(2)</span></button>
+        <button class="dtab" data-tab="trackers">Trackers <span style="opacity:.6" id="tcount">(3)</span></button>
       </div>
 
       <div class="panel sel" data-panel="overview">
@@ -251,8 +282,7 @@ body{
       </div>
 
       <div class="panel" data-panel="trackers">
-        <div class="titem"><span class="msr">lan</span><span class="tmeta"><b>tracker.example.org</b><small>6 seeds · 40 peers</small></span><span class="ok">Working</span></div>
-        <div class="titem"><span class="msr">lan</span><span class="tmeta"><b>open.tracker.net</b><small>4 seeds · 12 peers</small></span><span class="ok">Working</span></div>
+        <div id="tlist"></div>
       </div>
 
       <div class="panel" data-panel="peers">
@@ -330,6 +360,63 @@ document.querySelectorAll('.dtab').forEach(t=>t.addEventListener('click', ()=>{
   document.querySelectorAll('.dtab').forEach(x=>x.classList.toggle('sel', x===t));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('sel', p.dataset.panel===t.dataset.tab));
 }));
+
+// Trackers: a Remove action (qBittorrent, Transmission, Deluge) or a Disable/Enable toggle (rTorrent,
+// which cannot remove a tracker over RPC but keeps the enabled state across restarts)
+let mode = 'remove';
+let trackers = [
+  {host:'tracker.example.org', detail:'6 seeds · 40 peers', status:'ok', on:true},
+  {host:'open.tracker.net', detail:'4 seeds · 12 peers', status:'ok', on:true},
+  {host:'dead.tracker.io', detail:'Connection timed out', status:'err', on:true},
+];
+const tlist = document.getElementById('tlist'), screen = document.getElementById('screen');
+function renderTrackers(){
+  document.getElementById('tcount').textContent = `(${trackers.length})`;
+  if(!trackers.length){ tlist.innerHTML = '<div class="pempty"><span class="msr">lan</span>No trackers left</div>'; return; }
+  tlist.replaceChildren(...trackers.map((t,i)=>{
+    const row = document.createElement('div');
+    const off = mode==='disable' && !t.on;
+    row.className = 'titem' + (off ? ' off' : t.status==='err' ? ' err' : '');
+    const chip = off ? '<span class="chip-off">Disabled</span>'
+      : t.status==='err' ? '<span class="chip-err">Error</span>' : '<span class="ok">Working</span>';
+    const action = mode==='remove'
+      ? '<button class="iconbtn tact" aria-label="Remove tracker" title="Remove tracker"><span class="msr">delete</span></button>'
+      : off ? '<button class="iconbtn tact" aria-label="Enable tracker" title="Enable tracker"><span class="msr">check_circle</span></button>'
+            : '<button class="iconbtn tact" aria-label="Disable tracker" title="Disable tracker"><span class="msr">block</span></button>';
+    row.innerHTML = `<span class="msr">lan</span><span class="tmeta"><b>${t.host}</b><small>${off ? 'Not announcing' : t.detail}</small></span>${chip}${action}`;
+    row.querySelector('.tact').addEventListener('click', ()=>onAction(i));
+    return row;
+  }));
+}
+function onAction(i){
+  const t = trackers[i];
+  if(mode==='remove'){
+    confirmDialog('Remove tracker?', `<b>${t.host}</b> is removed from this torrent, which stops announcing to it.`,
+      trackers.length===1, 'Remove', ()=>{ trackers.splice(i,1); renderTrackers(); });
+  } else if(t.on){
+    // Disabling is reversible, so it only asks when it would leave no tracker announcing
+    const lastOn = trackers.filter(x=>x.on).length===1;
+    const apply = ()=>{ t.on=false; renderTrackers(); };
+    if(lastOn) confirmDialog('Disable tracker?', `<b>${t.host}</b> stops being announced to.`, true, 'Disable', apply);
+    else apply();
+  } else { t.on = true; renderTrackers(); }
+}
+function confirmDialog(title, body, last, verb, onOk){
+  const sc = document.createElement('div'); sc.className = 'scrim';
+  sc.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true"><h3>${title}</h3><p>${body}</p>${last
+    ? '<div class="warn"><span class="msr">warning</span><span>This is the only tracker left. The torrent can then find peers only through DHT and peer exchange, and a private torrent finds none.</span></div>' : ''}
+    <div class="btns"><button class="tbtn" data-a="cancel">Cancel</button><button class="tbtn${verb==='Remove'?' danger':''}" data-a="ok">${verb}</button></div></div>`;
+  sc.addEventListener('click', e=>{ if(e.target===sc || e.target.dataset.a==='cancel') sc.remove(); if(e.target.dataset.a==='ok'){ sc.remove(); onOk(); } });
+  screen.appendChild(sc);
+}
+document.querySelectorAll('.mock-ctl button').forEach(b=>b.addEventListener('click', ()=>{
+  mode = b.dataset.mode;
+  document.querySelectorAll('.mock-ctl button').forEach(x=>x.classList.toggle('on', x===b));
+  trackers.forEach(t=>t.on=true);
+  document.querySelector('.dtab[data-tab="trackers"]').click();
+  renderTrackers();
+}));
+renderTrackers();
 
 const pb = document.getElementById('primaryBtn');
 pb.addEventListener('click', ()=>{
