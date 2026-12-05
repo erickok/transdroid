@@ -32,6 +32,7 @@ import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.DaemonType
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.TorrentStatus
+import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 
 class TransmissionAdapterTest {
@@ -454,5 +455,17 @@ class TransmissionAdapterTest {
         val body = server.takeRequest().body.readUtf8()
         assertTrue(body.contains("\"method\":\"session-set\""))
         assertTrue(body.contains("\"alt-speed-enabled\":true"))
+    }
+
+    @Test
+    fun `remove tracker sends its id in trackerRemove`() = runTest {
+        server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{}}"""))
+
+        adapter.removeTracker("7", Tracker(url = "https://dead.example/announce", status = TrackerStatus.ERROR, id = 2))
+
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body.contains("\"method\":\"torrent-set\""))
+        assertTrue(body.contains("\"ids\":[7]"))
+        assertTrue(body.contains("\"trackerRemove\":[2]"))
     }
 }

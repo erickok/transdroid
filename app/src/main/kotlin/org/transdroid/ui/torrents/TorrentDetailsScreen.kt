@@ -43,6 +43,8 @@ import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.automirrored.rounded.LabelOff
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
@@ -54,6 +56,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -86,6 +89,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -118,6 +122,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.ui.components.IconTooltip
 import org.transdroid.ui.components.LabelPill
@@ -267,7 +272,12 @@ fun TorrentDetailsContent(
                         DetailsTab.OVERVIEW -> OverviewTab(torrent, ui.comments[torrent.id])
                         DetailsTab.FILES -> FilesTab(torrent, files, viewModel)
                         DetailsTab.PEERS -> PeersTab(peers)
-                        DetailsTab.TRACKERS -> TrackersTab(trackers)
+                        DetailsTab.TRACKERS -> TrackersTab(
+                            trackers = trackers,
+                            editing = ui.trackerEditing,
+                            onRemove = { viewModel.removeTracker(torrent, it) },
+                            onSetEnabled = { tracker, enabled -> viewModel.setTrackerEnabled(torrent, tracker, enabled) },
+                        )
                     }
                 }
             }
@@ -822,7 +832,12 @@ private fun FilePriority.label(): String = stringResource(
 )
 
 @Composable
-private fun TrackersTab(trackers: List<Tracker>) {
+private fun TrackersTab(
+    trackers: List<Tracker>,
+    editing: TrackerEditing,
+    onRemove: (Tracker) -> Unit,
+    onSetEnabled: (Tracker, Boolean) -> Unit,
+) {
     if (trackers.isEmpty()) {
         Text(
             stringResource(R.string.details_trackers_empty),
@@ -831,38 +846,130 @@ private fun TrackersTab(trackers: List<Tracker>) {
         )
         return
     }
+    var confirming by remember { mutableStateOf<Tracker?>(null) }
     Column {
         trackers.forEachIndexed { index, tracker ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            TrackerRow(tracker)
+            TrackerRow(tracker, editing) {
+                when {
+                    editing == TrackerEditing.REMOVE -> confirming = tracker
+                    tracker.status == TrackerStatus.DISABLED -> onSetEnabled(tracker, true)
+                    // Disabling is undone with one tap, so it only asks when no tracker would be left announcing
+                    trackers.count { it.status != TrackerStatus.DISABLED } == 1 -> confirming = tracker
+                    else -> onSetEnabled(tracker, false)
+                }
+            }
         }
+    }
+    confirming?.let { tracker ->
+        val remove = editing == TrackerEditing.REMOVE
+        TrackerConfirmDialog(
+            tracker = tracker,
+            remove = remove,
+            // Disabling only ever asks for the last announcing tracker
+            last = !remove || trackers.size == 1,
+            onConfirm = {
+                confirming = null
+                if (remove) onRemove(tracker) else onSetEnabled(tracker, false)
+            },
+            onDismiss = { confirming = null },
+        )
     }
 }
 
 @Composable
-private fun TrackerRow(tracker: Tracker) {
+private fun TrackerConfirmDialog(tracker: Tracker, remove: Boolean, last: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val host = trackerHost(tracker.url)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(if (remove) R.string.details_tracker_remove_title else R.string.details_tracker_disable_title))
+        },
+        text = {
+            Column {
+                Text(
+                    stringResource(
+                        if (remove) R.string.details_tracker_remove_message else R.string.details_tracker_disable_message,
+                        host,
+                    ),
+                )
+                if (last) {
+                    Spacer(Modifier.height(12.dp))
+                    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.errorContainer) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            Icon(
+                                Icons.Rounded.Warning,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(19.dp),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                stringResource(R.string.details_tracker_last_warning),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    stringResource(if (remove) R.string.details_remove_confirm else R.string.details_tracker_disable_confirm),
+                    color = if (remove) MaterialTheme.colorScheme.error else Color.Unspecified,
+                )
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.details_cancel)) } },
+    )
+}
+
+@Composable
+private fun TrackerRow(tracker: Tracker, editing: TrackerEditing, onAction: () -> Unit) {
+    val disabled = tracker.status == TrackerStatus.DISABLED
     Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            Icons.Rounded.Lan,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                trackerHost(tracker.url),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        // A disabled tracker reads as dimmed, its chip and action still at full strength
+        Row(Modifier.weight(1f).alpha(if (disabled) 0.5f else 1f), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Rounded.Lan,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
-            trackerDetail(tracker)?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    trackerHost(tracker.url),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                trackerDetail(tracker)?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (tracker.status == TrackerStatus.ERROR) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         Spacer(Modifier.width(8.dp))
         TrackerStatusChip(tracker.status)
+        if (editing != TrackerEditing.NONE) {
+            val host = trackerHost(tracker.url)
+            val (icon, description) = when {
+                editing == TrackerEditing.REMOVE -> Icons.Rounded.Delete to stringResource(R.string.details_tracker_remove, host)
+                disabled -> Icons.Rounded.CheckCircle to stringResource(R.string.details_tracker_enable, host)
+                else -> Icons.Rounded.Block to stringResource(R.string.details_tracker_disable, host)
+            }
+            IconButton(onClick = onAction, modifier = Modifier.padding(start = 2.dp).size(40.dp)) {
+                Icon(icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
+            }
+        }
     }
 }
 
@@ -874,6 +981,7 @@ private fun trackerHost(url: String): String = try {
 
 @Composable
 private fun trackerDetail(tracker: Tracker): String? = when {
+    tracker.status == TrackerStatus.DISABLED -> stringResource(R.string.details_tracker_not_announcing)
     tracker.seeders != null || tracker.leechers != null ->
         stringResource(R.string.details_tracker_stats, tracker.seeders ?: 0, tracker.leechers ?: 0)
     else -> tracker.message
@@ -889,6 +997,8 @@ private fun TrackerStatusChip(status: TrackerStatus) {
             Triple(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error, R.string.details_tracker_error)
         TrackerStatus.IDLE ->
             Triple(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurfaceVariant, R.string.details_tracker_idle)
+        TrackerStatus.DISABLED ->
+            Triple(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurfaceVariant, R.string.details_tracker_disabled)
     }
     Surface(shape = MaterialTheme.shapes.extraLarge, color = container) {
         Text(

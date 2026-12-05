@@ -39,6 +39,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.joinPath
@@ -207,6 +208,13 @@ class QbittorrentAdapter(
         get("api/v2/torrents/properties?hash=$torrentId")
             .use { it.decodeJsonObjectOrThrow<TorrentProperties>("torrent properties") }
             .comment.takeIf { it.isNotBlank() }
+
+    override val trackerEditing: TrackerEditing get() = TrackerEditing.REMOVE
+
+    override suspend fun removeTracker(torrentId: String, tracker: Tracker) {
+        val form = FormBody.Builder().add("hash", torrentId).add("urls", tracker.url).build()
+        post("api/v2/torrents/removeTrackers", form).use { it.readBodyOrThrow() }
+    }
 
     override suspend fun listPeers(torrentId: String): List<Peer> {
         val response = get("api/v2/sync/torrentPeers?hash=$torrentId&rid=0")

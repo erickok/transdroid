@@ -42,6 +42,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.readTorrentFile
@@ -229,20 +230,23 @@ class RtorrentAdapter(
         URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
     override suspend fun listTrackers(torrentId: String): List<Tracker> =
-        multicall("t.multicall", TrackerRow.serializer(), torrentId, "").map { row ->
+        multicall("t.multicall", TrackerRow.serializer(), torrentId, "").mapIndexed { index, row ->
             val status = when {
-                row.isEnabled == 0L -> TrackerStatus.IDLE
+                row.isEnabled == 0L -> TrackerStatus.DISABLED
                 row.successCounter > 0L -> TrackerStatus.WORKING
                 row.failedCounter > 0L -> TrackerStatus.ERROR
                 else -> TrackerStatus.IDLE
             }
             Tracker(
+                id = index,
                 url = row.url,
                 status = status,
                 seeders = row.scrapeComplete.toInt().takeIf { it >= 0 },
                 leechers = row.scrapeIncomplete.toInt().takeIf { it >= 0 },
             )
         }
+            // rTorrent lists DHT as a pseudo-tracker; dropped after numbering, which the real ones are addressed by
+            .filterNot { it.url.startsWith("dht://") }
 
     /** ruTorrent saves the comment of torrents it adds in custom2, as "VRS24mrker" + PHP rawurlencode. */
     override suspend fun getComment(torrentId: String): String? {
@@ -254,6 +258,14 @@ class RtorrentAdapter(
         } catch (e: IllegalArgumentException) {
             encoded
         }.takeIf { it.isNotBlank() }
+    }
+
+    override val trackerEditing: TrackerEditing get() = TrackerEditing.DISABLE
+
+    /** Addressed as "<hash>:t<index>", the tracker's position in t.multicall's list. */
+    override suspend fun setTrackerEnabled(torrentId: String, tracker: Tracker, enabled: Boolean) {
+        val index = tracker.id ?: throw DaemonException.UnexpectedResponse("No index for this rTorrent tracker")
+        call("t.is_enabled.set", "$torrentId:t$index", if (enabled) 1 else 0)
     }
 
     override suspend fun listPeers(torrentId: String): List<Peer> =

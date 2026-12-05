@@ -404,7 +404,7 @@ function onAction(i){
 function confirmDialog(title, body, last, verb, onOk){
   const sc = document.createElement('div'); sc.className = 'scrim';
   sc.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true"><h3>${title}</h3><p>${body}</p>${last
-    ? '<div class="warn"><span class="msr">warning</span><span>This is the only tracker left. The torrent can then find peers only through DHT and peer exchange, and a private torrent finds none.</span></div>' : ''}
+    ? '<div class="warn"><span class="msr">warning</span><span>No other tracker is left announcing. The torrent can then find peers only through DHT and peer exchange, and a private torrent finds none.</span></div>' : ''}
     <div class="btns"><button class="tbtn" data-a="cancel">Cancel</button><button class="tbtn${verb==='Remove'?' danger':''}" data-a="ok">${verb}</button></div></div>`;
   sc.addEventListener('click', e=>{ if(e.target===sc || e.target.dataset.a==='cancel') sc.remove(); if(e.target.dataset.a==='ok'){ sc.remove(); onOk(); } });
   screen.appendChild(sc);

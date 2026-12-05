@@ -32,6 +32,7 @@ import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.DaemonType
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.TorrentStatus
+import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 
 class DelugeAdapterTest {
@@ -542,5 +543,35 @@ class DelugeAdapterTest {
         )
 
         assertTrue(adapter.listConfiguredLabels().isEmpty())
+    }
+
+    @Test
+    fun `remove tracker sets the list without it, keeping tiers`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(connectedOk())
+        server.enqueue(
+            MockResponse().setBody(
+                """{"result": {"trackers": [
+                    {"url": "https://tracker.example.org/announce", "tier": 0},
+                    {"url": "https://dead.example/announce", "tier": 1},
+                    {"url": "udp://backup.tracker.net:80/announce", "tier": 2}
+                ]}, "error": null, "id": 3}"""
+            )
+        )
+        server.enqueue(MockResponse().setBody("""{"result": null, "error": null, "id": 4}"""))
+
+        adapter.removeTracker("abcdef", Tracker(url = "https://dead.example/announce", status = TrackerStatus.ERROR))
+
+        server.takeRequest() // login
+        server.takeRequest() // web.connected
+        server.takeRequest() // get_torrent_status
+        val set = server.takeRequest().body.readUtf8()
+        assertTrue(set.contains("\"method\":\"core.set_torrent_trackers\""))
+        assertTrue(
+            set.contains(
+                """["abcdef",[{"url":"https://tracker.example.org/announce","tier":0},""" +
+                    """{"url":"udp://backup.tracker.net:80/announce","tier":2}]]"""
+            )
+        )
     }
 }

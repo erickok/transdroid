@@ -18,6 +18,14 @@
       <value><i8>-1</i8></value>
     </data></array></value>
     <value><array><data>
+      <value><string>dht://</string></value>
+      <value><i8>1</i8></value>
+      <value><i8>0</i8></value>
+      <value><i8>0</i8></value>
+      <value><i8>0</i8></value>
+      <value><i8>0</i8></value>
+    </data></array></value>
+    <value><array><data>
       <value><string>https://disabled.example.org/announce</string></value>
       <value><i8>0</i8></value>
       <value><i8>0</i8></value>

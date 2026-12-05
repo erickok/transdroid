@@ -29,6 +29,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 
 /**
@@ -149,6 +150,14 @@ class DummyDaemonAdapter : DaemonAdapter {
                 ),
             )
         }.toList()
+    }
+
+    override val trackerEditing: TrackerEditing = TrackerEditing.REMOVE
+
+    override suspend fun removeTracker(torrentId: String, tracker: Tracker) = mutex.withLock {
+        requireTorrent(torrentId)
+        trackersByTorrent[torrentId]?.removeAll { it.url == tracker.url }
+        Unit
     }
 
     override suspend fun listPeers(torrentId: String): List<Peer> = mutex.withLock {

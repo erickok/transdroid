@@ -132,6 +132,17 @@
     <string name="details_tracker_working">Working</string>
     <string name="details_tracker_idle">Idle</string>
     <string name="details_tracker_error">Error</string>
+    <string name="details_tracker_disabled">Disabled</string>
+    <string name="details_tracker_not_announcing">Not announcing</string>
+    <string name="details_tracker_remove">Remove %1$s</string>
+    <string name="details_tracker_disable">Disable %1$s</string>
+    <string name="details_tracker_enable">Enable %1$s</string>
+    <string name="details_tracker_remove_title">Remove tracker?</string>
+    <string name="details_tracker_remove_message">%1$s is removed from this torrent, which stops announcing to it.</string>
+    <string name="details_tracker_disable_title">Disable tracker?</string>
+    <string name="details_tracker_disable_message">%1$s stops being announced to.</string>
+    <string name="details_tracker_disable_confirm">Disable</string>
+    <string name="details_tracker_last_warning">No other tracker is left announcing. The torrent can then find peers only through DHT and peer exchange, and a private torrent finds none.</string>
     <string name="details_tracker_stats">%1$d seeds · %2$d peers</string>
     <string name="details_not_found">This torrent is no longer in the list</string>
     <string name="priority_off">Skipped</string>

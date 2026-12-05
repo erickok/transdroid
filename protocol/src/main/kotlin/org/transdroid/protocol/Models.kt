@@ -167,7 +167,17 @@ data class TorrentFile(
         get() = if (sizeBytes <= 0) 1f else (downloadedBytes.toFloat() / sizeBytes).coerceIn(0f, 1f)
 }
 
-enum class TrackerStatus { WORKING, IDLE, ERROR }
+/** [DISABLED] is switched off on the daemon (rTorrent only, see [TrackerEditing.DISABLE]). */
+enum class TrackerStatus { WORKING, IDLE, ERROR, DISABLED }
+
+/** How a client lets a torrent drop a tracker. */
+enum class TrackerEditing {
+    NONE,
+    /** Removed for good: qBittorrent, Transmission and Deluge. */
+    REMOVE,
+    /** Only switched off and back on: rTorrent has no RPC call to remove one, but keeps this across restarts. */
+    DISABLE,
+}
 
 /** One tracker a torrent announces to, normalized across client types. */
 data class Tracker(
@@ -178,6 +188,8 @@ data class Tracker(
     val leechers: Int? = null,
     /** The daemon's status/error message for this tracker, or null when none. */
     val message: String? = null,
+    /** The daemon's own handle where the url isn't enough: Transmission's tracker id, rTorrent's index. */
+    val id: Int? = null,
 )
 
 /** One peer currently connected for a torrent, normalized across client types. */

@@ -34,6 +34,7 @@ import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.DaemonType
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.TorrentStatus
+import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 
 class RtorrentAdapterTest {
@@ -250,7 +251,8 @@ class RtorrentAdapterTest {
         assertEquals(TrackerStatus.ERROR, errored.status)
         assertNull("scrape count -1 must normalize to null", errored.seeders)
 
-        assertEquals("disabled tracker reads as idle", TrackerStatus.IDLE, trackers[2].status)
+        assertEquals(TrackerStatus.DISABLED, trackers[2].status)
+        assertEquals("the dht:// pseudo-tracker is left out, but still counts for the index", 3, trackers[2].id)
     }
 
     @Test
@@ -581,5 +583,17 @@ class RtorrentAdapterTest {
         val load = server.takeRequest().body.readUtf8()
         assertTrue(load.contains("<methodName>load.start</methodName>"))
         assertTrue(load.contains(url))
+    }
+
+    @Test
+    fun `set tracker enabled addresses it by hash and index`() = runTest {
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+
+        adapter.setTrackerEnabled("HASH", Tracker(url = "https://t.example/announce", status = TrackerStatus.WORKING, id = 1), false)
+
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body.contains("<methodName>t.is_enabled.set</methodName>"))
+        assertTrue(body.contains("<string>HASH:t1</string>"))
+        assertTrue(body.contains("<i8>0</i8>"))
     }
 }

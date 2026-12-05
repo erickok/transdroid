@@ -50,6 +50,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.jsonRequestBody
@@ -223,6 +224,23 @@ class DelugeAdapter(
     override suspend fun getComment(torrentId: String): String? {
         ensureAuthenticated()
         return torrentStatus(torrentId, TorrentCommentField.serializer(), "comment").comment.takeIf { it.isNotBlank() }
+    }
+
+    override val trackerEditing: TrackerEditing get() = TrackerEditing.REMOVE
+
+    /** Deluge only sets the whole list, so this sends it back without [tracker], tiers kept. */
+    override suspend fun removeTracker(torrentId: String, tracker: Tracker) {
+        ensureAuthenticated()
+        val current = torrentStatus(torrentId, TorrentTrackersFields.serializer(), "trackers").trackers
+        val kept = buildJsonArray {
+            current.filter { it.url != tracker.url }.forEach { kept ->
+                add(buildJsonObject {
+                    put("url", kept.url.orEmpty())
+                    put("tier", kept.tier)
+                })
+            }
+        }
+        callIgnoringResult("core.set_torrent_trackers", torrentId, kept)
     }
 
     override suspend fun listPeers(torrentId: String): List<Peer> {
@@ -501,7 +519,7 @@ class DelugeAdapter(
     }
 
     @Serializable
-    private data class TrackerUrl(val url: String? = null)
+    private data class TrackerUrl(val url: String? = null, val tier: Int = 0)
 
     @Serializable
     private data class TorrentFilesFields(

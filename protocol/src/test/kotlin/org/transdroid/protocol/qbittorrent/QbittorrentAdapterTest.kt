@@ -31,6 +31,7 @@ import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.DaemonType
 import org.transdroid.protocol.TorrentStatus
+import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 
 class QbittorrentAdapterTest {
@@ -582,5 +583,18 @@ class QbittorrentAdapterTest {
         server.takeRequest() // login
         assertEquals("/api/v2/transfer/speedLimitsMode", server.takeRequest().path)
         assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `remove tracker posts its url`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody(""))
+
+        adapter().removeTracker("abcdef", Tracker(url = "https://dead.example/announce", status = TrackerStatus.ERROR))
+
+        server.takeRequest() // login
+        val remove = server.takeRequest()
+        assertEquals("/api/v2/torrents/removeTrackers", remove.path)
+        assertEquals("hash=abcdef&urls=https%3A%2F%2Fdead.example%2Fannounce", remove.body.readUtf8())
     }
 }

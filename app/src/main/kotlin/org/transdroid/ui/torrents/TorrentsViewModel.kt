@@ -49,6 +49,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 
 /** User-facing error kinds; mapped to localized strings in the UI layer. */
 sealed class UiError {
@@ -181,6 +182,8 @@ data class TorrentsUiState(
     val peerSort: PeerSort = PeerSort.DEFAULT,
     /** Whether the active server's client exposes an alternative ("turtle") speed limits toggle. */
     val altSpeedSupported: Boolean = false,
+    /** Whether the active server's client can remove trackers, or (rTorrent) only disable them. */
+    val trackerEditing: TrackerEditing = TrackerEditing.NONE,
     val altSpeedEnabled: Boolean = false,
     /** Download locations previously used on the active server, most-recent first; see [org.transdroid.data.SettingsRepository.recentDownloadLocations]. */
     val recentDownloadLocations: List<String> = emptyList(),
@@ -409,6 +412,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                     refreshing = false,
                     error = null,
                     altSpeedSupported = adapter.supportsAltSpeedLimits,
+                    trackerEditing = adapter.trackerEditing,
                     altSpeedEnabled = altSpeedEnabled,
                 ).withPrunedSelection() // Torrents removed elsewhere, or that left the filter, drop out
             }
@@ -697,6 +701,31 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 // Leave the trackers section empty; the list-level error banner covers connectivity
+            }
+        }
+    }
+
+    fun removeTracker(torrent: Torrent, tracker: Tracker) {
+        editTrackers(torrent) { it.removeTracker(torrent.id, tracker) }
+    }
+
+    fun setTrackerEnabled(torrent: Torrent, tracker: Tracker, enabled: Boolean) {
+        editTrackers(torrent) { it.setTrackerEnabled(torrent.id, tracker, enabled) }
+    }
+
+    /** Applies [action], then reloads the trackers right away so the tab shows the outcome. */
+    private fun editTrackers(torrent: Torrent, action: suspend (org.transdroid.protocol.DaemonAdapter) -> Unit) {
+        val profile = _ui.value.activeProfile ?: return
+        viewModelScope.launch {
+            try {
+                val adapter = container.adapterFor(profile)
+                action(adapter)
+                val trackers = adapter.listTrackers(torrent.id)
+                _ui.update { it.copy(trackers = it.trackers + (torrent.id to trackers)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _ui.update { it.copy(error = e.toUiError(profile.host)) }
             }
         }
     }

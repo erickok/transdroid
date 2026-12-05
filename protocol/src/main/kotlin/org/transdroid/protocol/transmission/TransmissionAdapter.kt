@@ -46,6 +46,7 @@ import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
+import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.jsonRequestBody
@@ -187,6 +188,7 @@ class TransmissionAdapter(
                     else -> TrackerStatus.ERROR
                 }
                 Tracker(
+                    id = stat.id,
                     url = stat.announce ?: stat.host ?: "",
                     status = status,
                     seeders = stat.seederCount?.takeIf { it >= 0 },
@@ -219,6 +221,17 @@ class TransmissionAdapter(
         request("torrent-set") {
             putIds(torrentId)
             put("labels", buildJsonArray { if (label.isNotBlank()) add(label) })
+        }
+    }
+
+    override val trackerEditing: TrackerEditing get() = TrackerEditing.REMOVE
+
+    /** trackerRemove is deprecated since 4.0 in favour of replacing the whole trackerList, but still works and reaches back to 2.10. */
+    override suspend fun removeTracker(torrentId: String, tracker: Tracker) {
+        val trackerId = tracker.id ?: throw DaemonException.UnexpectedResponse("Transmission gave no id for this tracker")
+        request("torrent-set") {
+            putIds(torrentId)
+            put("trackerRemove", buildJsonArray { add(trackerId) })
         }
     }
 
@@ -470,6 +483,7 @@ class TransmissionAdapter(
 
     @Serializable
     private data class TrackerStat(
+        val id: Int? = null,
         val announce: String? = null,
         val host: String? = null,
         val hasAnnounced: Boolean = false,

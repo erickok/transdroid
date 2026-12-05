@@ -80,6 +80,17 @@ interface DaemonAdapter {
 
     suspend fun listTrackers(torrentId: String): List<Tracker>
 
+    /** Whether [removeTracker] or [setTrackerEnabled] applies to this client, if either. */
+    val trackerEditing: TrackerEditing get() = TrackerEditing.NONE
+
+    /** Removes [tracker] from the torrent; only where [trackerEditing] is [TrackerEditing.REMOVE]. */
+    suspend fun removeTracker(torrentId: String, tracker: Tracker): Unit =
+        throw UnsupportedOperationException("Removing trackers is not supported")
+
+    /** Switches [tracker] off or back on; only where [trackerEditing] is [TrackerEditing.DISABLE]. */
+    suspend fun setTrackerEnabled(torrentId: String, tracker: Tracker, enabled: Boolean): Unit =
+        throw UnsupportedOperationException("Disabling trackers is not supported")
+
     /** Connected peers for this torrent, normalized across client types; empty when none are connected. */
     suspend fun listPeers(torrentId: String): List<Peer>
 
