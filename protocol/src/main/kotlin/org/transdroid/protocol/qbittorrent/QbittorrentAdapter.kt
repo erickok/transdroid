@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromStream
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
@@ -82,6 +83,11 @@ class QbittorrentAdapter(
         val infos = get("api/v2/torrents/info").use { it.decodeJsonListOrThrow<TorrentInfo>("torrent list") }
         return infos.map { it.toTorrent() }
     }
+
+    override suspend fun listConfiguredLabels(): List<String> =
+        get("api/v2/torrents/categories").use {
+            it.decodeJsonObjectOrThrow<JsonObject>("category list").keys.toList()
+        }
 
     override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) {
         val form = FormBody.Builder().add("urls", url).apply {
