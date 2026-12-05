@@ -30,6 +30,23 @@ data class Release(val version: String, val date: String, val changes: List<Chan
  */
 val CHANGELOG: List<Release> = listOf(
     Release(
+        version = "3.0.0-beta5",
+        date = "December 2026",
+        changes = listOf(
+            ChangelogEntry(ChangeKind.NEW, "A torrent's comment shows on its Overview tab, with tappable links, often to the release page on the tracker"),
+            ChangelogEntry(ChangeKind.NEW, "Remove a torrent's trackers, or disable and enable them on rTorrent"),
+            ChangelogEntry(ChangeKind.NEW, "Set a label when adding a torrent, and pick from unused qBittorrent categories (@kid1412621) and Deluge labels"),
+            ChangelogEntry(ChangeKind.NEW, "Sort torrents by date completed, size, progress or upload speed"),
+            ChangelogEntry(ChangeKind.NEW, "Select several RSS items to download at once, and edit feeds with Transdroid 2's include and exclude filters (@lightglitch)"),
+            ChangelogEntry(ChangeKind.IMPROVED, "Finished notifications also for quick downloads, and each finished torrent keeps its own"),
+            ChangelogEntry(ChangeKind.IMPROVED, "Icon-only buttons explain themselves on long-press"),
+            ChangelogEntry(ChangeKind.IMPROVED, "rTorrent tracker failures show as errors, and qBittorrent's moving state as checking"),
+            ChangelogEntry(ChangeKind.FIXED, "The RSS screen crashed when a torrent was in more than one feed (@lightglitch)"),
+            ChangelogEntry(ChangeKind.FIXED, "Deluge labels with capital letters, and bulk labelling torrents with different labels"),
+            ChangelogEntry(ChangeKind.FIXED, "Other apps could add torrents without a tap, and passwords or passkeys could end up in the error log"),
+        ),
+    ),
+    Release(
         version = "3.0.0-beta4",
         date = "November 2026",
         changes = listOf(

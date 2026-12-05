@@ -1,0 +1,6 @@
+* A torrent's comment shows on its Overview tab, often a link to the tracker's page
+* Remove a torrent's trackers, or disable them on rTorrent
+* Set a label when adding a torrent; unused qBittorrent categories (@kid1412621) and Deluge labels are offered too
+* Sort by date completed, size, progress or upload speed
+* Notifications for quick downloads too, and each finished torrent keeps its own
+* Fixes, among them labels for Deluge
