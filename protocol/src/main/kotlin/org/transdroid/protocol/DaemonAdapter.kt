@@ -140,7 +140,7 @@ object DaemonAdapterFactory {
         return when (config.type) {
             DaemonType.TRANSMISSION -> TransmissionAdapter(config, client)
             DaemonType.QBITTORRENT -> QbittorrentAdapter(config, client)
-            DaemonType.RTORRENT -> RtorrentAdapter(config, client)
+            DaemonType.RTORRENT -> RtorrentAdapter(config, client, downloadClient = httpClient)
             DaemonType.DELUGE -> DelugeAdapter(config, client)
         }
     }

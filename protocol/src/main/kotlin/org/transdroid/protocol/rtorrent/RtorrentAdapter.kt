@@ -18,6 +18,8 @@ package org.transdroid.protocol.rtorrent
 
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
@@ -42,7 +44,7 @@ import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
-import org.transdroid.protocol.internal.torrentComment
+import org.transdroid.protocol.internal.readTorrentFile
 
 /**
  * Adapter for rTorrent 0.9.7+ via XML-RPC over HTTP, the common seedbox setup where a web
@@ -53,7 +55,15 @@ import org.transdroid.protocol.internal.torrentComment
 class RtorrentAdapter(
     override val config: DaemonConfig,
     private val httpClient: OkHttpClient,
+    /**
+     * For fetching .torrent links from trackers: without [httpClient]'s pinned certificate and
+     * custom headers, which are meant for this server only and must not reach a tracker.
+     */
+    downloadClient: OkHttpClient,
 ) : DaemonAdapter {
+
+    // A link only this server can reach shouldn't hold up the add for long before falling back
+    private val downloadClient = downloadClient.newBuilder().callTimeout(15, TimeUnit.SECONDS).build()
 
     private val rpcUrl = config.baseUrl +
         (config.path?.takeIf { it.isNotBlank() } ?: "/RPC2").let { if (it.startsWith("/")) it else "/$it" }
@@ -67,6 +77,13 @@ class RtorrentAdapter(
         multicall("d.multicall2", TorrentRow.serializer(), "", "main").map { it.toTorrent() }
 
     override suspend fun addByUrl(url: String, startPaused: Boolean, downloadLocation: String?, label: String?) {
+        // rTorrent downloads links itself and never learns the comment, so fetch the .torrent here
+        // and upload it, like ruTorrent does. Even without a comment: fetching the link a second
+        // time can count against the user on a private tracker. Only when that fails does
+        // rTorrent get the link itself.
+        downloadTorrent(url)?.let { torrent ->
+            return addByFile("", torrent, startPaused, downloadLocation, label)
+        }
         // load.normal loads without starting; load.start loads and starts. Both accept extra
         // trailing command strings that run against the item right after it's loaded but before
         // it starts - d.directory.set here is the only way to steer where rTorrent places it,
@@ -101,12 +118,31 @@ class RtorrentAdapter(
         label?.takeIf { it.isNotBlank() }?.let { "d.custom1.set=${quoteArgument(encodeURIComponent(it))}" },
     ).toTypedArray()
 
+    /** The .torrent file at [url]; null for magnets, failures and anything that isn't a .torrent. */
+    private suspend fun downloadTorrent(url: String): ByteArray? {
+        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
+        return try {
+            downloadClient.executeOnIo(Request.Builder().url(url).build()).use { response ->
+                if (!response.isSuccessful) return null
+                withContext(Dispatchers.IO) {
+                    val source = response.body?.source() ?: return@withContext null
+                    // Don't pull in whatever large file a link may serve instead of a .torrent
+                    if (source.request(MAX_TORRENT_BYTES + 1)) null else source.readByteArray()
+                }
+            }?.takeIf { readTorrentFile(it) != null }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null // Unreachable from here, bad URL, ...: rTorrent may still manage
+        }
+    }
+
     /**
      * Saves the .torrent's comment like ruTorrent does when it adds one, so both apps can show it.
      * rTorrent only gets the bytes for file adds; for URLs it downloads the .torrent itself.
      */
     private fun rutorrentCommentCommand(torrent: ByteArray): String? {
-        val value = RUTORRENT_COMMENT_MARKER + encodeURIComponent(torrentComment(torrent) ?: return null)
+        val value = RUTORRENT_COMMENT_MARKER + encodeURIComponent(readTorrentFile(torrent)?.comment ?: return null)
         // ruTorrent's own cap, keeping the load command within rTorrent's limits
         return if (value.length <= 4096) "d.custom2.set=${quoteArgument(value)}" else null
     }
@@ -412,3 +448,5 @@ internal fun parentLocation(directory: String, isMultiFile: Boolean): String? {
 }
 
 private const val RUTORRENT_COMMENT_MARKER = "VRS24mrker"
+
+private const val MAX_TORRENT_BYTES = 20L * 1024 * 1024

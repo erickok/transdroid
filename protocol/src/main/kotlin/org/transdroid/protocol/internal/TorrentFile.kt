@@ -16,36 +16,49 @@
  */
 package org.transdroid.protocol.internal
 
+/** What the app reads from a .torrent file. */
+internal class TorrentFileInfo(
+    /** The top-level free-text comment, or null when it has none. */
+    val comment: String?,
+)
+
 /**
- * The top-level "comment" of a .torrent file, or null when it has none or isn't valid bencode.
- * Walks only as far as that key; dictionary keys are sorted, so it never reaches "info".
+ * Reads [bytes] as a .torrent file: a bencoded dictionary with an "info" dictionary. Null when
+ * it isn't one, like the login or error page a link may serve instead.
  */
-internal fun torrentComment(torrent: ByteArray): String? {
+internal fun readTorrentFile(bytes: ByteArray): TorrentFileInfo? {
     var pos = 0
-    fun byteAt(i: Int): Char = torrent[i].toInt().toChar()
-    fun readString(): ByteArray {
+    fun byteAt(i: Int): Char = bytes[i].toInt().toChar()
+    /** Moves past a string and returns where its contents are. */
+    fun skipString(): IntRange {
         var colon = pos
         while (byteAt(colon) != ':') colon++
-        val length = String(torrent, pos, colon - pos, Charsets.US_ASCII).toInt()
+        val length = String(bytes, pos, colon - pos, Charsets.US_ASCII).toInt()
+        require(length >= 0 && colon + 1 + length <= bytes.size)
         pos = colon + 1 + length
-        return torrent.copyOfRange(colon + 1, pos)
+        return colon + 1 until pos
     }
+    fun readString(): String = String(bytes.copyOfRange(skipString().first, pos), Charsets.UTF_8)
     fun skipValue() {
         when (byteAt(pos)) {
             'i' -> { while (byteAt(pos) != 'e') pos++; pos++ }
             'l', 'd' -> { pos++; while (byteAt(pos) != 'e') skipValue(); pos++ }
-            else -> readString()
+            else -> skipString()
         }
     }
     return try {
         if (byteAt(0) != 'd') return null
         pos = 1
+        var comment: String? = null
+        var hasInfo = false
         while (byteAt(pos) != 'e') {
-            val key = String(readString(), Charsets.UTF_8)
-            if (key == "comment") return String(readString(), Charsets.UTF_8).takeIf { it.isNotBlank() }
-            skipValue()
+            when (readString()) {
+                "comment" -> comment = readString().takeIf { it.isNotBlank() }
+                "info" -> { hasInfo = byteAt(pos) == 'd'; skipValue() }
+                else -> skipValue()
+            }
         }
-        null
+        if (hasInfo) TorrentFileInfo(comment) else null
     } catch (e: Exception) {
         null // Truncated or malformed: out-of-range index, bad length
     } catch (e: StackOverflowError) {

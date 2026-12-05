@@ -19,25 +19,31 @@ package org.transdroid.protocol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.transdroid.protocol.internal.torrentComment
+import org.transdroid.protocol.internal.readTorrentFile
 
-class TorrentCommentTest {
+class TorrentFileTest {
 
-    private fun comment(bencode: String) = torrentComment(bencode.toByteArray())
+    private fun read(bencode: String) = readTorrentFile(bencode.toByteArray())
 
     @Test
     fun readsTheCommentAfterSkippingEarlierValues() {
         assertEquals(
             "https://t.example/1 é",
-            comment("d8:announce3:url13:announce-listll1:aee13:creation datei1700000000e7:comment22:https://t.example/1 é4:infod1:xi1eee"),
+            read("d8:announce3:url13:announce-listll1:aee13:creation datei1700000000e7:comment22:https://t.example/1 é4:infod1:xi1eee")?.comment,
         )
     }
 
     @Test
-    fun noCommentOrMalformedGivesNull() {
-        assertNull(comment("d8:announce3:url4:infod1:xi1eee"))
-        assertNull(comment("d7:comment99:short"))
-        assertNull(comment("not bencode"))
-        assertNull(comment(""))
+    fun aTorrentWithoutCommentHasNullComment() {
+        assertNull(read("d8:announce3:url4:infod1:xi1eee")!!.comment)
+    }
+
+    @Test
+    fun anythingButATorrentGivesNull() {
+        assertNull(read("d7:comment3:abce")) // no info
+        assertNull(read("d7:comment99:short4:infodee")) // length past the end
+        assertNull(read("d4:infod1:xi1ee")) // truncated
+        assertNull(read("<html>Please log in</html>"))
+        assertNull(read(""))
     }
 }

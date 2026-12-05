@@ -54,6 +54,7 @@ class RtorrentAdapterTest {
                 password = "secret",
             ),
             OkHttpClient(),
+            OkHttpClient(),
         )
     }
 
@@ -533,5 +534,52 @@ class RtorrentAdapterTest {
 
         server.takeRequest()
         assertTrue(server.takeRequest().body.readUtf8().contains("d.custom2.set=\"VRS24mrkerhttps%3A%2F%2Ft.example%2F%3Fa%20b\""))
+    }
+
+    @Test
+    fun `add url uploads the torrent itself when it has a comment`() = runTest {
+        val torrent = "d7:comment19:https://t.example/14:infod4:name1:xee"
+        server.enqueue(MockResponse().setBody(torrent))
+        server.enqueue(xmlResponse("<i8>4194304</i8>"))
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+
+        adapter.addByUrl(server.url("/file.torrent").toString(), startPaused = true)
+
+        val download = server.takeRequest()
+        assertEquals("/file.torrent", download.path)
+        assertNull("server credentials must not reach the link", download.getHeader("Authorization"))
+        server.takeRequest()
+        val load = server.takeRequest().body.readUtf8()
+        assertTrue(load.contains("<methodName>load.raw</methodName>"))
+        assertTrue(load.contains("d.custom2.set=\"VRS24mrkerhttps%3A%2F%2Ft.example%2F1\""))
+    }
+
+    @Test
+    fun `add url uploads a torrent without a comment too, so the link isn't fetched twice`() = runTest {
+        server.enqueue(MockResponse().setBody("d4:infod4:name1:xee"))
+        server.enqueue(xmlResponse("<i8>4194304</i8>"))
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+
+        adapter.addByUrl(server.url("/plain.torrent").toString())
+
+        server.takeRequest()
+        server.takeRequest()
+        val load = server.takeRequest().body.readUtf8()
+        assertTrue(load.contains("<methodName>load.raw_start</methodName>"))
+        assertFalse(load.contains("d.custom2.set"))
+    }
+
+    @Test
+    fun `add url leaves the link to rTorrent when it serves no torrent`() = runTest {
+        server.enqueue(MockResponse().setBody("<html>Please log in</html>"))
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+        val url = server.url("/login.torrent").toString()
+
+        adapter.addByUrl(url)
+
+        server.takeRequest()
+        val load = server.takeRequest().body.readUtf8()
+        assertTrue(load.contains("<methodName>load.start</methodName>"))
+        assertTrue(load.contains(url))
     }
 }
