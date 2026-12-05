@@ -37,6 +37,9 @@ interface DaemonAdapter {
 
     suspend fun listTorrents(): List<Torrent>
 
+    /** Labels from the client's server-side registry, when this adapter can query it. */
+    suspend fun listConfiguredLabels(): List<String> = emptyList()
+
     /**
      * Adds a torrent by magnet link or a URL to a .torrent file. With [startPaused] the
      * torrent is added stopped, so files can be deselected before starting it. A blank or null

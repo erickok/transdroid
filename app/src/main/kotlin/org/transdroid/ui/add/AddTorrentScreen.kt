@@ -299,8 +299,8 @@ fun AddTorrentScreen(
             torrentName = "",
             subtitle = stringResource(R.string.add_label_subtitle),
             currentLabel = label,
-            availableLabels = ui.availableLabels,
-            countForLabel = ui::countForLabel,
+            viewModel = viewModel,
+            ui = ui,
             onSetLabel = { label = it?.trim()?.ifBlank { null } },
             onDismiss = { showLabelSheet = false },
         )

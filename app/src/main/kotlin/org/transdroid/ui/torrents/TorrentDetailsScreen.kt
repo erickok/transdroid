@@ -309,8 +309,8 @@ fun TorrentDetailsContent(
         SetLabelSheet(
             torrentName = torrent.name,
             currentLabel = torrent.labels.firstOrNull(),
-            availableLabels = ui.availableLabels,
-            countForLabel = { ui.countForLabel(it) },
+            viewModel = viewModel,
+            ui = ui,
             onSetLabel = { label -> viewModel.setLabel(torrent, label) },
             onDismiss = { showLabelSheet = false },
         )

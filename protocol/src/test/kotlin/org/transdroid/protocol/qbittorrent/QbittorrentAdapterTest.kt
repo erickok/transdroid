@@ -84,6 +84,28 @@ class QbittorrentAdapterTest {
     }
 
     @Test
+    fun `lists configured categories independently of the torrent list`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(
+            MockResponse().setBody(
+                """{"TV":{"name":"TV","savePath":"/tv"},"TV/Archive":{"name":"TV/Archive","savePath":""}}""",
+            ),
+        )
+
+        assertEquals(listOf("TV", "TV/Archive"), adapter().listConfiguredLabels())
+        assertEquals("/api/v2/auth/login", server.takeRequest().path)
+        assertEquals("/api/v2/torrents/categories", server.takeRequest().path)
+    }
+
+    @Test
+    fun `accepts an empty category registry`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody("{}"))
+
+        assertTrue(adapter().listConfiguredLabels().isEmpty())
+    }
+
+    @Test
     fun `401 without an api key is explained as a host header rejection`() = runTest {
         server.enqueue(loginOk())
         server.enqueue(MockResponse().setResponseCode(401))

@@ -354,6 +354,15 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { refreshNow(showSpinner) }
     }
 
+    internal suspend fun listConfiguredLabels(profile: ServerProfile): List<String> =
+        try {
+            container.adapterFor(profile).listConfiguredLabels()
+        } catch (e: DaemonException) {
+            // The picker can still offer labels from the loaded torrents.
+            ErrorLog.log("Daemon", "Could not load configured labels", e)
+            emptyList()
+        }
+
     private suspend fun refreshNow(showSpinner: Boolean) {
         val profile = _ui.value.activeProfile ?: return
         val ticket = refreshOrder.start()

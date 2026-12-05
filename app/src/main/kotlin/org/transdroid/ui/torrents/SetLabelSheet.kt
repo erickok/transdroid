@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,19 +69,14 @@ import org.transdroid.ui.theme.labelHue
  * Bottom sheet to pick, clear, or create a torrent's label - matches
  * design/mockups/transdroid-m3-set-label(.html|-dark.html). Built on the standard Material 3
  * ModalBottomSheet rather than a custom overlay/dialog.
- *
- * [availableLabels]/[countForLabel] are the labels already seen on the server - in practice
- * [TorrentsUiState.availableLabels]/[TorrentsUiState.countForLabel], derived from the currently
- * loaded torrent list rather than a separate per-protocol "list all labels" call, since only
- * qBittorrent and Deluge even have a real server-side label registry to query.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetLabelSheet(
     torrentName: String,
     currentLabel: String?,
-    availableLabels: List<String>,
-    countForLabel: (String) -> Int,
+    viewModel: TorrentsViewModel,
+    ui: TorrentsUiState,
     onSetLabel: (String?) -> Unit,
     onDismiss: () -> Unit,
     /** Replaces the "for <torrent name>" line, e.g. for several selected torrents. */
@@ -93,6 +89,12 @@ fun SetLabelSheet(
     var filterText by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(currentLabel) }
     var picked by remember { mutableStateOf(!mixedLabels) }
+    val profile = ui.activeProfile
+    var configuredLabels by remember(profile) { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(viewModel, profile) {
+        if (profile != null) configuredLabels = viewModel.listConfiguredLabels(profile)
+    }
+    val availableLabels = (ui.availableLabels + configuredLabels).distinct().sorted()
     val trimmedFilter = filterText.trim()
     val matches = availableLabels.filter { it.contains(trimmedFilter, ignoreCase = true) }
     val exactMatch = availableLabels.any { it.equals(trimmedFilter, ignoreCase = true) }
@@ -139,7 +141,7 @@ fun SetLabelSheet(
                 LabelRow(
                     dotColor = labelHue(label).dot,
                     name = label,
-                    count = countForLabel(label),
+                    count = ui.countForLabel(label),
                     // While typing, the tick follows the typed name, since that is what Set label applies
                     selected = if (trimmedFilter.isEmpty()) picked && selected == label else label.equals(trimmedFilter, ignoreCase = true),
                     onClick = { selected = label; picked = true; filterText = "" },
