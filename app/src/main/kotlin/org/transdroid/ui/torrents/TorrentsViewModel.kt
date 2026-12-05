@@ -362,7 +362,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * Reloads the labels the server keeps itself (qBittorrent's categories), so the label picker
+     * Reloads the labels the server keeps itself (qBittorrent's categories, Deluge's labels), so the picker
      * also offers ones no torrent uses. Called when the picker opens, to see ones created since.
      */
     fun loadConfiguredLabels() {

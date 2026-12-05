@@ -520,4 +520,27 @@ class DelugeAdapterTest {
             assertTrue(expected.message!!.contains("Torrent not found"))
         }
     }
+
+    @Test
+    fun `lists the label plugin's labels`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(connectedOk())
+        server.enqueue(MockResponse().setBody("""{"result": ["movies", "tv"], "error": null, "id": 3}"""))
+
+        assertEquals(listOf("movies", "tv"), adapter.listConfiguredLabels())
+        server.takeRequest() // login
+        server.takeRequest() // web.connected
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"method\":\"label.get_labels\""))
+    }
+
+    @Test
+    fun `lists no labels when the label plugin is disabled`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(connectedOk())
+        server.enqueue(
+            MockResponse().setBody("""{"result": null, "error": {"message": "Unknown method", "code": 2}, "id": 3}"""),
+        )
+
+        assertTrue(adapter.listConfiguredLabels().isEmpty())
+    }
 }

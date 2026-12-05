@@ -269,6 +269,17 @@ class DelugeAdapter(
         callIgnoringResult("label.set_torrent", torrentId, name)
     }
 
+    /** The Label plugin's labels; none when the plugin isn't enabled. */
+    override suspend fun listConfiguredLabels(): List<String> {
+        ensureAuthenticated()
+        return try {
+            call("label.get_labels", ListSerializer(String.serializer())).orEmpty()
+        } catch (e: DaemonException.UnexpectedResponse) {
+            // The Label plugin is disabled; anything else is a real failure
+            if (e.message?.contains("Unknown method", ignoreCase = true) == true) emptyList() else throw e
+        }
+    }
+
     private suspend fun ensureAuthenticated() {
         if (sessionCookie == null) login()
     }

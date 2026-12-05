@@ -71,7 +71,7 @@ import org.transdroid.ui.theme.labelHue
  *
  * [availableLabels]/[countForLabel] are the labels known on the server - in practice
  * [TorrentsUiState.pickerLabels]/[TorrentsUiState.countForLabel]: those on the loaded torrents,
- * plus any unused ones the server keeps itself (qBittorrent's categories).
+ * plus any unused ones the server keeps itself (qBittorrent's categories, Deluge's Label plugin).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
