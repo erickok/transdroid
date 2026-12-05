@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -91,6 +92,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -282,9 +284,13 @@ fun TorrentDetailsContent(
                 Column {
                     Text(stringResource(R.string.details_remove_message, torrent.name))
                     Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = alsoDeleteData, onCheckedChange = { alsoDeleteData = it })
-                        Text(stringResource(R.string.details_remove_also_data))
+                    Row(
+                        // The whole row toggles, so the label is a tap target too
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = alsoDeleteData, role = Role.Checkbox) { alsoDeleteData = it },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = alsoDeleteData, onCheckedChange = null)
+                        Text(stringResource(R.string.details_remove_also_data), Modifier.padding(start = 12.dp))
                     }
                 }
             },
