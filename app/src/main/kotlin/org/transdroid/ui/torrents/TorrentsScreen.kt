@@ -200,11 +200,12 @@ fun TorrentsScreen(
     when (bulkDialog) {
         BulkAction.LABEL -> {
             val labels = chosen.map { it.labels.firstOrNull() }.distinct()
+            LaunchedEffect(Unit) { viewModel.loadConfiguredLabels() }
             SetLabelSheet(
                 torrentName = chosen.first().name,
                 currentLabel = labels.singleOrNull(),
                 mixedLabels = labels.size > 1,
-                availableLabels = ui.availableLabels,
+                availableLabels = ui.pickerLabels,
                 countForLabel = ui::countForLabel,
                 onSetLabel = { label -> viewModel.setLabelSelected(label); bulkDialog = null },
                 onDismiss = { bulkDialog = null },

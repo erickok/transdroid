@@ -173,6 +173,8 @@ data class TorrentsUiState(
     val files: Map<String, List<TorrentFile>> = emptyMap(),
     val trackers: Map<String, List<Tracker>> = emptyMap(),
     val peers: Map<String, List<Peer>> = emptyMap(),
+    /** Labels the server keeps itself, used or not; see [TorrentsViewModel.loadConfiguredLabels]. */
+    val configuredLabels: List<String> = emptyList(),
     /** Each loaded torrent's .torrent comment; a null value means it has none. */
     val comments: Map<String, String?> = emptyMap(),
     /** The order the details screen lists [peers] in; a preference, see [org.transdroid.data.SettingsRepository.peerSort]. */
@@ -185,6 +187,10 @@ data class TorrentsUiState(
 ) {
     val availableLabels: List<String>
         get() = torrents.flatMap { it.labels }.distinct().sorted()
+
+    /** The label picker's choices: [availableLabels] plus the server's unused [configuredLabels]. */
+    val pickerLabels: List<String>
+        get() = (availableLabels + configuredLabels).distinct().sorted()
 
     /** Distinct tracker hostnames across all loaded torrents; empty for a client with no bulk tracker data (rTorrent). */
     val availableTrackers: List<String>
@@ -314,6 +320,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                         trackers = if (switched) emptyMap() else state.trackers,
                         peers = if (switched) emptyMap() else state.peers,
                         comments = if (switched) emptyMap() else state.comments,
+                        configuredLabels = if (switched) emptyList() else state.configuredLabels,
                         error = if (switched) null else state.error,
                         selection = if (switched) emptySet() else state.selection,
                         selectedTorrentId = if (switched) null else state.selectedTorrentId,
@@ -352,6 +359,25 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun refresh(showSpinner: Boolean = true) {
         viewModelScope.launch { refreshNow(showSpinner) }
+    }
+
+    /**
+     * Reloads the labels the server keeps itself (qBittorrent's categories), so the label picker
+     * also offers ones no torrent uses. Called when the picker opens, to see ones created since.
+     */
+    fun loadConfiguredLabels() {
+        val profile = _ui.value.activeProfile ?: return
+        viewModelScope.launch {
+            try {
+                val labels = container.adapterFor(profile).listConfiguredLabels()
+                _ui.update { if (it.activeProfile?.id == profile.id) it.copy(configuredLabels = labels) else it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The picker still offers the labels of the loaded torrents
+                ErrorLog.log("Daemon", "Could not load configured labels", e)
+            }
+        }
     }
 
     private suspend fun refreshNow(showSpinner: Boolean) {

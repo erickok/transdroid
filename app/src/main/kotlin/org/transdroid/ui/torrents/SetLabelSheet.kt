@@ -69,10 +69,9 @@ import org.transdroid.ui.theme.labelHue
  * design/mockups/transdroid-m3-set-label(.html|-dark.html). Built on the standard Material 3
  * ModalBottomSheet rather than a custom overlay/dialog.
  *
- * [availableLabels]/[countForLabel] are the labels already seen on the server - in practice
- * [TorrentsUiState.availableLabels]/[TorrentsUiState.countForLabel], derived from the currently
- * loaded torrent list rather than a separate per-protocol "list all labels" call, since only
- * qBittorrent and Deluge even have a real server-side label registry to query.
+ * [availableLabels]/[countForLabel] are the labels known on the server - in practice
+ * [TorrentsUiState.pickerLabels]/[TorrentsUiState.countForLabel]: those on the loaded torrents,
+ * plus any unused ones the server keeps itself (qBittorrent's categories).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -306,10 +306,11 @@ fun TorrentDetailsContent(
     }
 
     if (showLabelSheet) {
+        LaunchedEffect(Unit) { viewModel.loadConfiguredLabels() }
         SetLabelSheet(
             torrentName = torrent.name,
             currentLabel = torrent.labels.firstOrNull(),
-            availableLabels = ui.availableLabels,
+            availableLabels = ui.pickerLabels,
             countForLabel = { ui.countForLabel(it) },
             onSetLabel = { label -> viewModel.setLabel(torrent, label) },
             onDismiss = { showLabelSheet = false },
