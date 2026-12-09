@@ -1,23 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_refresh">Actualizar</string>
+    <string name="torrents_settings">Configuración</string>
+    <string name="filter_all">Todo</string>
+    <string name="filter_downloading">Descargando</string>
+    <string name="filter_seeding">Sembrando</string>
+    <string name="filter_paused">Pausado</string>
     <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Estado</string>
     <!-- Torrents bottom toolbar -->
     <!-- Torrent row -->
     <!-- Torrent statuses -->
+    <string name="status_downloading">Descargando</string>
+    <string name="status_seeding">Sembrando</string>
+    <string name="status_paused">Pausado</string>
+    <string name="status_queued">En cola</string>
     <!-- Torrent details -->
+    <string name="details_start">Iniciar</string>
+    <string name="details_pause">Pausar</string>
+    <string name="details_remove">Eliminar</string>
+    <string name="details_remove_confirm">Eliminar</string>
+    <string name="details_set_label">Poner etiqueta</string>
+    <string name="selection_select_all">Seleccionar todo</string>
+    <string name="selection_start">Iniciar</string>
+    <string name="selection_pause">Pausar</string>
+    <string name="selection_remove">Eliminar</string>
+    <string name="details_size">Tamaño</string>
+    <string name="details_ratio">Ratio</string>
+    <string name="details_tracker_disabled">Deshabilitado</string>
+    <string name="priority_low">Prioridad baja</string>
+    <string name="priority_normal">Prioridad normal</string>
+    <string name="priority_high">Prioridad alta</string>
     <!-- Sorting -->
+    <string name="sort_date_added">Añadido</string>
+    <string name="sort_name">Nombre</string>
+    <string name="sort_size">Tamaño</string>
+    <string name="sort_download_speed">Velocidad de descarga</string>
+    <string name="sort_upload_speed">Velocidad de subida</string>
+    <string name="sort_ratio">Ratio</string>
     <!-- Add torrent -->
     <!-- RSS -->
+    <string name="rss_title">Fuentes RSS</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">Fuente URL</string>
     <!-- Search -->
+    <string name="search_title">Buscar</string>
+    <string name="search_sort_size">Tamaño</string>
     <!-- Server settings -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_servers">Servidores</string>
     <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Activo</string>
+    <string name="settings_name">Nombre</string>
+    <string name="settings_password">Contraseña</string>
+    <string name="settings_check_updates">Comprobar actualizaciones</string>
+    <string name="peer_sort_download_speed">Velocidad de descarga</string>
+    <string name="peer_sort_upload_speed">Velocidad de subida</string>
+    <string name="peer_sort_client">Cliente Torrent</string>
+    <string name="settings_detected_folder">Carpeta</string>
+    <string name="settings_xirvik_server_hint">Como eplus001.xirvik.com</string>
     <!-- Local network override -->
+    <string name="settings_local_network_title">Red local</string>
+    <string name="settings_local_password">Contraseña</string>
     <!-- Backup -->
+    <string name="backup_export">Exportar ajustes</string>
+    <string name="backup_import">Importar ajustes</string>
     <!-- Help & Support -->
+    <string name="pref_sendlog_info">Obtener soporte o informar de un error</string>
     <!-- About -->
     <!-- Changelog -->
     <!-- Notifications -->
     <!-- Widget -->
+    <string name="widget_refresh">Actualizar</string>
+    <string name="widget_start">Iniciar</string>
+    <string name="widget_pause">Pausar</string>
     <!-- Errors -->
 </resources>
