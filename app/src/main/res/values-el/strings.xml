@@ -1,23 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_refresh">Ανανέωση</string>
+    <string name="torrents_settings">Ρυθμίσεις</string>
+    <string name="filter_all">Όλα</string>
+    <string name="filter_downloading">Λήψη</string>
+    <string name="filter_seeding">Διαμοιρασμός</string>
+    <string name="filter_paused">Σε παύση</string>
     <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Κατάσταση</string>
     <!-- Torrents bottom toolbar -->
     <!-- Torrent row -->
     <!-- Torrent statuses -->
+    <string name="status_downloading">Λήψη</string>
+    <string name="status_seeding">Διαμοιρασμός</string>
+    <string name="status_paused">Σε παύση</string>
+    <string name="status_queued">Σε ουρά</string>
     <!-- Torrent details -->
+    <string name="details_start">Εκκίνηση</string>
+    <string name="details_pause">Παύση</string>
+    <string name="details_remove">Διαγραφή</string>
+    <string name="details_remove_confirm">Διαγραφή</string>
+    <string name="details_set_label">Όρισε ετικέτα</string>
+    <string name="selection_select_all">Επιλογή όλων</string>
+    <string name="selection_start">Εκκίνηση</string>
+    <string name="selection_pause">Παύση</string>
+    <string name="selection_remove">Διαγραφή</string>
+    <string name="details_size">Μέγεθος</string>
+    <string name="details_ratio">Αναλογία</string>
+    <string name="details_tracker_disabled">Απενεργοποιημένο</string>
+    <string name="priority_low">Χαμηλής προτεραιότητας</string>
+    <string name="priority_normal">Κανονική προτεραιότητα</string>
+    <string name="priority_high">Υψηλή προτεραιότητα</string>
     <!-- Sorting -->
+    <string name="sort_date_added">Ημερομηνία προσθήκης</string>
+    <string name="sort_name">Όνομα</string>
+    <string name="sort_size">Μέγεθος</string>
+    <string name="sort_download_speed">Ταχύτητα λήψης</string>
+    <string name="sort_upload_speed">Ταχύτητα αποστολής</string>
+    <string name="sort_ratio">Αναλογία</string>
     <!-- Add torrent -->
     <!-- RSS -->
+    <string name="rss_title">Τροφοδοσίες RSS</string>
+    <string name="rss_short_title">Συνδρομή RSS</string>
+    <string name="rss_feed_url">URL τροφοδοσίας</string>
     <!-- Search -->
+    <string name="search_title">Αναζήτηση</string>
+    <string name="search_sort_size">Μέγεθος</string>
     <!-- Server settings -->
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_servers">Διακομιστές</string>
     <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Ενεργό</string>
+    <string name="settings_name">Όνομα</string>
+    <string name="settings_password">Κωδικός πρόσβασης</string>
+    <string name="settings_check_updates">Έλεγχος για ενημερώσεις</string>
+    <string name="peer_sort_download_speed">Ταχύτητα λήψης</string>
+    <string name="peer_sort_upload_speed">Ταχύτητα αποστολής</string>
+    <string name="peer_sort_client">Πρόγραμμα-πελάτης τόρεντ</string>
+    <string name="settings_detected_folder">Φάκελος</string>
+    <string name="settings_xirvik_server_hint">Παράδειγμα eplus001.xirvik.com</string>
     <!-- Local network override -->
+    <string name="settings_local_network_title">Τοπικό δίκτυο</string>
+    <string name="settings_local_password">Κωδικός πρόσβασης</string>
     <!-- Backup -->
+    <string name="backup_export">Εξαγωγή ρυθμίσεων</string>
+    <string name="backup_import">Εισαγωγή ρυθμίσεων</string>
     <!-- Help & Support -->
+    <string name="pref_sendlog_info">Λάβετε υποστήριξη ή αναφέρετε ένα σφάλμα</string>
     <!-- About -->
     <!-- Changelog -->
     <!-- Notifications -->
     <!-- Widget -->
+    <string name="widget_refresh">Ανανέωση</string>
+    <string name="widget_start">Εκκίνηση</string>
+    <string name="widget_pause">Παύση</string>
     <!-- Errors -->
 </resources>
