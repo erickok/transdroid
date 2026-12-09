@@ -24,6 +24,8 @@ files:
   # Store listing; %locale% (de-DE, pt-BR, ...) is what both F-Droid and Google Play read
   - source: /fastlane/metadata/android/en-US/*_description.txt
     translation: /fastlane/metadata/android/%locale%/%original_file_name%
+    # Export a description only once fully translated; stores fall back to en-US meanwhile
+    skip_untranslated_files: true
     languages_mapping:
       locale:
         he: iw-IL
