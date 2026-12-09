@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Refresh</string>
+    <string name="torrents_settings">Opțiuni</string>
+    <string name="filter_all">Tot</string>
+    <string name="filter_downloading">Descărcare în curs</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Status</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Descărcare în curs</string>
+    <!-- Torrent details -->
+    <string name="details_start">Start</string>
+    <string name="details_pause">Pauzează</string>
+    <string name="details_remove">Ştergeţi</string>
+    <string name="details_remove_confirm">Ştergeţi</string>
+    <string name="details_set_label">Setare etichetă</string>
+    <string name="selection_start">Start</string>
+    <string name="selection_pause">Pauzează</string>
+    <string name="selection_remove">Ştergeţi</string>
+    <string name="details_size">Marime</string>
+    <string name="details_ratio">Ratie</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Data adaugarii</string>
+    <string name="sort_name">Nume</string>
+    <string name="sort_size">Marime</string>
+    <string name="sort_download_speed">Viteza de descarcare</string>
+    <string name="sort_upload_speed">Viteza de upload</string>
+    <string name="sort_ratio">Ratie</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_short_title">RSS</string>
+    <!-- Search -->
+    <string name="search_title">Cauta</string>
+    <string name="search_sort_size">Marime</string>
+    <!-- Server settings -->
+    <string name="settings_title">Opțiuni</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Activ</string>
+    <string name="settings_name">Nume</string>
+    <string name="peer_sort_download_speed">Viteza de descarcare</string>
+    <string name="peer_sort_upload_speed">Viteza de upload</string>
+    <!-- Local network override -->
+    <!-- Backup -->
+    <!-- Help & Support -->
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_pause">Pauzează</string>
+    <!-- Errors -->
+</resources>
