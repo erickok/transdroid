@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Yenile</string>
+    <string name="torrents_settings">Ayarlar</string>
+    <string name="filter_all">Tümü</string>
+    <string name="filter_downloading">İndiriliyor</string>
+    <string name="filter_seeding">Seed ediliyor</string>
+    <string name="filter_paused">Duraklatıldı</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Durum</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">İndiriliyor</string>
+    <string name="status_seeding">Seed ediliyor</string>
+    <string name="status_paused">Duraklatıldı</string>
+    <string name="status_queued">Sıraya alındı</string>
+    <!-- Torrent details -->
+    <string name="details_start">Başlat</string>
+    <string name="details_pause">Duraklat</string>
+    <string name="details_remove">Kaldır</string>
+    <string name="details_remove_confirm">Kaldır</string>
+    <string name="details_set_label">Etiketi ayarla</string>
+    <string name="selection_select_all">Tümünü seç</string>
+    <string name="selection_start">Başlat</string>
+    <string name="selection_pause">Duraklat</string>
+    <string name="selection_remove">Kaldır</string>
+    <string name="details_size">Boyut</string>
+    <string name="details_ratio">Ratio</string>
+    <string name="details_tracker_disabled">Devre dışı</string>
+    <string name="priority_low">Düşük öncelik</string>
+    <string name="priority_normal">Normal öncelik</string>
+    <string name="priority_high">Yüksek öncelik</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Eklenme tarihi</string>
+    <string name="sort_name">İsim</string>
+    <string name="sort_size">Boyut</string>
+    <string name="sort_download_speed">İndirme Hızı</string>
+    <string name="sort_upload_speed">Gönderme Hızı</string>
+    <string name="sort_ratio">Ratio</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS beslemeleri</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">Besleme URL\'si</string>
+    <!-- Search -->
+    <string name="search_title">Ara</string>
+    <string name="search_sort_size">Boyut</string>
+    <!-- Server settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_servers">Sunucular</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Aktif</string>
+    <string name="settings_name">İsim</string>
+    <string name="settings_password">Parola</string>
+    <string name="settings_check_updates">Güncellemeleri denetle</string>
+    <string name="peer_sort_download_speed">İndirme Hızı</string>
+    <string name="peer_sort_upload_speed">Gönderme Hızı</string>
+    <string name="peer_sort_client">Torrent istemcisi</string>
+    <string name="settings_detected_folder">Klasör</string>
+    <string name="settings_xirvik_server_hint">eplus001.xirvik.com gibi</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">Yerel ağ</string>
+    <string name="settings_local_password">Parola</string>
+    <!-- Backup -->
+    <string name="backup_export">Ayarları dışa aktar</string>
+    <string name="backup_import">Ayarları içe aktar</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">Destek alın veya bir bug raporlayın</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Yenile</string>
+    <string name="widget_start">Başlat</string>
+    <string name="widget_pause">Duraklat</string>
+    <!-- Errors -->
+</resources>
