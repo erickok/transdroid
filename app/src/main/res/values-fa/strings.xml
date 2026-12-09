@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">بارگذاری مجدد</string>
+    <string name="torrents_settings">تنظیمات</string>
+    <string name="filter_all">همه</string>
+    <string name="filter_downloading">دانلود</string>
+    <string name="filter_seeding">بذر</string>
+    <string name="filter_paused">موقتا متوقف شد	</string>
+    <!-- Navigation / filter drawer -->
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">دانلود</string>
+    <string name="status_seeding">بذر</string>
+    <string name="status_paused">موقتا متوقف شد	</string>
+    <string name="status_queued">صف</string>
+    <!-- Torrent details -->
+    <string name="details_start">شروع</string>
+    <string name="details_pause">ایست موقت</string>
+    <string name="details_remove">حذف</string>
+    <string name="details_remove_confirm">حذف</string>
+    <string name="details_set_label">تنظیم برچسب	</string>
+    <string name="selection_select_all">انتخاب همه	</string>
+    <string name="selection_start">شروع</string>
+    <string name="selection_pause">ایست موقت</string>
+    <string name="selection_remove">حذف</string>
+    <string name="details_size">اندازه</string>
+    <string name="details_ratio">لسبت</string>
+    <string name="details_tracker_disabled">غیرفعال</string>
+    <string name="priority_low">اولویت پایین	</string>
+    <string name="priority_normal">اولویت عادی	</string>
+    <string name="priority_high">اولویت بالا	</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">تاریخ اضافه شدن</string>
+    <string name="sort_name">نام</string>
+    <string name="sort_size">اندازه</string>
+    <string name="sort_download_speed">سرعت دریافت</string>
+    <string name="sort_upload_speed">سرعت آپلود</string>
+    <string name="sort_ratio">لسبت</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">آر اس اس خوان	</string>
+    <string name="rss_short_title">ار اس اس</string>
+    <string name="rss_feed_url">خوراک URL	</string>
+    <!-- Search -->
+    <string name="search_title">جستجو</string>
+    <string name="search_sort_size">اندازه</string>
+    <!-- Server settings -->
+    <string name="settings_title">تنظیمات</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">فعال</string>
+    <string name="settings_name">نام</string>
+    <string name="settings_password">رمز عبور	</string>
+    <string name="settings_check_updates"> چک کردن به روز رسانی</string>
+    <string name="peer_sort_download_speed">سرعت دریافت</string>
+    <string name="peer_sort_upload_speed">سرعت آپلود</string>
+    <string name="peer_sort_client">کلاینت تورنت</string>
+    <string name="settings_detected_folder">پوشه</string>
+    <string name="settings_xirvik_server_hint">مانند eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">شبکه محلی	</string>
+    <string name="settings_local_password">رمز عبور	</string>
+    <!-- Backup -->
+    <string name="backup_export">صادرات تنظیمات	</string>
+    <string name="backup_import">واردات تنظیمات </string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">دریافت حمایت یا گزارش یک اشکال	</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">بارگذاری مجدد</string>
+    <string name="widget_start">شروع</string>
+    <string name="widget_pause">ایست موقت</string>
+    <!-- Errors -->
+</resources>
