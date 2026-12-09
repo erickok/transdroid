@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Refresca</string>
+    <string name="torrents_settings">Preferències</string>
+    <string name="filter_all">Tot</string>
+    <string name="filter_downloading">Descarregant</string>
+    <string name="filter_seeding">Sembra</string>
+    <string name="filter_paused">Pausat</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Estat</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Descarregant</string>
+    <string name="status_seeding">Sembra</string>
+    <string name="status_paused">Pausat</string>
+    <string name="status_queued">En espera</string>
+    <!-- Torrent details -->
+    <string name="details_start">Inicia</string>
+    <string name="details_pause">Pausa</string>
+    <string name="details_remove">Elimina</string>
+    <string name="details_remove_confirm">Elimina</string>
+    <string name="details_set_label">Estableix l\'etiqueta</string>
+    <string name="selection_select_all">Selecciona-ho tot</string>
+    <string name="selection_start">Inicia</string>
+    <string name="selection_pause">Pausa</string>
+    <string name="selection_remove">Elimina</string>
+    <string name="details_size">Mida</string>
+    <string name="details_ratio">Ràtio</string>
+    <string name="priority_low">Prioritat baixa</string>
+    <string name="priority_normal">Prioritat normal</string>
+    <string name="priority_high">Prioritat alta</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Data d\'alta</string>
+    <string name="sort_name">Nom</string>
+    <string name="sort_size">Mida</string>
+    <string name="sort_download_speed">Velocitat de baixada</string>
+    <string name="sort_upload_speed">Velocitat de pujada</string>
+    <string name="sort_ratio">Ràtio</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">Canals RSS</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">URL del canal</string>
+    <!-- Search -->
+    <string name="search_title">Cerca</string>
+    <string name="search_sort_size">Mida</string>
+    <!-- Server settings -->
+    <string name="settings_title">Preferències</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Actiu</string>
+    <string name="settings_name">Nom</string>
+    <string name="peer_sort_download_speed">Velocitat de baixada</string>
+    <string name="peer_sort_upload_speed">Velocitat de pujada</string>
+    <!-- Local network override -->
+    <!-- Backup -->
+    <!-- Help & Support -->
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Refresca</string>
+    <string name="widget_start">Inicia</string>
+    <string name="widget_pause">Pausa</string>
+    <!-- Errors -->
+</resources>
