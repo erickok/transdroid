@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Transdrone, as this flavor has always been called on Google Play -->
+    <!-- Moving over from Transdrone 2, which had no RSS feeds either -->
+    <!-- Lite flavor: donate_available (bools.xml) is false, so this is never read -->
+</resources>
