@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Frissít</string>
+    <string name="torrents_settings">Beállítások</string>
+    <string name="filter_all">Összes</string>
+    <string name="filter_downloading">Letöltés</string>
+    <string name="filter_seeding">Seedelés</string>
+    <string name="filter_paused">Szüneteltetve</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Állapot</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Letöltés</string>
+    <string name="status_seeding">Seedelés</string>
+    <string name="status_paused">Szüneteltetve</string>
+    <string name="status_queued">Sorba állítva</string>
+    <!-- Torrent details -->
+    <string name="details_start">Indítás</string>
+    <string name="details_pause">Szünet</string>
+    <string name="details_remove">Eltávolít</string>
+    <string name="details_remove_confirm">Eltávolít</string>
+    <string name="details_set_label">Címke beállítása</string>
+    <string name="selection_select_all">Mindent kiválaszt</string>
+    <string name="selection_start">Indítás</string>
+    <string name="selection_pause">Szünet</string>
+    <string name="selection_remove">Eltávolít</string>
+    <string name="details_size">Méret</string>
+    <string name="details_ratio">Arány</string>
+    <string name="details_tracker_disabled">Letiltva</string>
+    <string name="priority_low">Alacsony prioritás</string>
+    <string name="priority_normal">Normál prioritás</string>
+    <string name="priority_high">Magas prioritás</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Hozzáadás dátuma</string>
+    <string name="sort_name">Név</string>
+    <string name="sort_size">Méret</string>
+    <string name="sort_download_speed">Letöltési sebesség</string>
+    <string name="sort_upload_speed">Feltöltési sebesség</string>
+    <string name="sort_ratio">Arány</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS hírfolyamok</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">Hírfolyam URL</string>
+    <!-- Search -->
+    <string name="search_title">Keresés</string>
+    <string name="search_sort_size">Méret</string>
+    <!-- Server settings -->
+    <string name="settings_title">Beállítások</string>
+    <string name="settings_servers">Szerverek</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Aktív</string>
+    <string name="settings_name">Név</string>
+    <string name="settings_password">Jelszó</string>
+    <string name="settings_check_updates">Frissítések ellenőrzése</string>
+    <string name="peer_sort_download_speed">Letöltési sebesség</string>
+    <string name="peer_sort_upload_speed">Feltöltési sebesség</string>
+    <string name="peer_sort_client">Torrent kliens</string>
+    <string name="settings_detected_folder">Mappa</string>
+    <string name="settings_xirvik_server_hint">Például eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">Helyi hálozat</string>
+    <string name="settings_local_password">Jelszó</string>
+    <!-- Backup -->
+    <string name="backup_export">Beállítások exportálása</string>
+    <string name="backup_import">Beállítások importálása</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">Támogatás kérése vagy hiba jelentése</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Frissít</string>
+    <string name="widget_start">Indítás</string>
+    <string name="widget_pause">Szünet</string>
+    <!-- Errors -->
+</resources>
