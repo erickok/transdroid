@@ -1,22 +1,22 @@
-Manage the torrents on your home server or seedbox from your Android device.
+Beheer de torrents op je thuisserver of seedbox vanaf je Androidapparaat.
 
-Transdroid connects to the torrent client you already run:
+Transdroid verbindt met de torrent client die je al draait:
 
 * Transmission
 * qBittorrent (4.1+ and 5.x)
-* rTorrent (including ruTorrent seedboxes)
+* rTorrent (inclusief ruTorrent seedboxen)
 * Deluge (1.3 and 2.x)
 
 Features:
 
-* View, filter, sort and manage running torrents; start, pause and remove them
-* Per-file progress and download priorities
-* Add torrents via magnet links, .torrent files, URLs, RSS feeds or Torznab search (Jackett/Prowlarr)
-* Labels/categories from your client, shown as filters
-* Optional notifications when torrents finish, and a home screen widget
-* Automatic discovery of torrent clients on your local network
-* Adaptive layout for phones, foldables and tablets
+* Bekijk, filter, sorteer en beheer draaiende torrents; start, pauzeer of verwijder ze
+* Voortgang en downloadprioriteit per bestand
+* Voeg torrents toe via magnet links, .torrent bestanden, URL's, RSS feeds of Torznab-zoeker (Jackett/Prowlarr)
+* Labels/categorieën van de server, getoond als filters
+* Optionele meldingen als torrents klaar zijn en een startschermwidget
+* Automatische detectie van torrent-clients op uw lokale netwerk
+* Adaptieve lay-out voor telefoons, foldables en tablets
 
-Your server credentials are stored encrypted with a hardware-backed key and never leave your device. Self-signed HTTPS servers are supported by pinning their certificate.
+Je server inloggegevens worden versleuteld opgeslagen met een hardware-backed sleutel en verlaten nooit je apparaat. Zelfondertekende HTTPS-servers worden ondersteund door hun certificaat vast te zetten.
 
-Transdroid is free software, licensed under the GNU GPL v3.
+Transdroid is gratis en vrije software, gelicentieerd onder de GNU GPL v3.
