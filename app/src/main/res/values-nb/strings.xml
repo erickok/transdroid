@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Oppdater</string>
+    <string name="torrents_settings">Innstillinger</string>
+    <string name="filter_all">Alle</string>
+    <string name="filter_downloading">Laster ned</string>
+    <string name="filter_seeding">Deler</string>
+    <string name="filter_paused">Pauset</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Status</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Laster ned</string>
+    <string name="status_seeding">Deler</string>
+    <string name="status_paused">Pauset</string>
+    <string name="status_queued">I kø</string>
+    <!-- Torrent details -->
+    <string name="details_start">Start</string>
+    <string name="details_pause">Pause</string>
+    <string name="details_remove">Fjern</string>
+    <string name="details_remove_confirm">Fjern</string>
+    <string name="details_set_label">Sett etikett</string>
+    <string name="selection_select_all">Velg alle</string>
+    <string name="selection_start">Start</string>
+    <string name="selection_pause">Pause</string>
+    <string name="selection_remove">Fjern</string>
+    <string name="details_size">Størrelse</string>
+    <string name="details_ratio">Forhold</string>
+    <string name="details_tracker_disabled">Deaktivert</string>
+    <string name="priority_low">Lav prioritet</string>
+    <string name="priority_normal">Normal Prioritet</string>
+    <string name="priority_high">Høy Prioritet</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Dato tilføyd</string>
+    <string name="sort_name">Navn</string>
+    <string name="sort_size">Størrelse</string>
+    <string name="sort_download_speed">Nedlastningshastighet</string>
+    <string name="sort_upload_speed">Opplastningshastighet</string>
+    <string name="sort_ratio">Forhold</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS-feeds</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">Feed URL</string>
+    <!-- Search -->
+    <string name="search_title">Søk</string>
+    <string name="search_sort_size">Størrelse</string>
+    <!-- Server settings -->
+    <string name="settings_title">Innstillinger</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Aktive</string>
+    <string name="settings_name">Navn</string>
+    <string name="settings_password">Passord</string>
+    <string name="settings_check_updates">Se etter oppdateringer</string>
+    <string name="peer_sort_download_speed">Nedlastningshastighet</string>
+    <string name="peer_sort_upload_speed">Opplastningshastighet</string>
+    <string name="peer_sort_client">Torrent-klient</string>
+    <string name="settings_detected_folder">Mappe</string>
+    <string name="settings_xirvik_server_hint">Som eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">Lokalt nettverk</string>
+    <string name="settings_local_password">Passord</string>
+    <!-- Backup -->
+    <string name="backup_export">Eksporter innstillinger</string>
+    <string name="backup_import">Importer innstillinger</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">Få støtte eller rapportere en bug</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Oppdater</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_pause">Pause</string>
+    <!-- Errors -->
+</resources>

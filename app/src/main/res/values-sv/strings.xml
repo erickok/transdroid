@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Uppdatera</string>
+    <string name="torrents_settings">Inställningar</string>
+    <string name="filter_all">Alla</string>
+    <string name="filter_downloading">Laddar ner</string>
+    <string name="filter_seeding">Seedar</string>
+    <string name="filter_paused">Pausad</string>
+    <!-- Navigation / filter drawer -->
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Laddar ner</string>
+    <string name="status_seeding">Seedar</string>
+    <string name="status_paused">Pausad</string>
+    <string name="status_queued">Köad</string>
+    <!-- Torrent details -->
+    <string name="details_start">Starta</string>
+    <string name="details_pause">Pausa</string>
+    <string name="details_remove">Ta bort</string>
+    <string name="details_remove_confirm">Ta bort</string>
+    <string name="details_set_label">Sätt ettiket</string>
+    <string name="selection_select_all">Välj all</string>
+    <string name="selection_start">Starta</string>
+    <string name="selection_pause">Pausa</string>
+    <string name="selection_remove">Ta bort</string>
+    <string name="details_size">Storlek</string>
+    <string name="details_ratio">Förhållande</string>
+    <string name="details_tracker_disabled">Inaktiverad</string>
+    <string name="priority_low">Låg prioritet</string>
+    <string name="priority_normal">Normal prioritet</string>
+    <string name="priority_high">Hög prioritet</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Datum tillagd</string>
+    <string name="sort_name">Namn</string>
+    <string name="sort_size">Storlek</string>
+    <string name="sort_download_speed">Nedladdningshastighet</string>
+    <string name="sort_upload_speed">Uppladdningshastighet</string>
+    <string name="sort_ratio">Förhållande</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS ström</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">URL till RSS-flöde</string>
+    <!-- Search -->
+    <string name="search_title">Sök</string>
+    <string name="search_sort_size">Storlek</string>
+    <!-- Server settings -->
+    <string name="settings_title">Inställningar</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Aktiva</string>
+    <string name="settings_name">Namn</string>
+    <string name="settings_password">Lösenord</string>
+    <string name="settings_check_updates">Sök efter uppdateringar</string>
+    <string name="peer_sort_download_speed">Nedladdningshastighet</string>
+    <string name="peer_sort_upload_speed">Uppladdningshastighet</string>
+    <string name="peer_sort_client">Torrentklient</string>
+    <string name="settings_detected_folder">Katalog</string>
+    <string name="settings_xirvik_server_hint">Som eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">lokalt nätverk</string>
+    <string name="settings_local_password">Lösenord</string>
+    <!-- Backup -->
+    <string name="backup_export">Exportera inställningar</string>
+    <string name="backup_import">Importera inställningar</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">Få hjälp eller rapportera en bugg</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Uppdatera</string>
+    <string name="widget_start">Starta</string>
+    <string name="widget_pause">Pausa</string>
+    <!-- Errors -->
+</resources>

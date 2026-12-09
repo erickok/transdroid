@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">重新整理</string>
+    <string name="torrents_settings">設定</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_downloading">下載中</string>
+    <string name="filter_seeding">做種中</string>
+    <string name="filter_paused">已暫停</string>
+    <!-- Navigation / filter drawer -->
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">下載中</string>
+    <string name="status_seeding">做種中</string>
+    <string name="status_paused">已暫停</string>
+    <string name="status_queued">佇列中</string>
+    <!-- Torrent details -->
+    <string name="details_start">開始</string>
+    <string name="details_pause">暫停</string>
+    <string name="details_remove">移除</string>
+    <string name="details_remove_confirm">移除</string>
+    <string name="details_set_label">設定標籤</string>
+    <string name="selection_select_all">全選</string>
+    <string name="selection_start">開始</string>
+    <string name="selection_pause">暫停</string>
+    <string name="selection_remove">移除</string>
+    <string name="details_size">大細</string>
+    <string name="details_ratio">分享率</string>
+    <string name="details_tracker_disabled">已停用</string>
+    <string name="priority_low">低優先級</string>
+    <string name="priority_normal">預設優先級</string>
+    <string name="priority_high">高優先級</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">增加日期</string>
+    <string name="sort_name">名稱</string>
+    <string name="sort_size">大細</string>
+    <string name="sort_download_speed">下載速度</string>
+    <string name="sort_upload_speed">上載速度</string>
+    <string name="sort_ratio">分享率</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_short_title">RSS</string>
+    <!-- Search -->
+    <string name="search_title">搜尋</string>
+    <string name="search_sort_size">大細</string>
+    <!-- Server settings -->
+    <string name="settings_title">設定</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">活動</string>
+    <string name="settings_name">名稱</string>
+    <string name="settings_password">密碼</string>
+    <string name="peer_sort_download_speed">下載速度</string>
+    <string name="peer_sort_upload_speed">上載速度</string>
+    <!-- Local network override -->
+    <string name="settings_local_password">密碼</string>
+    <!-- Backup -->
+    <!-- Help & Support -->
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">重新整理</string>
+    <string name="widget_start">開始</string>
+    <string name="widget_pause">暫停</string>
+    <!-- Errors -->
+</resources>

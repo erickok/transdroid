@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">רענן</string>
+    <string name="torrents_settings">הגדרות</string>
+    <string name="filter_all">הכל</string>
+    <string name="filter_downloading">מוריד</string>
+    <string name="filter_seeding">משתף</string>
+    <string name="filter_paused">מושהה</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">מצב</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">מוריד</string>
+    <string name="status_seeding">משתף</string>
+    <string name="status_paused">מושהה</string>
+    <string name="status_queued">ממתין</string>
+    <!-- Torrent details -->
+    <string name="details_start">התחל</string>
+    <string name="details_pause">השהה</string>
+    <string name="details_remove">מחק</string>
+    <string name="details_remove_confirm">מחק</string>
+    <string name="details_set_label">שים תווית</string>
+    <string name="selection_select_all">בחר  הכל</string>
+    <string name="selection_start">התחל</string>
+    <string name="selection_pause">השהה</string>
+    <string name="selection_remove">מחק</string>
+    <string name="details_size">גודל</string>
+    <string name="details_ratio">יחס</string>
+    <string name="details_tracker_disabled">מבוטל</string>
+    <string name="priority_low">עדיפות נמוכה</string>
+    <string name="priority_normal">עדיפות רגילה</string>
+    <string name="priority_high">עדיפות גבוהה</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">תאריך הוספה</string>
+    <string name="sort_name">שם</string>
+    <string name="sort_size">גודל</string>
+    <string name="sort_download_speed">מהירות הורדה</string>
+    <string name="sort_upload_speed">מהירות העלאה</string>
+    <string name="sort_ratio">יחס</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">הזנות RSS</string>
+    <string name="rss_short_title">RSS</string>
+    <!-- Search -->
+    <string name="search_title">חפש</string>
+    <string name="search_sort_size">גודל</string>
+    <!-- Server settings -->
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_servers">שרתים</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">פעיל</string>
+    <string name="settings_name">שם</string>
+    <string name="settings_password">סיסמה</string>
+    <string name="settings_check_updates">בדוק עדכונים</string>
+    <string name="peer_sort_download_speed">מהירות הורדה</string>
+    <string name="peer_sort_upload_speed">מהירות העלאה</string>
+    <string name="peer_sort_client">לקוח טורנט</string>
+    <string name="settings_detected_folder">תיקיה</string>
+    <string name="settings_xirvik_server_hint">לדוגמא: eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">רשת מקומית</string>
+    <string name="settings_local_password">סיסמה</string>
+    <!-- Backup -->
+    <string name="backup_export">יצא הגדרות</string>
+    <string name="backup_import">יבא הגדרות</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">קבל תמיכה או דווח על באג</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">רענן</string>
+    <string name="widget_start">התחל</string>
+    <string name="widget_pause">השהה</string>
+    <!-- Errors -->
+</resources>
