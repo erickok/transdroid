@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Обновить</string>
+    <string name="torrents_settings">Настройки</string>
+    <string name="filter_all">Все</string>
+    <string name="filter_downloading">Скачано</string>
+    <string name="filter_seeding">Раздача</string>
+    <string name="filter_paused">Приостановлено</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">По состоянию</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Скачано</string>
+    <string name="status_seeding">Раздача</string>
+    <string name="status_paused">Приостановлено</string>
+    <string name="status_queued">В очереди</string>
+    <!-- Torrent details -->
+    <string name="details_start">Запустить</string>
+    <string name="details_pause">Приостановить</string>
+    <string name="details_remove">Удалить</string>
+    <string name="details_remove_confirm">Удалить</string>
+    <string name="details_set_label">Установить метку</string>
+    <string name="selection_select_all">Выбрать все</string>
+    <string name="selection_start">Запустить</string>
+    <string name="selection_pause">Приостановить</string>
+    <string name="selection_remove">Удалить</string>
+    <string name="details_size">По размеру</string>
+    <string name="details_ratio">По рейтингу</string>
+    <string name="details_tracker_disabled">Вручную</string>
+    <string name="priority_low">Низкий приоритет</string>
+    <string name="priority_normal">Обычный приоритет</string>
+    <string name="priority_high">Высокий приоритет</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">По дате добавления</string>
+    <string name="sort_name">Имя</string>
+    <string name="sort_size">По размеру</string>
+    <string name="sort_download_speed">По скорости загрузки</string>
+    <string name="sort_upload_speed">По скорости отдачи</string>
+    <string name="sort_ratio">По рейтингу</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS-ленты</string>
+    <string name="rss_short_title">RSS-ленты</string>
+    <string name="rss_feed_url">URL-адрес ленты</string>
+    <!-- Search -->
+    <string name="search_title">Поиск</string>
+    <string name="search_sort_size">По размеру</string>
+    <!-- Server settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_servers">Серверы</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Активные</string>
+    <string name="settings_name">Имя</string>
+    <string name="settings_password">Пароль</string>
+    <string name="settings_check_updates">Проверить наличие обновлений</string>
+    <string name="peer_sort_download_speed">По скорости загрузки</string>
+    <string name="peer_sort_upload_speed">По скорости отдачи</string>
+    <string name="peer_sort_client">Торрент-клиент</string>
+    <string name="settings_detected_folder">Папка</string>
+    <string name="settings_xirvik_server_hint">Как eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">Локальная сеть</string>
+    <string name="settings_local_password">Пароль</string>
+    <!-- Backup -->
+    <string name="backup_export">Экспортировать настройки</string>
+    <string name="backup_import">Импортировать настройки</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">Обратиться в поддержку или сообщить об ошибке</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Обновить</string>
+    <string name="widget_start">Запустить</string>
+    <string name="widget_pause">Приостановить</string>
+    <!-- Errors -->
+</resources>
