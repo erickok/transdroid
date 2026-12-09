@@ -1,0 +1,29 @@
+# CrowdIn GitHub integration: https://crowdin.com/project/transdroid
+# preserve_hierarchy keeps these apart from the Transdroid 2 strings.xml already in the project
+preserve_hierarchy: true
+
+files:
+  - source: /app/src/main/res/values/strings.xml
+    translation: /app/src/main/res/values-%two_letters_code%/strings.xml
+    languages_mapping:
+      two_letters_code:
+        pt-BR: pt-rBR
+        zh-CN: zh-rCN
+        zh-TW: zh-rTW
+        zh-HK: zh-rHK
+        he: iw
+  - source: /app/src/lite/res/values/strings.xml
+    translation: /app/src/lite/res/values-%two_letters_code%/strings.xml
+    languages_mapping:
+      two_letters_code:
+        pt-BR: pt-rBR
+        zh-CN: zh-rCN
+        zh-TW: zh-rTW
+        zh-HK: zh-rHK
+        he: iw
+  # Store listing; %locale% (de-DE, pt-BR, ...) is what both F-Droid and Google Play read
+  - source: /fastlane/metadata/android/en-US/*_description.txt
+    translation: /fastlane/metadata/android/%locale%/%original_file_name%
+    languages_mapping:
+      locale:
+        he: iw-IL

@@ -75,7 +75,7 @@ area:
   more torrent clients.
 
 Not yet done: F-Droid inclusion (metadata is ready; store screenshots and the fdroiddata
-merge request remain), translations, and the remaining Transdroid 2 client adapters. See
+merge request remain), translations (now open on CrowdIn), and the remaining Transdroid 2 client adapters. See
 the [roadmap](transdroid3_plan.md#roadmap).
 
 About the rewrite
@@ -149,6 +149,7 @@ Contributions
 =============
 
 Code and design contributions are very welcome.
+Translations can be completed and corrected via [translate.transdroid.org](http://translate.transdroid.org/).
 Please note that all code will be licensed in GNU GPLv3.
 
 Developed By

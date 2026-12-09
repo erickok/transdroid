@@ -2,7 +2,7 @@
 <resources>
     <!-- Transdrone, as this flavor has always been called on Google Play -->
     <string name="app_name" translatable="false">Transdrone</string>
-    <string name="settings_about">Transdrone %1$s — GNU GPL v3</string>
+    <string name="settings_about" translatable="false">Transdrone %1$s — GNU GPL v3</string>
     <string name="settings_url_hint">Full %1$s Web UI address — Transdrone works out the rest.</string>
 
     <!-- Moving over from Transdrone 2, which had no RSS feeds either -->
