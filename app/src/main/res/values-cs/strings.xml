@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <!-- Navigation / filter drawer -->
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <!-- Torrent details -->
+    <!-- Sorting -->
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <!-- Search -->
+    <!-- Server settings -->
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <!-- Local network override -->
+    <!-- Backup -->
+    <!-- Help & Support -->
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <!-- Errors -->
+</resources>
