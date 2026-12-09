@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">Atnaujinti</string>
+    <string name="torrents_settings">Nustatymai</string>
+    <string name="filter_all">Visi</string>
+    <string name="filter_downloading">Atsiunčiu</string>
+    <string name="filter_seeding">Skleidžiu</string>
+    <string name="filter_paused">Pristabdytas</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Pagal būseną</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">Atsiunčiu</string>
+    <string name="status_seeding">Skleidžiu</string>
+    <string name="status_paused">Pristabdytas</string>
+    <string name="status_queued">Eilėje</string>
+    <!-- Torrent details -->
+    <string name="details_start">Pradėti</string>
+    <string name="details_pause">Pristabdyti</string>
+    <string name="details_remove">Pašalinti</string>
+    <string name="details_remove_confirm">Pašalinti</string>
+    <string name="details_set_label">Nustatyti etiketę</string>
+    <string name="selection_select_all">Pasirinkti visus</string>
+    <string name="selection_start">Pradėti</string>
+    <string name="selection_pause">Pristabdyti</string>
+    <string name="selection_remove">Pašalinti</string>
+    <string name="details_size">Pagal dydį</string>
+    <string name="details_ratio">Pagal santykį</string>
+    <string name="details_tracker_disabled">Išjungta</string>
+    <string name="priority_low">Žemas prioritetas</string>
+    <string name="priority_normal">Normalus prioritetas</string>
+    <string name="priority_high">Aukštas prioritetas</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">Pagal pridėjimo laiką</string>
+    <string name="sort_name">Pavadinimas</string>
+    <string name="sort_size">Pagal dydį</string>
+    <string name="sort_download_speed">Pagal atsiuntimo greitį</string>
+    <string name="sort_upload_speed">Pagal išsiuntimo greitį</string>
+    <string name="sort_ratio">Pagal santykį</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS srautai</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">Srauto URL</string>
+    <!-- Search -->
+    <string name="search_title">Paieška</string>
+    <string name="search_sort_size">Pagal dydį</string>
+    <!-- Server settings -->
+    <string name="settings_title">Nustatymai</string>
+    <string name="settings_servers">Serveriai</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Aktyvūs</string>
+    <string name="settings_name">Pavadinimas</string>
+    <string name="settings_password">Slaptažodis</string>
+    <string name="settings_check_updates">Tikrinti atnaujinimams</string>
+    <string name="peer_sort_download_speed">Pagal atsiuntimo greitį</string>
+    <string name="peer_sort_upload_speed">Pagal išsiuntimo greitį</string>
+    <string name="peer_sort_client">Torentų klientas</string>
+    <string name="settings_detected_folder">Aplankas</string>
+    <string name="settings_xirvik_server_hint">Pvz. www.androidmanija.lt</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">Vietinis tinklas</string>
+    <string name="settings_local_password">Slaptažodis</string>
+    <!-- Backup -->
+    <string name="backup_export">Eksportuoti nustatymus</string>
+    <string name="backup_import">Importuoti nustatymus</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">Gaukite pagalbos arba praneškite apie klaidą</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">Atnaujinti</string>
+    <string name="widget_start">Pradėti</string>
+    <string name="widget_pause">Pristabdyti</string>
+    <!-- Errors -->
+</resources>
