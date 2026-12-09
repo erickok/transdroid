@@ -1,23 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_refresh">Опресняване</string>
+    <string name="torrents_settings">Настройки</string>
+    <string name="filter_all">Всички</string>
+    <string name="filter_downloading">Изтегля се</string>
+    <string name="filter_seeding">Сеене</string>
+    <string name="filter_paused">На пауза</string>
     <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">Състояние</string>
     <!-- Torrents bottom toolbar -->
     <!-- Torrent row -->
     <!-- Torrent statuses -->
+    <string name="status_downloading">Изтегля се</string>
+    <string name="status_seeding">Сеене</string>
+    <string name="status_paused">На пауза</string>
+    <string name="status_queued">На опашка</string>
     <!-- Torrent details -->
+    <string name="details_start">Начало</string>
+    <string name="details_pause">Пауза</string>
+    <string name="details_remove">Премахване</string>
+    <string name="details_remove_confirm">Премахване</string>
+    <string name="details_set_label">Задайте етикет</string>
+    <string name="selection_select_all">Избиране на всичко</string>
+    <string name="selection_start">Начало</string>
+    <string name="selection_pause">Пауза</string>
+    <string name="selection_remove">Премахване</string>
+    <string name="details_size">Големина</string>
+    <string name="details_ratio">Съотношение</string>
+    <string name="details_tracker_disabled">Изключено</string>
+    <string name="priority_low">Нисък приоритет</string>
+    <string name="priority_normal">Нормален приоритет</string>
+    <string name="priority_high">Висок приоритет</string>
     <!-- Sorting -->
+    <string name="sort_date_added">Дата на добавяне</string>
+    <string name="sort_name">Име</string>
+    <string name="sort_size">Големина</string>
+    <string name="sort_download_speed">Скорост на теглене</string>
+    <string name="sort_upload_speed">Скорост на качване</string>
+    <string name="sort_ratio">Съотношение</string>
     <!-- Add torrent -->
     <!-- RSS -->
+    <string name="rss_title">RSS емисии</string>
+    <string name="rss_short_title">RSS</string>
+    <string name="rss_feed_url">URL адрес на емисията</string>
     <!-- Search -->
+    <string name="search_title">Търсене</string>
+    <string name="search_sort_size">Големина</string>
     <!-- Server settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_servers">Сървъри</string>
     <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Активен</string>
+    <string name="settings_name">Име</string>
+    <string name="settings_password">Парола</string>
+    <string name="settings_check_updates">Проверка за обновления</string>
+    <string name="peer_sort_download_speed">Скорост на теглене</string>
+    <string name="peer_sort_upload_speed">Скорост на качване</string>
+    <string name="peer_sort_client">Торент клиент</string>
+    <string name="settings_detected_folder">Папка</string>
+    <string name="settings_xirvik_server_hint">Като eplus001.xirvik.com</string>
     <!-- Local network override -->
+    <string name="settings_local_network_title">Локална мрежа</string>
+    <string name="settings_local_password">Парола</string>
     <!-- Backup -->
+    <string name="backup_export">Изнасяне на настройките</string>
+    <string name="backup_import">Внасяне на настройки</string>
     <!-- Help & Support -->
+    <string name="pref_sendlog_info">Получете помощ или изпратете доклад за грешка</string>
     <!-- About -->
     <!-- Changelog -->
     <!-- Notifications -->
     <!-- Widget -->
+    <string name="widget_refresh">Опресняване</string>
+    <string name="widget_start">Начало</string>
+    <string name="widget_pause">Пауза</string>
     <!-- Errors -->
 </resources>
