@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">重新整理</string>
+    <string name="torrents_settings">設定</string>
+    <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">狀態</string>
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <!-- Torrent details -->
+    <string name="details_start">開始:</string>
+    <string name="details_pause">暫停...</string>
+    <string name="details_remove">移除</string>
+    <string name="details_remove_confirm">移除</string>
+    <string name="selection_select_all">全選</string>
+    <string name="selection_start">開始:</string>
+    <string name="selection_pause">暫停...</string>
+    <string name="selection_remove">移除</string>
+    <string name="details_size">大小:</string>
+    <string name="details_ratio">分享率</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">加入日期:</string>
+    <string name="sort_name">名稱</string>
+    <string name="sort_size">大小:</string>
+    <string name="sort_download_speed">下載速度：</string>
+    <string name="sort_upload_speed">上傳速度：</string>
+    <string name="sort_ratio">分享率</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_short_title">RSS訂閱</string>
+    <!-- Search -->
+    <string name="search_title">搜尋</string>
+    <string name="search_sort_size">大小:</string>
+    <!-- Server settings -->
+    <string name="settings_title">設定</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_name">名稱</string>
+    <string name="peer_sort_download_speed">下載速度：</string>
+    <string name="peer_sort_upload_speed">上傳速度：</string>
+    <!-- Local network override -->
+    <!-- Backup -->
+    <!-- Help & Support -->
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">重新整理</string>
+    <string name="widget_start">開始:</string>
+    <string name="widget_pause">暫停...</string>
+    <!-- Errors -->
+</resources>
