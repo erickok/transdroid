@@ -1,23 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_refresh">تحديث</string>
+    <string name="torrents_settings">الإعدادات</string>
+    <string name="filter_all">All</string>
+    <string name="filter_downloading">Downloading</string>
+    <string name="filter_seeding">Seeding</string>
+    <string name="filter_paused">Paused</string>
     <!-- Navigation / filter drawer -->
+    <string name="drawer_status_header">الحالة</string>
     <!-- Torrents bottom toolbar -->
     <!-- Torrent row -->
     <!-- Torrent statuses -->
+    <string name="status_downloading">Downloading</string>
+    <string name="status_seeding">Seeding</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_queued">Queued</string>
     <!-- Torrent details -->
+    <string name="details_start">إبدء</string>
+    <string name="details_pause">إيقاف مؤقت</string>
+    <string name="details_remove">إزالة</string>
+    <string name="details_remove_confirm">إزالة</string>
+    <string name="details_set_label">تعيين مسمى</string>
+    <string name="selection_select_all">Select all</string>
+    <string name="selection_start">إبدء</string>
+    <string name="selection_pause">إيقاف مؤقت</string>
+    <string name="selection_remove">إزالة</string>
+    <string name="details_size">الحجم</string>
+    <string name="details_ratio">النسبة</string>
+    <string name="details_tracker_disabled">Disabled</string>
+    <string name="priority_low">Low priority</string>
+    <string name="priority_normal">Normal priority</string>
+    <string name="priority_high">High priority</string>
     <!-- Sorting -->
+    <string name="sort_date_added">تاريخ الإضافة</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">الحجم</string>
+    <string name="sort_download_speed">سرعة التحميل</string>
+    <string name="sort_upload_speed">سرعة الرفع/الإرسال</string>
+    <string name="sort_ratio">النسبة</string>
     <!-- Add torrent -->
     <!-- RSS -->
+    <string name="rss_title">RSS feeds</string>
+    <string name="rss_short_title">خدمة RSS</string>
+    <string name="rss_feed_url">Feed URL</string>
     <!-- Search -->
+    <string name="search_title">بحث</string>
+    <string name="search_sort_size">الحجم</string>
     <!-- Server settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_servers">Servers</string>
     <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">Active</string>
+    <string name="settings_name">Name</string>
+    <string name="settings_password">Password</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="peer_sort_download_speed">سرعة التحميل</string>
+    <string name="peer_sort_upload_speed">سرعة الرفع/الإرسال</string>
+    <string name="peer_sort_client">Torrent client</string>
+    <string name="settings_detected_folder">Folder</string>
+    <string name="settings_xirvik_server_hint">Like eplus001.xirvik.com</string>
     <!-- Local network override -->
+    <string name="settings_local_network_title">Local network</string>
+    <string name="settings_local_password">Password</string>
     <!-- Backup -->
+    <string name="backup_export">Export settings</string>
+    <string name="backup_import">Import settings</string>
     <!-- Help & Support -->
+    <string name="pref_sendlog_info">Get support or report a bug</string>
     <!-- About -->
     <!-- Changelog -->
     <!-- Notifications -->
     <!-- Widget -->
+    <string name="widget_refresh">تحديث</string>
+    <string name="widget_start">إبدء</string>
+    <string name="widget_pause">إيقاف مؤقت</string>
     <!-- Errors -->
 </resources>
