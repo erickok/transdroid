@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_title">Torrents</string>
+    <string name="torrents_select_title">Geen torrent geselecteerd</string>
+    <string name="torrents_select_prompt">Selecteer een torrent uit de lijst om de details te zien</string>
+    <string name="torrents_no_server_title">Geen server ingesteld</string>
+    <string name="torrents_no_server_message">Voeg uw Transmission, rTorrent of qBittorrent server toe om te beginnen met het beheren van torrents.</string>
+    <string name="torrents_no_server_button">Server toevoegen</string>
+    <string name="torrents_no_torrents_title">Nog geen torrents</string>
+    <string name="torrents_no_torrents_message">Voeg er één toe met de + knop, of zoek iets om te downloaden via Zoeken of RSS.</string>
+    <string name="torrents_no_filter_title">Geen overeenkomsten</string>
+    <string name="torrents_no_filter_message">Verbonden, maar geen torrents komen overeen met de huidige filters.</string>
+    <string name="torrents_show_all">Toon alle torrents</string>
     <string name="torrents_refresh">Verversen</string>
+    <string name="torrents_add">Torrent toevoegen</string>
     <string name="torrents_settings">Instellingen</string>
+    <string name="torrents_retry">Opnieuw proberen</string>
     <string name="filter_all">Alles</string>
     <string name="filter_downloading">Downloaden</string>
     <string name="filter_seeding">Seeden</string>
