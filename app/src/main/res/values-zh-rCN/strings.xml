@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Torrents list -->
+    <string name="torrents_refresh">刷新</string>
+    <string name="torrents_settings">设定</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_downloading">下载中</string>
+    <string name="filter_seeding">上传中</string>
+    <string name="filter_paused">已暂停</string>
+    <!-- Navigation / filter drawer -->
+    <!-- Torrents bottom toolbar -->
+    <!-- Torrent row -->
+    <!-- Torrent statuses -->
+    <string name="status_downloading">下载中</string>
+    <string name="status_seeding">上传中</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_queued">等待中</string>
+    <!-- Torrent details -->
+    <string name="details_start">开始</string>
+    <string name="details_pause">暂停</string>
+    <string name="details_remove">删除</string>
+    <string name="details_remove_confirm">删除</string>
+    <string name="details_set_label">设置标签</string>
+    <string name="selection_select_all">全选</string>
+    <string name="selection_start">开始</string>
+    <string name="selection_pause">暂停</string>
+    <string name="selection_remove">删除</string>
+    <string name="details_size">按大小排序</string>
+    <string name="details_ratio">按上传比率排序</string>
+    <string name="details_tracker_disabled">已禁用</string>
+    <string name="priority_low">低优先级</string>
+    <string name="priority_normal">默认优先级</string>
+    <string name="priority_high">高优先级</string>
+    <!-- Sorting -->
+    <string name="sort_date_added">按添加时间排序</string>
+    <string name="sort_name">名称</string>
+    <string name="sort_size">按大小排序</string>
+    <string name="sort_download_speed">按下载速度排序</string>
+    <string name="sort_upload_speed">按上传速度排序</string>
+    <string name="sort_ratio">按上传比率排序</string>
+    <!-- Add torrent -->
+    <!-- RSS -->
+    <string name="rss_title">RSS订阅</string>
+    <string name="rss_short_title">RSS订阅</string>
+    <string name="rss_feed_url">订阅网址</string>
+    <!-- Search -->
+    <string name="search_title">搜索</string>
+    <string name="search_sort_size">按大小排序</string>
+    <!-- Server settings -->
+    <string name="settings_title">设定</string>
+    <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
+    <string name="settings_active_server">活动</string>
+    <string name="settings_name">名称</string>
+    <string name="settings_password">密码</string>
+    <string name="settings_check_updates">检查更新</string>
+    <string name="peer_sort_download_speed">按下载速度排序</string>
+    <string name="peer_sort_upload_speed">按上传速度排序</string>
+    <string name="peer_sort_client">Torrent客户端</string>
+    <string name="settings_detected_folder">目录</string>
+    <string name="settings_xirvik_server_hint">例如：eplus001.xirvik.com</string>
+    <!-- Local network override -->
+    <string name="settings_local_network_title">本地网络</string>
+    <string name="settings_local_password">密码</string>
+    <!-- Backup -->
+    <string name="backup_export">导出配置</string>
+    <string name="backup_import">导入配置</string>
+    <!-- Help & Support -->
+    <string name="pref_sendlog_info">获得援助或报告bug</string>
+    <!-- About -->
+    <!-- Changelog -->
+    <!-- Notifications -->
+    <!-- Widget -->
+    <string name="widget_refresh">刷新</string>
+    <string name="widget_start">开始</string>
+    <string name="widget_pause">暂停</string>
+    <!-- Errors -->
+</resources>
