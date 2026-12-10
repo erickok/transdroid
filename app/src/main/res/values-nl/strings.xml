@@ -90,19 +90,69 @@
     <string name="selection_upload">Upload</string>
     <string name="selection_subtitle">voor %1$d torrent(s)</string>
     <string name="selection_remove_title">%1$d torrents verwijderen?</string>
+    <string name="selection_remove_message">%1$d torrents zullen van de server worden verwijderd.</string>
+    <string name="selection_done_start">%1$d torrent(s) gestart</string>
+    <string name="selection_done_pause">%1$d torrent(s) gepauzeerd</string>
+    <string name="selection_done_check">Verifiëren van de gegevens van %1$d torrent(s)</string>
+    <string name="selection_done_remove">%1$d torrent(s) verwijderd</string>
+    <string name="selection_done_label">Label ingesteld op %1$d torrent(s)</string>
+    <string name="selection_done_move">%1$d torrent(s) verplaatst</string>
+    <string name="selection_failed">%1$d van %2$d torrents konden niet worden bijgewerkt</string>
+    <string name="details_label_filter_hint">Filter of maak een label aan</string>
+    <string name="details_label_create">Maakt een nieuw label \"%1$s\"</string>
+    <string name="details_tab_overview">Overzicht</string>
+    <string name="details_tab_files">Bestanden (%d)</string>
+    <string name="details_tab_trackers">Trackers (%d)</string>
+    <string name="details_tab_peers">Peers (%d)</string>
+    <string name="details_section_download">Download</string>
+    <string name="details_section_upload">Upload</string>
     <string name="details_size">Grootte</string>
+    <string name="details_downloaded">Gedownload</string>
+    <string name="details_uploaded">Geüpload</string>
     <string name="details_ratio">Ratio</string>
+    <string name="details_seeders">Seeders</string>
+    <string name="details_leechers">Leechers</string>
+    <string name="details_eta">Resterende tijd</string>
+    <string name="details_added">Toegevoegd op</string>
+    <string name="details_location">Locatie</string>
+    <string name="details_comment">Opmerking</string>
+    <string name="details_files_empty">Geen bestandsdetails beschikbaar</string>
+    <string name="details_trackers_empty">Geen tracker details beschikbaar</string>
+    <string name="details_peers_empty">Geen peers verbonden</string>
+    <string name="details_peer_progress">%1$d%%</string>
+    <string name="details_peer_encrypted">Versleutelde verbinding</string>
+    <string name="details_tracker_working">Actief</string>
+    <string name="details_tracker_idle">Inactief</string>
+    <string name="details_tracker_error">Fout</string>
     <string name="details_tracker_disabled">Uitgeschakeld</string>
+    <string name="details_tracker_not_announcing">Geen aankondigingen</string>
+    <string name="details_tracker_remove">Verwijder %1$s</string>
+    <string name="details_tracker_disable">%1$s uitschakelen</string>
+    <string name="details_tracker_enable">%1$s inschakelen</string>
+    <string name="details_tracker_remove_title">Tracker verwijderen?</string>
+    <string name="details_tracker_remove_message">%1$s is verwijderd uit deze torrent, die niet meer aankondigt.</string>
+    <string name="details_tracker_disable_title">Tracker uitschakelen?</string>
+    <string name="details_tracker_disable_message">%1$s stopt met worden aangekondigd.</string>
+    <string name="details_tracker_disable_confirm">Uitschakelen</string>
+    <string name="details_tracker_last_warning">Geen andere tracker doet nog aankondigingen. De torrent kan dan alleen peers vinden via DHT en Peer Exchange en private torrents zal er helemaal geen vinden.</string>
+    <string name="details_tracker_stats">%1$d seeds · %2$d peers</string>
+    <string name="details_not_found">Deze torrent staat niet meer in de lijst</string>
+    <string name="priority_off">Overgeslagen</string>
     <string name="priority_low">Lage prioriteit</string>
     <string name="priority_normal">Normale prioriteit</string>
     <string name="priority_high">Hoge prioriteit</string>
     <!-- Sorting -->
+    <string name="sort_title">Sorteren</string>
     <string name="sort_date_added">Datum toegevoegd</string>
+    <string name="sort_date_completed">Datum voltooid</string>
     <string name="sort_name">Naam</string>
     <string name="sort_size">Grootte</string>
+    <string name="sort_progress">Voortgang</string>
     <string name="sort_download_speed">Downloadsnelheid</string>
     <string name="sort_upload_speed">Uploadsnelheid</string>
     <string name="sort_ratio">Ratio</string>
+    <string name="sort_ascending">Oplopend</string>
+    <string name="sort_descending">Aflopend</string>
     <!-- Add torrent -->
     <!-- RSS -->
     <string name="rss_title">RSS feeds</string>
@@ -111,8 +161,11 @@
     <!-- Search -->
     <string name="search_title">Zoeken</string>
     <string name="search_sort_size">Grootte</string>
+    <string name="search_download">Naar server sturen</string>
     <!-- Server settings -->
     <string name="settings_title">Instellingen</string>
+    <string name="settings_servers"></string>
+    <string name="settings_add_server">Server toevoegen</string>
     <!-- Debug builds only: offline test server backed by DummyDaemonAdapter, never shown in a release build -->
     <string name="settings_active_server">Actief</string>
     <string name="settings_name">Naam</string>
