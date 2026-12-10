@@ -167,7 +167,7 @@
     <string name="add_title">Add torrent</string>
     <string name="add_sheet_subtitle">for “%1$s”</string>
     <string name="add_url_label">Magnet link or torrent URL</string>
-    <string name="add_url_hint">magnet:?xt=… or https://…/file.torrent</string>
+    <string name="add_url_hint" translatable="false">magnet:?xt=… or https://…/file.torrent</string>
     <string name="add_paste">Paste</string>
     <string name="add_or">or</string>
     <string name="add_pick_file">Choose a .torrent file</string>
@@ -223,7 +223,7 @@
     <string name="search_sort_newest">Newest</string>
     <string name="search_result_count">%1$d results</string>
     <string name="search_result_count_filtered">%1$d results · %2$s</string>
-    <string name="search_download">Download to server</string>
+    <string name="search_download">Send to server</string>
 
     <!-- Server settings -->
     <string name="settings_title">Settings</string>
