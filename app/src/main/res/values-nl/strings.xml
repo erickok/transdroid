@@ -209,6 +209,7 @@
     <string name="settings_edit_search_provider">Bewerk indexeerder</string>
     <string name="settings_torznab_url">Torznab endpoint URL</string>
     <string name="settings_api_key">API sleutel</string>
+    <string name="settings_basic_auth_summary">Enkel nodig als de Torznab URL zich achter een login bevindt (bijvoorbeeld een seedbox gebruikerspaneel), gescheiden van de API-sleutel hierboven.</string>
     <string name="peer_sort_download_speed">Downloadsnelheid</string>
     <string name="peer_sort_upload_speed">Uploadsnelheid</string>
     <string name="peer_sort_client">Torrentclient</string>
