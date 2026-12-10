@@ -65,6 +65,8 @@ android {
     // which took several minutes per release
     lint {
         checkReleaseBuilds = false
+        // CrowdIn translations are partial by design; Android falls back to English
+        disable += "MissingTranslation"
     }
 
     // F-Droid requirement: no Google-signed dependency metadata blob in the APK
