@@ -210,6 +210,7 @@
     <string name="search_sort_newest">Nieuwste</string>
     <string name="search_result_count">%1$d resultaten</string>
     <string name="search_result_count_filtered">%1$d resultaten · %2$s</string>
+    <string name="search_download">Naar server sturen</string>
     <!-- Server settings -->
     <string name="settings_title">Instellingen</string>
     <string name="settings_servers"></string>
@@ -269,7 +270,20 @@
     <string name="peer_sort_upload_speed">Uploadsnelheid</string>
     <string name="peer_sort_address">IP-adres</string>
     <string name="peer_sort_client">Torrentclient</string>
+    <string name="settings_geoip">Landendatabase</string>
+    <string name="settings_geoip_summary">Toont een landenvlag voor peers op elke client</string>
+    <string name="settings_geoip_summary_downloaded">Gedownload · tik om te updaten</string>
+    <string name="settings_geoip_confirm_title">Landendatabase downloaden?</string>
+    <string name="settings_geoip_confirm_message">Dit download ongeveer 18 MB van ip66.dev, gelicenseerd onder CC BY 4.0. Landen worden dan lokaal opgezocht - peer adressen worden nooit ergens naartoe gestuurd.</string>
+    <string name="settings_custom_headers_summary">Eén \"Name: Value\" per regel; verzonden bij elk verzoek. Gebruik dit voor reverse proxies, aangepaste authenticatie, service tokens, etc.</string>
+    <string name="settings_port_hint">Poort van de client op uw LAN; 443 voor een HTTPS-domein via reverse proxy of tunnel</string>
+    <string name="settings_url_label">Web interface URL</string>
+    <string name="settings_url_hint">Volledig %1$s Web UI-adres — Transdroid zoekt de rest uit.</string>
+    <string name="settings_detected_title">Gedetecteerde instellingen</string>
     <string name="settings_detected_folder">Relatieve directory</string>
+    <string name="settings_xirvik_title">Xirvik seedbox</string>
+    <string name="settings_xirvik_summary">Detecteer automatisch je rTorrent verbindingsinstellingen</string>
+    <string name="settings_xirvik_action">Automatisch instellen</string>
     <string name="settings_xirvik_server_hint">Zoals eplus001.xirvik.com</string>
     <string name="settings_xirvik_failed">Kon het SCGI mount point niet automatisch detecteren; /RPC2 wordt als fallback gebruikt. Controleer de hostnaam en de inloggegevens of wijzig het pad hieronder.</string>
     <string name="settings_help_close">Begrepen</string>
@@ -309,8 +323,34 @@
     <string name="backup_import_message">Voer de wachtwoordzin in waarmee deze back-up is geëxporteerd. Importeren vervangt alle huidige servers, feeds en indexers.</string>
     <string name="backup_import_confirm">Importeer</string>
     <string name="backup_export_done">Back-up opgeslagen</string>
+    <string name="backup_export_failed">Kan het back-upbestand niet schrijven</string>
+    <string name="backup_export_unreadable">Kon je instellingen niet lezen, dus er is geen back-up gemaakt. Herstart de app en probeer het opnieuw.</string>
+    <string name="backup_wrong_passphrase">Verkeerde wachtwoordzin voor deze back-up</string>
+    <string name="backup_invalid_file">Dat is geen leesbaar Transdroid back-upbestand</string>
+    <string name="backup_restored">%1$d server(s) hersteld</string>
+    <string name="legacy_import_file">Transdroid 2 instellingen importeren</string>
+    <string name="legacy_import_file_summary">Voeg servers en RSS feeds toe uit een settings.json bestand geëxporteerd door Transdroid 2</string>
+    <string name="legacy_import_invalid">Dit is geen Transdroid 2 instellingenbestand</string>
+    <string name="legacy_import_nothing">Niets nieuws om te importeren</string>
+    <string name="legacy_import_title">Geïmporteerd uit Transdroid 2</string>
+    <string name="legacy_import_counts">Je instellingen voor Transdroid 2 zijn meegenomen: %1$d server(s) en %2$d RSS feed(s).</string>
+    <string name="legacy_import_server_count">Je instellingen voor Transdroid 2 werden meegenomen: %1$d server(s).</string>
+    <string name="legacy_import_feed_filters">Opname- en uitsluitingsfilters werden toegvoegd aan %1$d bestaande RSS feed(s).</string>
+    <string name="legacy_import_certificates">Deze servers gebruiken een zelfondertekend HTTPS-certificaat dat opnieuw moet worden vertrouwd. Open elk in de Instellingen en voer Verbinding Testen uit:</string>
+    <string name="legacy_import_skipped">Niet geïmporteerd:</string>
+    <string name="legacy_skip_unsupported_client">%1$s: deze torrent client wordt niet ondersteund door Transdroid 3</string>
+    <string name="legacy_skip_deluge_daemon">%1$s: Deluge daemon verbindingen worden niet ondersteund, alleen de Deluge Web UI</string>
+    <string name="legacy_skip_seedbox">%1$s: Dediseedbox voorinstellingen worden niet langer ondersteund</string>
+    <string name="legacy_import_dismiss">Begrepen</string>
     <!-- Help & Support -->
+    <string name="settings_help">Help &amp; Ondersteuning</string>
+    <string name="pref_sendlog">Foutrapport verzenden</string>
     <string name="pref_sendlog_info">Hulp vragen of een bug melden</string>
+    <string name="pref_sendlog_include_log">Log van recente fouten opnemen</string>
+    <string name="pref_sendlog_send">Verzenden</string>
+    <string name="pref_sendlog_no_app">Geen e-mailapp gevonden</string>
+    <string name="pref_sendlog_body_prefix">Beschrijf je probleem:\n\n\n</string>
+    <string name="pref_sendlog_body_log_header">Verbindings- en foutlogboek:</string>
     <!-- About -->
     <!-- Changelog -->
     <!-- Notifications -->
@@ -319,4 +359,11 @@
     <string name="widget_start">Start</string>
     <string name="widget_pause">Pauzeren</string>
     <!-- Errors -->
+    <string name="error_authentication">De server heeft gebruikersnaam of wachtwoord geweigerd</string>
+    <string name="error_unexpected">Onverwacht antwoord van de server</string>
+    <string name="error_ssl">HTTPS-certificaat van de server wordt niet vertrouwd</string>
+    <plurals name="notification_finished_title">
+        <item quantity="one">Torrent voltooid</item>
+        <item quantity="other">%d torrents voltooid</item>
+    </plurals>
 </resources>
