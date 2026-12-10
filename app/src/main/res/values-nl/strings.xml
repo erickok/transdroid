@@ -410,7 +410,12 @@
     <string name="about_footer">©️ 2010–2026 Transdroid\nVrijgegeven onder de GNU GPL-3.0 licentie</string>
     <!-- Changelog -->
     <string name="changelog_title">Wat is er nieuw</string>
+    <string name="changelog_latest">Meest recent</string>
+    <string name="changelog_new">Nieuw </string>
+    <string name="changelog_improved">Verbeterd</string>
+    <string name="changelog_fixed">Opgelost</string>
     <!-- Notifications -->
+    <string name="notification_channel_finished">Afgeronde torrents</string>
     <!-- Widget -->
     <string name="widget_refresh">Verversen</string>
     <string name="widget_start">Start</string>
