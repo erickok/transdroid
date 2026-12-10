@@ -307,7 +307,7 @@
     <string name="settings_cert_pinned">Certificate pinned (%1$s…)</string>
     <string name="settings_cert_forget">Forget</string>
     <string name="settings_custom_headers">Custom HTTP headers (optional)</string>
-    <string name="settings_custom_headers_hint">CF-Access-Client-Id: xxx.access\nCF-Access-Client-Secret: yyy</string>
+    <string name="settings_custom_headers_hint" translatable="false">CF-Access-Client-Id: xxx.access\nCF-Access-Client-Secret: yyy</string>
     <string name="settings_custom_headers_summary">One \"Name: Value\" per line; sent with every request. Use for reverse proxies, custom authentication, service tokens, etc.</string>
     <string name="settings_port_hint">Client\'s own port on your LAN; 443 for an HTTPS domain via reverse proxy or tunnel</string>
     <string name="settings_url_label">Web interface URL</string>
