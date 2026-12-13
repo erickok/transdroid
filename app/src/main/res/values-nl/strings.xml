@@ -394,7 +394,6 @@
     <string name="settings_about_title">Over de app</string>
     <string name="about_title">Over</string>
     <string name="about_tagline">Beheer je torrents van overal - Transmission, rTorrent, qBittorrent en meer.</string>
-    <string name="about_license">Licentie</string>
     <string name="about_license_subtitle">Gratis en open source software</string>
     <string name="about_whats_new">Wat is er nieuw</string>
     <string name="about_whats_new_subtitle">Versie-geschiedenis en changelog</string>
@@ -407,7 +406,6 @@
     <string name="about_report_issue">Meld een probleem</string>
     <string name="about_report_issue_subtitle">Bugs en feature-aanvragen</string>
     <string name="about_support_section">Ondersteuning</string>
-    <string name="about_footer">©️ 2010–2026 Transdroid\nVrijgegeven onder de GNU GPL-3.0 licentie</string>
     <!-- Changelog -->
     <string name="changelog_title">Wat is er nieuw</string>
     <string name="changelog_latest">Meest recent</string>
