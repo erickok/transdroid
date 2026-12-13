@@ -71,7 +71,7 @@
     <string name="details_set_location_rtorrent_warning">rTorrent kan alleen opnieuw wijzen waar hij op zoek gaat naar bestanden van deze torrent: het zal ze niet verplaatsen. Zorg ervoor dat de bestanden op de nieuwe locatie al bestaan, anders zal de torrent ontbrekende gegevens tonen.</string>
     <string name="details_set_location_save">Locatie instellen</string>
     <string name="details_set_label">Label toewijzen</string>
-    <string name="details_set_label_subtitle"></string>
+    <string name="details_set_label_subtitle">voor \"%1$s\"</string>
     <string name="selection_count">%1$d geselecteerd</string>
     <string name="selection_select">Selecteer</string>
     <string name="selection_hint">Tip: druk lang op een torrent om hem te selecteren, tik dan op anderen om een actie op meerdere tegelijk toe te passen.</string>
@@ -416,11 +416,34 @@
     <string name="changelog_fixed">Opgelost</string>
     <!-- Notifications -->
     <string name="notification_channel_finished">Afgeronde torrents</string>
+    <string name="notification_channel_updates">App updates</string>
+    <string name="notification_update_title">Transdroid %1$s is beschikbaar</string>
+    <string name="notification_update_text">Tik om de nieuwe versie te downloaden</string>
     <!-- Widget -->
+    <string name="widget_description">Een lijst van draaiende torrents, en aantal en snelheden van een server die je kiest</string>
+    <string name="widget_no_data">Open de app om torrents te laden</string>
+    <string name="widget_connected">Verbonden</string>
+    <string name="widget_no_active_torrents">Geen actieve torrents</string>
+    <string name="widget_no_torrents">Geen torrents</string>
+    <string name="widget_preview_server_name">Thuisserver</string>
+    <string name="widget_seeding_label">Seed</string>
+    <string name="widget_footer_summary">%1$d actief · %2$d in totaal</string>
     <string name="widget_refresh">Verversen</string>
     <string name="widget_start">Start</string>
     <string name="widget_pause">Pauzeren</string>
+    <string name="widget_starting">Torrent starten…</string>
+    <string name="widget_pausing">Torrent pauzeren…</string>
+    <string name="widget_action_failed">Widgetactie mislukt: %1$s</string>
+    <string name="widget_configure_title">Widgetinstellingen</string>
+    <string name="widget_configure_server">Te tonen server</string>
+    <string name="widget_configure_sort">Sorteer torrents op</string>
+    <string name="widget_configure_direction">Richting</string>
+    <string name="widget_configure_filter">Filter</string>
+    <string name="widget_configure_show_inactive">Toon inactieve torrents</string>
+    <string name="widget_configure_show_inactive_summary">Toon ook gepauzeerd, in de wachtrij en torrents met een fout.</string>
+    <string name="widget_configure_done">Voltooid</string>
     <!-- Errors -->
+    <string name="error_connection">Kan geen verbinding maken met %1$s</string>
     <string name="error_authentication">De server heeft gebruikersnaam of wachtwoord geweigerd</string>
     <string name="error_unexpected">Onverwacht antwoord van de server</string>
     <string name="error_ssl">HTTPS-certificaat van de server wordt niet vertrouwd</string>
