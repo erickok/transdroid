@@ -417,7 +417,7 @@
     <string name="settings_about_title">About</string>
     <string name="about_title">About</string>
     <string name="about_tagline">Manage your torrent server from anywhere — Transmission, rTorrent, qBittorrent and more.</string>
-    <string name="about_license">License</string>
+    <string name="about_license">Licence</string>
     <string name="about_license_subtitle">Free and open source software</string>
     <string name="about_whats_new">What\'s new</string>
     <string name="about_whats_new_subtitle">Version history and changelog</string>
@@ -431,7 +431,7 @@
     <string name="about_report_issue">Report an issue</string>
     <string name="about_report_issue_subtitle">Bugs and feature requests</string>
     <string name="about_support_section">Support</string>
-    <string name="about_footer">© 2010–2026 Transdroid\nReleased under the GNU GPL-3.0 license</string>
+    <string name="about_footer">© 2010–2026 Transdroid\nReleased under the GNU GPL-3.0 licence</string>
 
     <string name="about_gpl_url" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>
     <string name="about_github_url" translatable="false">https://github.com/erickok/transdroid</string>
