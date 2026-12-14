@@ -72,6 +72,16 @@ class TorrentFiltersTest {
     }
 
     @Test
+    fun `drawer shows configured labels even without matching torrents`() {
+        val ui = TorrentsUiState(configuredLabels = listOf("archive"))
+
+        assertEquals(listOf("archive"), ui.pickerLabels)
+        assertEquals(listOf("archive"), ui.drawerLabels)
+        assertTrue(ui.drawerShowsLabels)
+        assertEquals(0, ui.countForLabel("archive"))
+    }
+
+    @Test
     fun `restored filters no torrent matches anymore stay in the drawer so they can be cleared`() {
         val ui = TorrentsUiState(
             torrents = listOf(torrent("a", labels = listOf("tv"), trackers = listOf("t1"))),
