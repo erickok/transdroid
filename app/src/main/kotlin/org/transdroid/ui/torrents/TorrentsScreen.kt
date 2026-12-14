@@ -174,6 +174,10 @@ fun TorrentsScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(drawerState.isOpen, ui.activeProfile) {
+        if (drawerState.isOpen) viewModel.loadConfiguredLabels()
+    }
+
     // Selection mode: Back ends it, and each bulk action reports back in a snackbar
     BackHandler(enabled = ui.selecting) { viewModel.clearSelection() }
     val bulkMessage = ui.bulkResult?.message()

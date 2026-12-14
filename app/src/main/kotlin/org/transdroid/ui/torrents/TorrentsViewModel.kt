@@ -200,11 +200,11 @@ data class TorrentsUiState(
         get() = torrents.flatMap { it.trackers }.distinct().sorted()
 
     /**
-     * The drawer's labels: [availableLabels] plus any selected label no torrent carries (anymore),
-     * e.g. a filter restored from a previous session, so it can still be turned off.
+     * The drawer offers all known labels and keeps any saved label filter visible so it can
+     * still be turned off after the label disappears.
      */
     val drawerLabels: List<String>
-        get() = (availableLabels + (labelFilters - NO_LABEL)).distinct().sorted()
+        get() = (pickerLabels + (labelFilters - NO_LABEL)).distinct().sorted()
 
     /**
      * Whether the drawer shows its Labels section, which then always includes "No label" - also
@@ -298,6 +298,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
 
     // Only touched on the main thread, where viewModelScope runs refreshNow
     private val refreshOrder = LatestOnly()
+    private val configuredLabelsOrder = LatestOnly()
 
     init {
         viewModelScope.launch {
@@ -365,19 +366,21 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * Reloads the labels the server keeps itself (qBittorrent's categories, Deluge's labels), so the picker
-     * also offers ones no torrent uses. Called when the picker opens, to see ones created since.
+     * Reloads the server's configured labels when a picker or the filter drawer opens, so both
+     * can offer labels that no torrent uses.
      */
     fun loadConfiguredLabels() {
         val profile = _ui.value.activeProfile ?: return
+        val ticket = configuredLabelsOrder.start()
         viewModelScope.launch {
             try {
                 val labels = container.adapterFor(profile).listConfiguredLabels()
+                if (!configuredLabelsOrder.tryApply(ticket)) return@launch
                 _ui.update { if (it.activeProfile?.id == profile.id) it.copy(configuredLabels = labels) else it }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // The picker still offers the labels of the loaded torrents
+                // Labels from the loaded torrents are still available.
                 ErrorLog.log("Daemon", "Could not load configured labels", e)
             }
         }
