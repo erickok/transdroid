@@ -64,6 +64,8 @@
     <string name="torrent_row_complete">%1$s · complete</string>
     <string name="torrent_row_progress">%1$s of %2$s · %3$d%%</string>
     <string name="torrent_row_peers">%d peers</string>
+    <string name="torrent_row_added">Added %1$s</string>
+    <string name="torrent_row_completed">Completed %1$s</string>
 
     <!-- Torrent statuses -->
     <string name="status_downloading">Downloading</string>

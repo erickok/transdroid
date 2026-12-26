@@ -16,7 +16,11 @@
  */
 package org.transdroid.util
 
+import android.text.format.DateFormat
 import android.text.format.DateUtils
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val UNITS = arrayOf("B", "KB", "MB", "GB", "TB")
@@ -64,4 +68,24 @@ fun formatRelativeAge(epochSeconds: Long?, minResolutionMillis: Long = DateUtils
         System.currentTimeMillis(),
         minResolutionMillis,
     ).toString()
+}
+
+/**
+ * Formats a unix-seconds timestamp compactly: relative ("3 hr. ago", "25 min. ago") within the
+ * last day, otherwise a short local date and time like "12 Dec, 14:30" this year or
+ * "12 Dec 25, 14:30" in an earlier one, in the user's locale order and 12/24-hour clock.
+ */
+fun formatShortDateTime(
+    epochSeconds: Long,
+    nowMillis: Long = System.currentTimeMillis(),
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault(),
+): String {
+    val millis = epochSeconds * 1000
+    if (nowMillis - millis in 0 until DateUtils.DAY_IN_MILLIS) {
+        return DateUtils.getRelativeTimeSpanString(millis, nowMillis, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+    }
+    val dateTime = Instant.ofEpochMilli(millis).atZone(zone)
+    val skeleton = if (dateTime.year == Instant.ofEpochMilli(nowMillis).atZone(zone).year) "dMMMjm" else "dMMMyyjm"
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(dateTime)
 }

@@ -103,7 +103,7 @@ body{
 .list::-webkit-scrollbar{display:none;}
 
 .row{
-  position:relative; display:grid; grid-template-columns:30px 1fr; gap:0 8px;
+  position:relative; display:grid; grid-template-columns:30px minmax(0,1fr); gap:0 8px;
   padding:13px 14px 14px; border-radius:22px; cursor:pointer; transition:background .12s; margin-bottom:2px;
 }
 .row:hover{background:var(--surface-low);}
@@ -117,6 +117,10 @@ body{
 .name{flex:1; min-width:0; font-size:15px; font-weight:600; letter-spacing:.1px; color:var(--on-surface); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .tag{flex:none; font-size:12px; font-weight:500; color:var(--muted);}
 .detail{font-size:12.5px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mright{flex:none; display:inline-flex; align-items:center; gap:10px; white-space:nowrap;}
+.dates{flex:none; display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums;}
+.dates > span{display:inline-flex; align-items:center; gap:2px;}
+.dates .msr{font-size:13px; color:var(--outline);}
 .detail b{font-weight:600; color:var(--on-surface-var); font-variant-numeric:tabular-nums;}
 .progress{min-height:14px; margin:9px 0 8px;}
 .progress svg{display:block; width:100%;}
@@ -124,7 +128,7 @@ body{
 .wave{animation:wavemove .95s linear infinite;}
 @media (prefers-reduced-motion:reduce){.wave{animation:none;}}
 .meta{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;}
-.meta .left{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.meta .left{display:inline-flex; align-items:center; gap:5px; white-space:nowrap; min-width:0; overflow:hidden;}
 .meta .left .msr{font-size:14px; color:var(--outline);}
 .speeds{display:flex; align-items:center; gap:12px; white-space:nowrap;}
 .speeds .msr{font-size:13px; vertical-align:-1px; color:var(--outline);}
@@ -289,6 +293,18 @@ body{
 const ICON = { down:'download', seed:'upload', idle:'pause', done:'pause', wait:'schedule' };
 const STATUS = { down:'Downloading', seed:'Seeding', idle:'Paused', done:'Paused', wait:'Queued' };
 
+// Added, and once finished completed: relative within the last day, else a short date and time
+const DATES = {
+  'Book 1':        { added:'24 Dec, 09:12' },
+  'CD Image 2':    { added:'4 Dec, 21:40',  done:'5 Dec, 02:15' },
+  'Mix tape 3':    { added:'26 Nov, 18:03', done:'27 Nov, 11:47' },
+  'App 4':         { added:'5 hr. ago' },
+  'Documentary 5': { added:'20 Dec, 16:25', done:'21 Dec, 08:02' },
+  'Book 6':        { added:'2 min. ago' },
+};
+const datesHtml = it => { const d = DATES[it.name]; if (!d) return '';
+  return `<span class="dates">${d.added ? `<span><span class="msr">add</span>${d.added}</span>` : ''}${d.done ? `<span><span class="msr">done</span>${d.done}</span>` : ''}</span>`; };
+
 const items = [
   { name:'Book 1', state:'down', pct:38.3, tag:'1h 8m left',
     detail:'80.1 MB of 209.3 MB · <b>38.3%</b>',
@@ -353,7 +369,7 @@ items.forEach((it,i)=>{
     <div class="titlerow"><div class="name">${it.name}</div><div class="tag">${it.tag}</div></div>
     <div class="detail">${it.detail}</div>
     <div class="progress" data-state="${it.state}" data-pct="${it.pct}"></div>
-    <div class="meta"><span class="left"><span class="msr">${it.left.icon}</span>${it.left.text}</span>${right}</div>`;
+    <div class="meta"><span class="left"><span class="msr">${it.left.icon}</span>${it.left.text}</span>${DATES[it.name] ? `<span class="mright">${it.speeds ? right : ''}${datesHtml(it)}</span>` : right}</div>`;
   row.querySelectorAll('.titlerow,.detail,.progress,.meta').forEach(n=>n.style.gridColumn='2');
   row.addEventListener('click', ()=>select(i));
   list.appendChild(row);
