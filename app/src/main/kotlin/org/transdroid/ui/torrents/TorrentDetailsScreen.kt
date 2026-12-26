@@ -464,8 +464,8 @@ private fun DetailsSummary(
         TorrentProgressIndicator(
             progress = torrent.displayProgress,
             active = torrent.status == TorrentStatus.DOWNLOADING,
-            color = torrent.status.accentColor,
-            trackColor = torrent.status.trackColor,
+            color = torrent.accentColor,
+            trackColor = torrent.trackColor,
             modifier = Modifier.fillMaxWidth().height(20.dp),
         )
         Spacer(Modifier.height(9.dp))
@@ -505,13 +505,13 @@ private fun DetailsHeader(torrent: Torrent) {
         Box(
             Modifier
                 .size(48.dp)
-                .background(torrent.status.trackColor, RoundedCornerShape(16.dp)),
+                .background(torrent.trackColor, RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 torrent.status.leadingIcon,
                 contentDescription = null,
-                tint = torrent.status.accentColor,
+                tint = torrent.accentColor,
                 modifier = Modifier.size(25.dp),
             )
         }

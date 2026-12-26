@@ -23,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentStatus
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatusColors }
@@ -40,6 +41,14 @@ val TorrentStatus.accentColor: Color
 
 /** The lighter progress-track tone paired with [accentColor]. */
 val TorrentStatus.trackColor: Color
+    @Composable @ReadOnlyComposable get() = LocalStatusColors.current.track(this)
+
+/** A torrent's accent: its status's, except that a paused torrent that finished downloading reads as finished. */
+val Torrent.accentColor: Color
+    @Composable @ReadOnlyComposable get() = LocalStatusColors.current.accent(this)
+
+/** The lighter progress-track tone paired with [Torrent.accentColor]. */
+val Torrent.trackColor: Color
     @Composable @ReadOnlyComposable get() = LocalStatusColors.current.track(this)
 
 @Composable

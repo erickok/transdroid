@@ -20,6 +20,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentStatus
 
 // M3 Expressive palette: warm off-white/green-tinted surfaces with a deep olive-green primary,
@@ -143,6 +144,9 @@ data class StatusColors(
     val seedingTrack: Color,
     val idle: Color,
     val idleTrack: Color,
+    /** Paused once fully downloaded: a muted green, so it reads as done but not as actively seeding. */
+    val finished: Color,
+    val finishedTrack: Color,
     val waiting: Color,
     val waitingTrack: Color,
     val error: Color,
@@ -155,6 +159,8 @@ val LightStatusColors = StatusColors(
     seedingTrack = Color(0xFFD3E6BE),
     idle = Color(0xFF8A8D80),
     idleTrack = Color(0xFFD6D9CB),
+    finished = Color(0xFF6F9254),
+    finishedTrack = Color(0xFFDDE7D2),
     waiting = Color(0xFF9A7B33),
     waitingTrack = Color(0xFFE7DDC6),
     error = LegacyError,
@@ -167,6 +173,8 @@ val DarkStatusColors = StatusColors(
     seedingTrack = Color(0xFF2F4A1E),
     idle = Color(0xFFB1B5A5),
     idleTrack = Color(0xFF3A3E33),
+    finished = Color(0xFF97B282),
+    finishedTrack = Color(0xFF33402A),
     waiting = Color(0xFFF0C250),
     waitingTrack = Color(0xFF473D1F),
     error = LegacyErrorDark,
@@ -192,6 +200,16 @@ fun StatusColors.track(status: TorrentStatus): Color = when (status) {
     TorrentStatus.QUEUED, TorrentStatus.CHECKING -> waitingTrack
     TorrentStatus.PAUSED, TorrentStatus.ERROR, TorrentStatus.UNKNOWN -> idleTrack
 }
+
+/** Whether [torrent] is paused after it finished downloading, rather than part way. */
+private fun isPausedFinished(torrent: Torrent): Boolean =
+    torrent.status == TorrentStatus.PAUSED && torrent.isFinished
+
+/** Like the status [accent], but a finished torrent that is paused reads as [StatusColors.finished]. */
+fun StatusColors.accent(torrent: Torrent): Color = if (isPausedFinished(torrent)) finished else accent(torrent.status)
+
+/** The lighter progress-track tone paired with [accent] for a torrent. */
+fun StatusColors.track(torrent: Torrent): Color = if (isPausedFinished(torrent)) finishedTrack else track(torrent.status)
 
 /**
  * One label/category hue: [dot] for the filter drawer and set-label sheet, [content] and

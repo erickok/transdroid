@@ -1016,8 +1016,8 @@ private fun TorrentRow(
                 TorrentProgressIndicator(
                     progress = torrent.displayProgress,
                     active = torrent.status == TorrentStatus.DOWNLOADING,
-                    color = torrent.status.accentColor,
-                    trackColor = torrent.status.trackColor,
+                    color = torrent.accentColor,
+                    trackColor = torrent.trackColor,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 9.dp),
                 )
                 Row(
@@ -1048,7 +1048,7 @@ private fun TorrentRow(
                     .width(3.dp)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(2.dp))
-                    .background(torrent.status.accentColor),
+                    .background(torrent.accentColor),
             )
         }
     }
