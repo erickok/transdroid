@@ -42,6 +42,7 @@ class EditServerFormState(existing: ServerProfile?) {
     var password by mutableStateOf(existing?.password.orEmpty())
     var apiKey by mutableStateOf(existing?.apiKey.orEmpty())
     var pinnedCert by mutableStateOf(existing?.pinnedCertSha256.orEmpty())
+    var clientCertAlias by mutableStateOf(existing?.clientCertAlias.orEmpty())
     var customHeaders by mutableStateOf(existing?.customHeaders.orEmpty())
     var hostError by mutableStateOf(false)
     var portError by mutableStateOf(false)
@@ -258,6 +259,7 @@ class EditServerFormState(existing: ServerProfile?) {
         password = password,
         apiKey = apiKey.trim(),
         pinnedCertSha256 = pinnedCert,
+        clientCertAlias = clientCertAlias,
         customHeaders = customHeaders.trim(),
         localNetworkEnabled = localNetworkEnabled,
         localNetworkSsids = appendSsid(localSsids, localSsidDraft),
@@ -279,7 +281,7 @@ class EditServerFormState(existing: ServerProfile?) {
                     form.url, form.overridden, form.rtorrentUseUrl,
                     form.localNetworkEnabled, ArrayList(form.localSsids), form.localSsidDraft, form.localHost,
                     form.localPort, form.localUseSsl, form.localPath, form.localUsername, form.localPassword, form.localUrl,
-                    form.xirvikExpanded, form.xirvikServer, form.xirvikUser, form.xirvikPass,
+                    form.xirvikExpanded, form.xirvikServer, form.xirvikUser, form.xirvikPass, form.clientCertAlias,
                 )
             },
             restore = { saved ->
@@ -297,6 +299,7 @@ class EditServerFormState(existing: ServerProfile?) {
                     localSsidDraft = string(); localHost = string(); localPort = string(); localUseSsl = bool()
                     localPath = string(); localUsername = string(); localPassword = string(); localUrl = string()
                     xirvikExpanded = bool(); xirvikServer = string(); xirvikUser = string(); xirvikPass = string()
+                    clientCertAlias = string()
                     urlUnparsed = url.isNotBlank() && parseServerUrl(url) == null
                     localUrlUnparsed = localUrl.isNotBlank() && parseServerUrl(localUrl) == null
                 }

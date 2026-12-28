@@ -16,14 +16,18 @@
  */
 package org.transdroid.protocol
 
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import javax.net.ssl.KeyManager
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,14 +52,42 @@ object Tls {
      * certificate: an attacker cannot substitute any other identity, CA-signed or not,
      * without failing the pin. (A CA fallback here would let any publicly valid
      * certificate bypass the disabled hostname check and MITM the connection.)
+     *
+     * [clientKeyManager] supplies the certificate to send when the server asks for one (mTLS).
      */
-    fun clientWithPinnedCertificate(base: okhttp3.OkHttpClient, certSha256: String): okhttp3.OkHttpClient {
-        val trustManager = PinnedTrustManager(certSha256.lowercase())
-        val sslContext = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustManager), null) }
-        return base.newBuilder()
-            .sslSocketFactory(sslContext.socketFactory, trustManager)
+    fun clientWithPinnedCertificate(
+        base: okhttp3.OkHttpClient,
+        certSha256: String,
+        clientKeyManager: KeyManager? = null,
+    ): okhttp3.OkHttpClient =
+        withTls(base, PinnedTrustManager(certSha256.lowercase()), clientKeyManager)
             .hostnameVerifier { _, _ -> true }
             .build()
+
+    /**
+     * Wraps [base] so TLS sends the certificate from [clientKeyManager] when the server asks for
+     * one (mTLS). The server is verified as usual: a CA-valid chain and a matching hostname.
+     */
+    fun clientWithClientCertificate(
+        base: okhttp3.OkHttpClient,
+        clientKeyManager: KeyManager,
+        trustManager: X509TrustManager = platformTrustManager(),
+    ): okhttp3.OkHttpClient = withTls(base, trustManager, clientKeyManager).build()
+
+    private fun withTls(
+        base: okhttp3.OkHttpClient,
+        trustManager: X509TrustManager,
+        clientKeyManager: KeyManager?,
+    ): okhttp3.OkHttpClient.Builder {
+        val keyManagers = clientKeyManager?.let { arrayOf(it) }
+        val sslContext = SSLContext.getInstance("TLS").apply { init(keyManagers, arrayOf(trustManager), null) }
+        return base.newBuilder().sslSocketFactory(sslContext.socketFactory, trustManager)
+    }
+
+    private fun platformTrustManager(): X509TrustManager {
+        val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+        factory.init(null as KeyStore?)
+        return factory.trustManagers.filterIsInstance<X509TrustManager>().first()
     }
 
     /**
@@ -64,9 +96,14 @@ object Tls {
      * the caller shows the fingerprint to the user before anything is trusted.
      */
     suspend fun fetchCertificate(host: String, port: Int): CertificateFingerprint = withContext(Dispatchers.IO) {
+        // Captured while verifying, because a server that requires a client certificate fails the
+        // handshake after it has already presented its own
+        var presented: X509Certificate? = null
         val trustAll = object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = Unit
-            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) = Unit
+            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+                presented = chain.firstOrNull()
+            }
             override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
         }
         val sslContext = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustAll), null) }
@@ -76,9 +113,12 @@ object Tls {
                 raw.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
                 raw.soTimeout = CONNECT_TIMEOUT_MS
                 (factory.createSocket(raw, host, port, true) as SSLSocket).use { socket ->
-                    socket.startHandshake()
-                    val leaf = socket.session.peerCertificates.firstOrNull() as? X509Certificate
-                        ?: throw DaemonException.UntrustedServer("Server sent no certificate")
+                    try {
+                        socket.startHandshake()
+                    } catch (e: IOException) {
+                        if (presented == null) throw e
+                    }
+                    val leaf = presented ?: throw DaemonException.UntrustedServer("Server sent no certificate")
                     CertificateFingerprint(
                         sha256 = sha256Hex(leaf.encoded),
                         subject = leaf.subjectX500Principal.name,
@@ -106,7 +146,7 @@ object Tls {
 private class PinnedTrustManager(private val pinnedSha256: String) : X509TrustManager {
 
     override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
-        throw CertificateException("Client certificates are not supported")
+        throw CertificateException("Not used to verify clients")
     }
 
     override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {

@@ -17,6 +17,7 @@
 package org.transdroid.protocol
 
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.KeyManager
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.transdroid.protocol.deluge.DelugeAdapter
@@ -141,11 +142,21 @@ object DaemonAdapterFactory {
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    fun create(config: DaemonConfig, httpClient: OkHttpClient = defaultHttpClient()): DaemonAdapter {
-        var client = config.pinnedCertSha256
-            ?.takeIf { it.isNotBlank() }
-            ?.let { Tls.clientWithPinnedCertificate(httpClient, it) }
-            ?: httpClient
+    /**
+     * [clientKeyManager] authenticates this server connection with a client certificate (mTLS).
+     * It is only used for the daemon itself, never for downloading .torrent files from elsewhere.
+     */
+    fun create(
+        config: DaemonConfig,
+        httpClient: OkHttpClient = defaultHttpClient(),
+        clientKeyManager: KeyManager? = null,
+    ): DaemonAdapter {
+        val pin = config.pinnedCertSha256?.takeIf { it.isNotBlank() }
+        var client = when {
+            pin != null -> Tls.clientWithPinnedCertificate(httpClient, pin, clientKeyManager)
+            clientKeyManager != null -> Tls.clientWithClientCertificate(httpClient, clientKeyManager)
+            else -> httpClient
+        }
         if (config.customHeaders.isNotEmpty()) {
             client = client.newBuilder().addInterceptor { chain ->
                 chain.proceed(withCustomHeaders(chain.request(), config.customHeaders))

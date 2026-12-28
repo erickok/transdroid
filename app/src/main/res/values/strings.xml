@@ -306,6 +306,10 @@
     <string name="settings_trust_cert_confirm">Trust</string>
     <string name="settings_cert_pinned">Certificate pinned (%1$s…)</string>
     <string name="settings_cert_forget">Forget</string>
+    <string name="settings_client_cert">Client certificate</string>
+    <string name="settings_client_cert_summary">None. Only needed if the server requires mutual TLS (mTLS).</string>
+    <string name="settings_client_cert_select">Select certificate…</string>
+    <string name="settings_client_cert_remove">Remove</string>
     <string name="settings_custom_headers">Custom HTTP headers (optional)</string>
     <string name="settings_custom_headers_hint" translatable="false">CF-Access-Client-Id: xxx.access\nCF-Access-Client-Secret: yyy</string>
     <string name="settings_custom_headers_summary">One \"Name: Value\" per line; sent with every request. Use for reverse proxies, custom authentication, service tokens, etc.</string>
@@ -348,6 +352,8 @@
     <string name="settings_help_portal">If the test says the server answered with a web page, a login portal is in front of the client. Create a service token in the portal and put its headers in the Custom HTTP headers field, one Name: Value per line.</string>
     <string name="settings_help_selfsigned_title">Self-signed HTTPS certificate</string>
     <string name="settings_help_selfsigned">Turn HTTPS on and run Test connection; when the certificate isn\'t trusted, you\'ll be offered to inspect its fingerprint and pin it for this server.</string>
+    <string name="settings_help_client_cert_title">Client certificate (mTLS)</string>
+    <string name="settings_help_client_cert">Install your certificate and key (a .p12 or .pfx file) in Android\'s security settings, then turn HTTPS on and select it here.</string>
 
     <!-- Local network override -->
     <string name="settings_local_network_title">Local network</string>
@@ -481,6 +487,7 @@
     <string name="error_authentication">The server rejected the user name or password</string>
     <string name="error_unexpected">Unexpected reply from the server</string>
     <string name="error_ssl">The server\'s HTTPS certificate is not trusted</string>
+    <string name="error_client_certificate">The server requires a client certificate, or didn\'t accept the selected one</string>
 
     <plurals name="notification_finished_title">
         <item quantity="one">Torrent finished</item>

@@ -56,6 +56,7 @@ sealed class UiError {
     data class Connection(val host: String) : UiError()
     data class Authentication(val detail: String? = null) : UiError()
     data object Ssl : UiError()
+    data object ClientCertificate : UiError()
     data class Unexpected(val detail: String? = null) : UiError()
 }
 
@@ -65,6 +66,7 @@ internal fun Throwable.toUiError(host: String): UiError {
         is DaemonException.Connection -> UiError.Connection(host)
         is DaemonException.Authentication -> UiError.Authentication(message)
         is DaemonException.UntrustedServer -> UiError.Ssl
+        is DaemonException.ClientCertificate -> UiError.ClientCertificate
         is DaemonException.UnexpectedResponse, is DaemonException.LabelNotSet -> UiError.Unexpected(message)
         else -> UiError.Unexpected()
     }

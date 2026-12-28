@@ -29,6 +29,7 @@ import org.transdroid.background.FinishedTorrentsWorker
 import org.transdroid.debug.DebugTools
 import org.transdroid.errorlog.ErrorLog
 import org.transdroid.data.GeoIpDatabase
+import org.transdroid.data.KeyChainKeyManager
 import org.transdroid.data.ServerProfile
 import org.transdroid.discovery.CurrentSsid
 import org.transdroid.discovery.LanDiscovery
@@ -77,14 +78,22 @@ class AppContainer(context: Context) {
         cachedAdapter?.let { (cachedProfile, cachedSsid, adapter) ->
             if (cachedProfile == profile && cachedSsid == ssid) return adapter
         }
-        val adapter = DebugTools.adapterFor(profile) ?: DaemonAdapterFactory.create(profile.toDaemonConfig(ssid), httpClient)
+        val adapter = DebugTools.adapterFor(profile) ?: createAdapter(profile, ssid)
         cachedAdapter = Triple(profile, ssid, adapter)
         return adapter
     }
 
     /** An uncached adapter for testing yet-unsaved connection settings. */
     fun adapterForTest(profile: ServerProfile): DaemonAdapter =
-        DebugTools.adapterFor(profile) ?: DaemonAdapterFactory.create(profile.toDaemonConfig(CurrentSsid.read(appContext)), httpClient)
+        DebugTools.adapterFor(profile) ?: createAdapter(profile, CurrentSsid.read(appContext))
+
+    private fun createAdapter(profile: ServerProfile, ssid: String?): DaemonAdapter = DaemonAdapterFactory.create(
+        config = profile.toDaemonConfig(ssid),
+        httpClient = httpClient,
+        clientKeyManager = profile.clientCertAlias
+            .takeIf { it.isNotBlank() }
+            ?.let { KeyChainKeyManager(appContext, it) },
+    )
 }
 
 class TransdroidApplication : Application() {

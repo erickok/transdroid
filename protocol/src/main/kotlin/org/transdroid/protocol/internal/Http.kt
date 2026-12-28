@@ -35,21 +35,57 @@ import org.transdroid.protocol.DaemonException
 
 /**
  * Executes [request] on the IO dispatcher, translating transport failures to
- * [DaemonException.Connection] and TLS trust failures to [DaemonException.UntrustedServer].
+ * [DaemonException.Connection], TLS trust failures to [DaemonException.UntrustedServer] and a server
+ * turning down the client's certificate (or lack of one) to [DaemonException.ClientCertificate].
  * The caller owns closing the returned response.
  */
 internal suspend fun OkHttpClient.executeOnIo(request: Request): Response =
     withContext(Dispatchers.IO) {
-        try {
+        val server = "${request.url.host}:${request.url.port}"
+        val response = try {
             newCall(request).execute()
-        } catch (e: SSLException) {
-            throw DaemonException.UntrustedServer(
-                "TLS to ${request.url.host}:${request.url.port} failed; the certificate may be self-signed", e,
-            )
         } catch (e: IOException) {
-            throw DaemonException.Connection("Cannot reach ${request.url.host}:${request.url.port}", e)
+            throw when {
+                e.isClientCertificateAlert() ->
+                    DaemonException.ClientCertificate("$server did not accept the client certificate", e)
+                e is SSLException ->
+                    DaemonException.UntrustedServer("TLS to $server failed; the certificate may be self-signed", e)
+                else -> DaemonException.Connection("Cannot reach $server", e)
+            }
         }
+        if (response.isClientCertificateRefusal()) {
+            response.close()
+            throw DaemonException.ClientCertificate("$server did not accept the client certificate")
+        }
+        response
     }
+
+/**
+ * TLS alerts the server sends about the client's certificate, as worded by the JDK ("Received
+ * fatal alert: bad_certificate") and by Android's BoringSSL ("TLSV1_ALERT_UNKNOWN_CA"). Failures to
+ * verify the server are raised locally and match neither.
+ */
+private val CLIENT_CERTIFICATE_ALERT = Regex(
+    "(Received fatal alert: |_ALERT_)" +
+        "(certificate_required|bad_certificate|unknown_ca|certificate_unknown|certificate_expired|" +
+        "certificate_revoked|access_denied)",
+    RegexOption.IGNORE_CASE,
+)
+
+/**
+ * Looks through suppressed exceptions too: for a host with several addresses OkHttp retries the
+ * next one, and then reports that failure with the earlier alert attached to it.
+ */
+private fun Throwable.isClientCertificateAlert(depth: Int = 0): Boolean =
+    CLIENT_CERTIFICATE_ALERT.containsMatchIn(message.orEmpty()) ||
+        depth < 8 && (listOfNotNull(cause) + suppressed).any { it.isClientCertificateAlert(depth + 1) }
+
+/** nginx completes the handshake and answers with an HTTP error page instead of a TLS alert. */
+private fun Response.isClientCertificateRefusal(): Boolean {
+    if (code != 400 || !request.isHttps) return false
+    val body = peekBody(2048).string()
+    return "No required SSL certificate was sent" in body || "The SSL certificate error" in body
+}
 
 /** Joins an optional base path and an endpoint into a normalized absolute path. */
 internal fun joinPath(basePath: String?, endpoint: String): String {

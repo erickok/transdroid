@@ -40,6 +40,11 @@ data class ServerProfile(
     val apiKey: String = "",
     /** SHA-256 (lowercase hex) of an explicitly trusted self-signed certificate, or empty. */
     val pinnedCertSha256: String = "",
+    /**
+     * Android KeyChain alias of the client certificate to present (mTLS), or empty. The key itself
+     * stays in the system's credential store.
+     */
+    val clientCertAlias: String = "",
     /** Extra HTTP headers, one "Name: Value" per line (e.g. Cloudflare Access tokens). */
     val customHeaders: String = "",
     /**
