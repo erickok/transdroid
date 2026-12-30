@@ -46,6 +46,7 @@ import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.Peer
+import org.transdroid.protocol.SpeedLimits
 import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
@@ -156,6 +157,33 @@ class DelugeAdapter(
         ensureAuthenticated()
         callIgnoringResult("core.move_storage", buildJsonArray { add(torrentId) }, location)
     }
+
+    override val supportsSpeedLimits: Boolean get() = true
+
+    override suspend fun getSpeedLimits(): SpeedLimits {
+        ensureAuthenticated()
+        return SpeedLimits(readLimit("max_download_speed"), readLimit("max_upload_speed"))
+    }
+
+    override suspend fun setSpeedLimits(limits: SpeedLimits) {
+        ensureAuthenticated()
+        callIgnoringResult(
+            "core.set_config",
+            buildJsonObject {
+                put("max_download_speed", toKib(limits.downloadBytesPerSecond))
+                put("max_upload_speed", toKib(limits.uploadBytesPerSecond))
+            },
+        )
+    }
+
+    /** Deluge keeps global limits in KiB/s, with -1 (or anything not positive) for no limit. */
+    private suspend fun readLimit(key: String): Long? {
+        val kib = call("core.get_config_value", Double.serializer(), key)
+            ?: throw DaemonException.UnexpectedResponse("Unexpected core.get_config_value reply for $key")
+        return if (kib > 0) (kib * 1024).toLong() else null
+    }
+
+    private fun toKib(bytesPerSecond: Long?): Double = bytesPerSecond?.let { it / 1024.0 } ?: -1.0
 
     override suspend fun listFiles(torrentId: String): List<TorrentFile> {
         ensureAuthenticated()

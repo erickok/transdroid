@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -124,6 +125,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -230,6 +232,23 @@ fun TorrentsScreen(
     }
     val scrollToTop: () -> Unit = { scope.launch { listState.animateScrollToItem(0) } }
 
+    var showSpeedLimits by rememberSaveable { mutableStateOf(false) }
+    val openSpeedLimits: (() -> Unit)? = if (ui.speedLimitsSupported) {
+        { viewModel.loadSpeedLimits(); showSpeedLimits = true }
+    } else {
+        null
+    }
+    // Loading failed (the error banner says why), or the server lost support
+    if (showSpeedLimits && ((!ui.speedLimitsLoading && ui.speedLimits == null) || !ui.speedLimitsSupported)) showSpeedLimits = false
+    if (showSpeedLimits) {
+        SpeedLimitsDialog(
+            limits = ui.speedLimits,
+            serverName = ui.activeProfile?.displayName,
+            onDismiss = { showSpeedLimits = false },
+            onConfirm = { viewModel.setSpeedLimits(it); showSpeedLimits = false },
+        )
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -278,6 +297,7 @@ fun TorrentsScreen(
                         onTitleClick = scrollToTop,
                         onSwitchProfile = { viewModel.switchProfile(it) },
                         onToggleAltSpeed = { viewModel.toggleAltSpeed() },
+                        onOpenSpeedLimits = openSpeedLimits,
                     )
                 } else {
                     TopAppBar(
@@ -389,6 +409,7 @@ fun TorrentsScreen(
                         scrollToTop = scrollToTop,
                         bottomInset = bottomInset,
                         selectionActions = selectionActions,
+                        onOpenSpeedLimits = openSpeedLimits,
                     )
                 }
             }
@@ -409,6 +430,7 @@ private fun TabletTopBar(
     onTitleClick: () -> Unit,
     onSwitchProfile: (String) -> Unit,
     onToggleAltSpeed: () -> Unit,
+    onOpenSpeedLimits: (() -> Unit)?,
 ) {
     Surface(color = MaterialTheme.colorScheme.surface) {
         // Unlike TopAppBar (used on the phone layout), this is a plain Surface/Row, so it
@@ -442,17 +464,19 @@ private fun TabletTopBar(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                TabletStat(
-                    icon = Icons.Rounded.ArrowDownward,
-                    value = formatSpeed(ui.totalDownloadRate),
-                    caption = stringResource(R.string.toolbar_download_active, ui.activeCount),
-                )
-                Spacer(Modifier.width(18.dp))
-                TabletStat(
-                    icon = Icons.Rounded.ArrowUpward,
-                    value = formatSpeed(ui.totalUploadRate),
-                    caption = stringResource(R.string.toolbar_upload_sharing, ui.sharingCount),
-                )
+                SpeedStatsButton(onClick = onOpenSpeedLimits) {
+                    TabletStat(
+                        icon = Icons.Rounded.ArrowDownward,
+                        value = formatSpeed(ui.totalDownloadRate),
+                        caption = stringResource(R.string.toolbar_download_active, ui.activeCount),
+                    )
+                    Spacer(Modifier.width(18.dp))
+                    TabletStat(
+                        icon = Icons.Rounded.ArrowUpward,
+                        value = formatSpeed(ui.totalUploadRate),
+                        caption = stringResource(R.string.toolbar_upload_sharing, ui.sharingCount),
+                    )
+                }
                 VerticalDivider(Modifier.height(26.dp).padding(horizontal = 10.dp))
                 if (ui.altSpeedSupported) {
                     AltSpeedButton(enabled = ui.altSpeedEnabled, onClick = onToggleAltSpeed)
@@ -586,6 +610,8 @@ private fun TorrentListContent(
     bottomInset: Dp = 0.dp,
     /** Shown in the phone's action toolbar while selecting. */
     selectionActions: SelectionActions? = null,
+    /** Opens the speed limits dialog from the toolbar's speeds; null where the client has no limits. */
+    onOpenSpeedLimits: (() -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -707,6 +733,7 @@ private fun TorrentListContent(
                     altSpeedSupported = ui.altSpeedSupported,
                     altSpeedEnabled = ui.altSpeedEnabled,
                     onToggleAltSpeed = { viewModel.toggleAltSpeed() },
+                    onOpenSpeedLimits = onOpenSpeedLimits,
                 )
             }
         }
@@ -744,6 +771,7 @@ private fun TorrentsToolbar(
     altSpeedSupported: Boolean,
     altSpeedEnabled: Boolean,
     onToggleAltSpeed: () -> Unit,
+    onOpenSpeedLimits: (() -> Unit)?,
 ) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -752,20 +780,22 @@ private fun TorrentsToolbar(
         modifier = Modifier.fillMaxWidth().height(ToolbarHeight),
     ) {
         Row(
-            Modifier.fillMaxSize().padding(start = 16.dp, end = 6.dp),
+            Modifier.fillMaxSize().padding(start = 8.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ToolbarStat(
-                icon = Icons.Rounded.ArrowDownward,
-                value = formatSpeed(downloadRate),
-                caption = stringResource(R.string.toolbar_download_active, activeCount),
-            )
-            VerticalDivider(Modifier.height(26.dp).padding(horizontal = 8.dp))
-            ToolbarStat(
-                icon = Icons.Rounded.ArrowUpward,
-                value = formatSpeed(uploadRate),
-                caption = stringResource(R.string.toolbar_upload_sharing, sharingCount),
-            )
+            SpeedStatsButton(onClick = onOpenSpeedLimits) {
+                ToolbarStat(
+                    icon = Icons.Rounded.ArrowDownward,
+                    value = formatSpeed(downloadRate),
+                    caption = stringResource(R.string.toolbar_download_active, activeCount),
+                )
+                VerticalDivider(Modifier.height(26.dp).padding(horizontal = 8.dp))
+                ToolbarStat(
+                    icon = Icons.Rounded.ArrowUpward,
+                    value = formatSpeed(uploadRate),
+                    caption = stringResource(R.string.toolbar_upload_sharing, sharingCount),
+                )
+            }
             Spacer(Modifier.weight(1f))
             if (altSpeedSupported) {
                 AltSpeedButton(enabled = altSpeedEnabled, onClick = onToggleAltSpeed)
@@ -778,6 +808,20 @@ private fun TorrentsToolbar(
             SortMenuButton(current = sort, descending = sortDescending, onSelect = onSortSelect)
         }
     }
+}
+
+/** The download and upload figures; tapping them opens the speed limits dialog, where supported. */
+@Composable
+private fun SpeedStatsButton(onClick: (() -> Unit)?, content: @Composable RowScope.() -> Unit) {
+    val label = stringResource(R.string.speed_limits_open)
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(25.dp))
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = label, role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 }
 
 @Composable

@@ -21,6 +21,21 @@
     <string name="torrents_retry">Retry</string>
     <string name="torrents_alt_speed_on">Alternative speed limits on</string>
     <string name="torrents_alt_speed_off">Alternative speed limits off</string>
+
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
+    <string name="speed_limits_open">Set speed limits</string>
+    <string name="speed_limits_title">Speed limits</string>
+    <string name="speed_limits_subtitle">Pick a field, then type a value · %1$s</string>
+    <string name="speed_limits_download">Download</string>
+    <string name="speed_limits_upload">Upload</string>
+    <string name="speed_limits_unit_kb" translatable="false">KB/s</string>
+    <string name="speed_limits_unit_mb" translatable="false">MB/s</string>
+    <string name="speed_limits_unlimited">Unlimited</string>
+    <string name="speed_limits_no_limit">No limit</string>
+    <string name="speed_limits_approx">≈ %1$s KB/s</string>
+    <string name="speed_limits_decimal">Decimal point</string>
+    <string name="speed_limits_backspace">Backspace</string>
+    <string name="speed_limits_set">Set limits</string>
     <string name="filter_all">All</string>
     <string name="filter_downloading">Downloading</string>
     <string name="filter_seeding">Seeding</string>

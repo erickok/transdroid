@@ -35,6 +35,7 @@ import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.Peer
+import org.transdroid.protocol.SpeedLimits
 import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
@@ -246,6 +247,28 @@ class QbittorrentAdapter(
         if (isAltSpeedLimitsEnabled() != enabled) {
             post("api/v2/transfer/toggleSpeedLimitsMode", FormBody.Builder().build()).use { it.readBodyOrThrow() }
         }
+    }
+
+    override val supportsSpeedLimits: Boolean get() = true
+
+    override suspend fun getSpeedLimits(): SpeedLimits =
+        SpeedLimits(readLimit("api/v2/transfer/downloadLimit"), readLimit("api/v2/transfer/uploadLimit"))
+
+    override suspend fun setSpeedLimits(limits: SpeedLimits) {
+        writeLimit("api/v2/transfer/setDownloadLimit", limits.downloadBytesPerSecond)
+        writeLimit("api/v2/transfer/setUploadLimit", limits.uploadBytesPerSecond)
+    }
+
+    /** The transfer endpoints use bytes/s, with 0 for no limit. */
+    private suspend fun readLimit(endpoint: String): Long? {
+        val body = get(endpoint).use { it.readBodyOrThrow() }.trim()
+        val limit = body.toLongOrNull() ?: throw DaemonException.UnexpectedResponse("Unexpected speed limit '$body'")
+        return limit.takeIf { it > 0 }
+    }
+
+    private suspend fun writeLimit(endpoint: String, bytesPerSecond: Long?) {
+        val form = FormBody.Builder().add("limit", (bytesPerSecond ?: 0L).toString()).build()
+        post(endpoint, form).use { it.readBodyOrThrow() }
     }
 
     /** qBittorrent 5 renamed pause/resume to stop/start; try new name first, fall back on 404. */

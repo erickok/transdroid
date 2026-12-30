@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transdroid · Speed limits keypad (M3 Expressive · dark)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet">
+<style>
+:root{
+  --surface:#12140e;
+  --surface-low:#191b14;
+  --surface-container:#1e201a;
+  --surface-high:#282b23;
+  --surface-highest:#33362d;
+  --dialog:#20231b;
+  --on-surface:#e3e4d9;
+  --on-surface-var:#c6c9b9;
+  --muted:#a4a897;
+  --outline:#8e9284;
+  --outline-variant:#43473b;
+  --primary:#a6d67e;
+  --on-primary:#133800;
+  --primary-container:#284f10;
+  --on-primary-container:#c1f39b;
+  --sel-bg:#37482a; --sel-fg:#d6e8bf;
+
+  --dl:#adc7ff;   --dl-track:#324365; --dl-container:#1e3a63;
+  --seed:#a0cf72; --seed-track:#2f4a1e;
+  --idle:#b1b5a5; --idle-track:#3a3e33;
+  --wait:#f0c250; --wait-track:#473d1f;
+
+  --shadow-2:0 3px 10px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --shadow-dialog:0 18px 46px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;}
+body{
+  font-family:"Roboto",system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%, #454b3f 0%, #33372e 55%, #262a22 100%);
+  min-height:100%; display:flex; align-items:center; justify-content:center; padding:32px 16px;
+}
+.msr{
+  font-family:"Material Symbols Rounded"; font-weight:normal; font-style:normal; line-height:1;
+  letter-spacing:normal; text-transform:none; white-space:nowrap; display:inline-block; direction:ltr;
+  -webkit-font-smoothing:antialiased; font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24; user-select:none;
+}
+.fill{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}
+
+.phone{
+  width:390px; max-width:100%; height:820px; max-height:calc(100vh - 40px);
+  background:#0c0d0a; border-radius:46px; padding:8px;
+  box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.screen{position:relative; height:100%; width:100%; background:var(--surface); border-radius:39px; overflow:hidden; display:flex; flex-direction:column; color:var(--on-surface); isolation:isolate;}
+
+.statusbar{height:34px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px 0 28px; font-size:14px; font-weight:600;}
+.statusbar .sys{display:flex; align-items:center; gap:7px;}
+.statusbar .sys .msr{font-size:18px;}
+
+.appbar{flex:none; padding:6px 8px 10px 8px; display:flex; align-items:flex-start; gap:4px;}
+.iconbtn{border:none; background:transparent; cursor:pointer; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:var(--on-surface-var);}
+.iconbtn .msr{font-size:24px;}
+.titlewrap{flex:1; min-width:0; padding:5px 4px 0 2px;}
+.titlewrap h1{margin:0; font-size:23px; font-weight:500; line-height:1.1;}
+.server{display:inline-flex; align-items:center; gap:5px; margin-top:7px; padding:4px 11px 4px 8px; background:var(--surface-high); border-radius:999px; font-size:12.5px; font-weight:500; color:var(--on-surface-var);}
+.server .msr{font-size:16px; color:var(--muted);}
+.actions{display:flex; gap:2px; padding-top:2px;}
+
+.list{flex:1; overflow:hidden; padding:0 6px;}
+.brow{position:relative; display:grid; grid-template-columns:30px 1fr; gap:0 8px; padding:14px 12px 15px 14px;}
+.brow + .brow::before{content:""; position:absolute; top:0; left:52px; right:12px; height:1px; background:var(--outline-variant); opacity:.55;}
+.blead{display:flex; justify-content:center; padding-top:1px;}
+.blead .msr{font-size:22px; color:var(--muted);}
+.bstripe{position:absolute; left:27.5px; width:3px; top:44px; bottom:16px; border-radius:2px;}
+.bstripe.down{background:var(--dl);} .bstripe.seed{background:var(--seed);} .bstripe.idle{background:var(--idle);}
+.btit{display:flex; justify-content:space-between; gap:10px; grid-column:2;}
+.bname{font-size:15.5px; font-weight:600; color:var(--on-surface); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.btag{font-size:12px; color:var(--muted); flex:none;}
+.bdet{grid-column:2; font-size:12.5px; color:var(--muted); margin-top:2px;}
+.bbar{grid-column:2; height:4px; border-radius:2px; margin:11px 0 10px; position:relative; overflow:hidden;}
+.bbar.down{background:var(--dl-track);} .bbar.seed{background:var(--seed-track);} .bbar.idle{background:var(--idle-track);}
+.bbar i{position:absolute; left:0; top:0; bottom:0; border-radius:2px;}
+.bbar.down i{background:var(--dl);} .bbar.seed i{background:var(--seed); right:0;} .bbar.idle i{background:var(--idle);}
+.bmeta{grid-column:2; font-size:12px; color:var(--muted);}
+
+.bottom{position:absolute; left:12px; right:12px; bottom:20px; z-index:5;}
+.toolbar{height:62px; background:var(--surface-container); border-radius:31px; box-shadow:var(--shadow-2); display:flex; align-items:center; padding:0 8px; gap:4px;}
+.statbtn{display:flex; align-items:center; gap:4px; flex:1; height:50px; border:none; background:transparent; border-radius:25px; cursor:pointer; font-family:inherit; padding:0 8px; position:relative;}
+.statbtn:hover{background:var(--surface-high);}
+.statbtn .hint{position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:18px; opacity:.7;}
+.stat{display:flex; align-items:center; gap:8px; padding-right:4px;}
+.stat .dot{width:30px; height:30px; border-radius:10px; display:grid; place-items:center; flex:none;}
+.stat.dn .dot{background:var(--dl-container); color:var(--dl);} .stat.up .dot{background:var(--primary-container); color:var(--seed);}
+.stat .dot .msr{font-size:18px;}
+.stat .num{line-height:1.05; text-align:left;}
+.stat .num b{font-size:14px; font-weight:700; color:var(--on-surface); font-variant-numeric:tabular-nums;}
+.stat .num small{display:block; font-size:10.5px; font-weight:500; color:var(--muted);}
+.tsep{width:1px; height:26px; background:var(--outline-variant); margin:0 2px;}
+.tbtn{border:none; background:transparent; cursor:pointer; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--on-surface-var); flex:none;}
+.tbtn.on{background:var(--surface-highest); color:var(--on-surface);}
+.tbtn .msr{font-size:22px;}
+
+.gesture{flex:none; height:26px; display:grid; place-items:center;}
+.gesture i{width:132px; height:5px; border-radius:3px; background:var(--on-surface); opacity:.35;}
+
+/* ---------- dialog ---------- */
+.overlay{position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; pointer-events:none; transition:opacity .2s;}
+.overlay.open{opacity:1; pointer-events:auto;}
+.scrim{position:absolute; inset:0; background:rgba(18,22,13,.5);}
+.dialog{position:relative; width:100%; max-width:352px; background:var(--dialog); border-radius:28px; box-shadow:var(--shadow-dialog); padding:20px 18px 14px; transform:scale(.94); transition:transform .22s cubic-bezier(.2,.8,.2,1); max-height:100%; overflow-y:auto; scrollbar-width:none;}
+.dialog::-webkit-scrollbar{display:none;}
+.overlay.open .dialog{transform:scale(1);}
+.dhead{display:flex; align-items:center; gap:13px; margin-bottom:14px;}
+.dicon{width:42px; height:42px; border-radius:13px; background:var(--primary-container); color:var(--primary); display:grid; place-items:center; flex:none;}
+.dicon .msr{font-size:23px;}
+.dhead h2{margin:0; font-size:19px; font-weight:600;}
+.dhead p{margin:2px 0 0; font-size:12px; color:var(--muted);}
+
+/* value tiles (pick which limit the keypad edits) */
+.vtile{width:100%; display:flex; align-items:center; gap:12px; padding:11px 15px; border-radius:18px; border:2px solid transparent; background:var(--surface-container); cursor:pointer; font-family:inherit; margin-bottom:9px; transition:border-color .15s, background .15s;}
+.vtile.active{border-color:var(--primary); background:var(--surface-low);}
+.vic{width:28px; height:28px; border-radius:9px; display:grid; place-items:center; flex:none;}
+.vic.dl{background:var(--dl-container); color:var(--dl);} .vic.ul{background:var(--primary-container); color:var(--seed);}
+.vic .msr{font-size:18px;}
+.vlab{flex:1; text-align:left; font-size:13.5px; font-weight:600; color:var(--on-surface-var);}
+.vval{font-size:21px; font-weight:700; color:var(--on-surface); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.vval small{font-size:12px; font-weight:600; color:var(--muted); margin-left:3px;}
+.vval.caret::after{content:""; display:inline-block; width:2px; height:19px; background:var(--primary); margin-left:3px; vertical-align:-3px; animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0;}}
+.vtile:not(.active) .vval.caret::after{display:none;}
+.khint{text-align:center; font-size:11.5px; color:var(--muted); margin:2px 0 12px; font-variant-numeric:tabular-nums; min-height:14px;}
+
+/* unit pills + unlimited */
+.ctrlrow{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.seg{display:flex; background:var(--surface-container); border-radius:999px; padding:4px; gap:4px; flex:1;}
+.seg button{flex:1; height:40px; border:none; background:transparent; border-radius:999px; cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:600; color:var(--on-surface-var); transition:.15s;}
+.seg button.sel{background:var(--sel-bg); color:var(--sel-fg);}
+.unlim{display:inline-flex; align-items:center; gap:6px; height:48px; padding:0 16px; border:1px solid var(--outline-variant); background:transparent; border-radius:24px; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--on-surface-var); flex:none; transition:.15s;}
+.unlim:hover{background:var(--surface-high);}
+.unlim.on{background:var(--sel-bg); color:var(--sel-fg); border-color:transparent;}
+.unlim .msr{font-size:18px;}
+
+/* keypad */
+.keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.key{height:54px; border:none; border-radius:18px; background:var(--surface-container); color:var(--on-surface); font-family:inherit; font-size:23px; font-weight:500; cursor:pointer; display:grid; place-items:center; transition:background .1s, transform .06s;}
+.key:hover{background:var(--surface-high);}
+.key:active{transform:scale(.95); background:var(--surface-highest);}
+.key.util{background:var(--surface-low); color:var(--muted);}
+.key.util .msr{font-size:24px;}
+
+.dactions{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+.btn-text{height:44px; padding:0 18px; border:none; background:transparent; color:var(--primary); font-family:inherit; font-weight:600; font-size:14.5px; border-radius:22px; cursor:pointer;}
+.btn-text:hover{background:var(--surface-high);}
+.btn-filled{height:44px; padding:0 24px; border:none; background:var(--primary); color:var(--on-primary); font-family:inherit; font-weight:600; font-size:14.5px; border-radius:22px; cursor:pointer;}
+.btn-filled:hover{filter:brightness(1.08);}
+</style>
+</head>
+<body>
+  <div class="phone"><div class="screen">
+
+    <div class="statusbar">
+      <span>4:52</span>
+      <span class="sys"><span class="msr">network_wifi</span><span class="msr">signal_cellular_alt</span><span class="msr fill">battery_5_bar</span></span>
+    </div>
+
+    <header class="appbar">
+      <button class="iconbtn"><span class="msr">menu</span></button>
+      <div class="titlewrap"><h1>All torrents</h1><span class="server"><span class="msr fill">dns</span> Xirvik</span></div>
+      <div class="actions"><button class="iconbtn"><span class="msr">search</span></button><button class="iconbtn"><span class="msr">rss_feed</span></button><button class="iconbtn"><span class="msr">more_vert</span></button></div>
+    </header>
+
+    <main class="list">
+      <div class="brow"><span class="bstripe down"></span><div class="blead"><span class="msr">download</span></div>
+        <div class="btit"><span class="bname">Book 1</span><span class="btag">1h 8m left</span></div>
+        <div class="bdet">80.1 MB of 209.3 MB · 38.3%</div><div class="bbar down"><i style="width:38%"></i></div><div class="bmeta">12 / 6 seeders</div></div>
+      <div class="brow"><span class="bstripe seed"></span><div class="blead"><span class="msr">upload</span></div>
+        <div class="btit"><span class="bname">CD Image 2</span><span class="btag">Seeding</span></div>
+        <div class="bdet">194.1 MB · complete</div><div class="bbar seed"><i></i></div><div class="bmeta">Ratio 1.6</div></div>
+      <div class="brow"><span class="bstripe down"></span><div class="blead"><span class="msr">download</span></div>
+        <div class="btit"><span class="bname">App 4</span><span class="btag">1d 8h left</span></div>
+        <div class="bdet">1.8 GB of 3.8 GB · 47.8%</div><div class="bbar down"><i style="width:48%"></i></div><div class="bmeta">60 / 24 seeders</div></div>
+      <div class="brow"><span class="bstripe idle"></span><div class="blead"><span class="msr">pause</span></div>
+        <div class="btit"><span class="bname">Mix tape 3</span><span class="btag">Paused</span></div>
+        <div class="bdet">474.3 MB · complete</div><div class="bbar idle"><i style="width:100%"></i></div><div class="bmeta">Ratio 0.0</div></div>
+    </main>
+
+    <div class="bottom">
+      <div class="toolbar">
+        <button class="statbtn" id="openBtn" title="Tap to set speed limits">
+          <div class="stat dn"><span class="dot"><span class="msr fill">arrow_downward</span></span><span class="num"><b>4.4 MB/s</b><small>8 active</small></span></div>
+          <div class="tsep"></div>
+          <div class="stat up"><span class="dot"><span class="msr fill">arrow_upward</span></span><span class="num"><b>8.2 MB/s</b><small>14 sharing</small></span></div>
+          <span class="msr hint">tune</span>
+        </button>
+        <button class="tbtn on" title="Speed limit"><span class="msr">speed</span></button>
+        <button class="tbtn" title="Refresh"><span class="msr">refresh</span></button>
+      </div>
+    </div>
+
+    <div class="gesture"><i></i></div>
+
+    <!-- dialog -->
+    <div class="overlay open" id="overlay">
+      <div class="scrim" id="scrim"></div>
+      <div class="dialog" role="dialog" aria-label="Speed limits">
+        <div class="dhead">
+          <div class="dicon"><span class="msr fill">speed</span></div>
+          <div><h2>Speed limits</h2><p>Pick a field, then type a value · Xirvik</p></div>
+        </div>
+
+        <button class="vtile active" data-dir="dl" id="tileDl">
+          <span class="vic dl"><span class="msr fill">arrow_downward</span></span>
+          <span class="vlab">Download</span>
+          <span class="vval caret" id="dlVal">1 <small>MB/s</small></span>
+        </button>
+        <button class="vtile" data-dir="ul" id="tileUl">
+          <span class="vic ul"><span class="msr fill">arrow_upward</span></span>
+          <span class="vlab">Upload</span>
+          <span class="vval caret" id="ulVal">512 <small>KB/s</small></span>
+        </button>
+        <div class="khint" id="hint">≈ 1024 KB/s</div>
+
+        <div class="ctrlrow">
+          <div class="seg" id="unitSeg">
+            <button data-unit="kb">KB/s</button>
+            <button data-unit="mb" class="sel">MB/s</button>
+          </div>
+          <button class="unlim" id="unlimBtn"><span class="msr">all_inclusive</span>Unlimited</button>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button class="key" data-k="1">1</button>
+          <button class="key" data-k="2">2</button>
+          <button class="key" data-k="3">3</button>
+          <button class="key" data-k="4">4</button>
+          <button class="key" data-k="5">5</button>
+          <button class="key" data-k="6">6</button>
+          <button class="key" data-k="7">7</button>
+          <button class="key" data-k="8">8</button>
+          <button class="key" data-k="9">9</button>
+          <button class="key util" data-k="." aria-label="Decimal point">.</button>
+          <button class="key" data-k="0">0</button>
+          <button class="key util" data-k="del" aria-label="Backspace"><span class="msr">backspace</span></button>
+        </div>
+
+        <div class="dactions">
+          <button class="btn-text" id="cancelBtn">Cancel</button>
+          <button class="btn-filled" id="setBtn">Set limits</button>
+        </div>
+      </div>
+    </div>
+
+  </div></div>
+
+<script>
+const lim = {
+  dl:{ str:'1',   unit:'mb', unlim:false },
+  ul:{ str:'512', unit:'kb', unlim:false },
+};
+let active = 'dl';
+
+function kbps(d){ if(d.unlim) return 0; const v=parseFloat(d.str||'0')||0; return d.unit==='mb'? v*1024 : v; }
+
+function renderTile(dir){
+  const d=lim[dir], el=document.getElementById(dir+'Val');
+  if(d.unlim){ el.innerHTML='Unlimited'; }
+  else { el.innerHTML = (d.str===''?'0':d.str)+' <small>'+(d.unit==='mb'?'MB/s':'KB/s')+'</small>'; }
+  el.classList.toggle('caret', dir===active && !d.unlim);
+}
+function renderActiveControls(){
+  const d=lim[active];
+  document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('sel', b.dataset.unit===d.unit));
+  document.getElementById('unlimBtn').classList.toggle('on', d.unlim);
+  const hint=document.getElementById('hint');
+  hint.textContent = d.unlim ? 'No limit' : '≈ '+Math.round(kbps(d))+' KB/s';
+}
+function renderAll(){
+  document.getElementById('tileDl').classList.toggle('active', active==='dl');
+  document.getElementById('tileUl').classList.toggle('active', active==='ul');
+  renderTile('dl'); renderTile('ul'); renderActiveControls();
+}
+
+// pick field
+['dl','ul'].forEach(dir=>document.getElementById('tile'+dir[0].toUpperCase()+dir[1]).addEventListener('click', ()=>{ active=dir; renderAll(); }));
+
+// keypad
+document.getElementById('keypad').addEventListener('click', e=>{
+  const k=e.target.closest('.key'); if(!k) return;
+  const d=lim[active], key=k.dataset.k;
+  if(key==='del'){
+    if(d.unlim){ d.unlim=false; d.str=''; }
+    else d.str = d.str.slice(0,-1);
+  } else if(key==='.'){
+    if(d.unlim){ d.unlim=false; d.str='0'; }
+    if(!d.str.includes('.')) d.str = (d.str===''?'0':d.str)+'.';
+  } else { // digit
+    if(d.unlim){ d.unlim=false; d.str=''; }
+    if(d.str==='0') d.str='';
+    if(d.str.replace('.','').length < 6) d.str += key;
+  }
+  renderAll();
+});
+
+// unit pills
+document.querySelectorAll('#unitSeg button').forEach(b=>b.addEventListener('click', ()=>{
+  lim[active].unit = b.dataset.unit; renderAll();
+}));
+// unlimited
+document.getElementById('unlimBtn').addEventListener('click', ()=>{
+  const d=lim[active]; d.unlim=!d.unlim; renderAll();
+});
+
+renderAll();
+
+const overlay=document.getElementById('overlay');
+document.getElementById('openBtn').addEventListener('click', ()=>overlay.classList.add('open'));
+document.getElementById('scrim').addEventListener('click', ()=>overlay.classList.remove('open'));
+document.getElementById('cancelBtn').addEventListener('click', ()=>overlay.classList.remove('open'));
+document.getElementById('setBtn').addEventListener('click', ()=>overlay.classList.remove('open'));
+</script>
+</body>
+</html>

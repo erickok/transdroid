@@ -25,6 +25,7 @@ import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.DaemonType
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.Peer
+import org.transdroid.protocol.SpeedLimits
 import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
@@ -71,6 +72,7 @@ class DummyDaemonAdapter : DaemonAdapter {
 
     private var nextId = 1
     private var altSpeedEnabled = false
+    private var speedLimits = SpeedLimits(downloadBytesPerSecond = 1024L * 1024, uploadBytesPerSecond = null)
 
     // All calls are expected to come from one server's sequential poll/action loop, but a real
     // adapter is safe to call from any dispatcher - this just makes that guarantee actually hold.
@@ -222,6 +224,14 @@ class DummyDaemonAdapter : DaemonAdapter {
 
     override suspend fun setAltSpeedLimitsEnabled(enabled: Boolean) = mutex.withLock {
         altSpeedEnabled = enabled
+    }
+
+    override val supportsSpeedLimits: Boolean = true
+
+    override suspend fun getSpeedLimits(): SpeedLimits = mutex.withLock { speedLimits }
+
+    override suspend fun setSpeedLimits(limits: SpeedLimits) = mutex.withLock {
+        speedLimits = limits
     }
 
     private fun requireTorrent(torrentId: String): Torrent =

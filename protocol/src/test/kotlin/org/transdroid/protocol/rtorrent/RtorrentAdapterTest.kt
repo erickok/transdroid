@@ -16,6 +16,7 @@
  */
 package org.transdroid.protocol.rtorrent
 
+import org.transdroid.protocol.SpeedLimits
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -595,5 +596,29 @@ class RtorrentAdapterTest {
         assertTrue(body.contains("<methodName>t.is_enabled.set</methodName>"))
         assertTrue(body.contains("<string>HASH:t1</string>"))
         assertTrue(body.contains("<i8>0</i8>"))
+    }
+
+    @Test
+    fun `speed limits are read in bytes per second, 0 meaning unlimited`() = runTest {
+        server.enqueue(xmlResponse("<i8>2097152</i8>"))
+        server.enqueue(xmlResponse("<i8>0</i8>"))
+
+        assertEquals(SpeedLimits(2_097_152, null), adapter.getSpeedLimits())
+        assertTrue(server.takeRequest().body.readUtf8().contains("<methodName>throttle.global_down.max_rate</methodName>"))
+        assertTrue(server.takeRequest().body.readUtf8().contains("<methodName>throttle.global_up.max_rate</methodName>"))
+    }
+
+    @Test
+    fun `setting speed limits uses set_kb in KiB, 0 for no limit`() = runTest {
+        repeat(2) { server.enqueue(xmlResponse("<i8>0</i8>")) }
+
+        adapter.setSpeedLimits(SpeedLimits(2 * 1024 * 1024, null))
+
+        val down = server.takeRequest().body.readUtf8()
+        assertTrue(down.contains("<methodName>throttle.global_down.max_rate.set_kb</methodName>"))
+        assertTrue(down.contains("<i8>2048</i8>"))
+        val up = server.takeRequest().body.readUtf8()
+        assertTrue(up.contains("<methodName>throttle.global_up.max_rate.set_kb</methodName>"))
+        assertTrue(up.contains("<i8>0</i8>"))
     }
 }

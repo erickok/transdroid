@@ -16,6 +16,7 @@
  */
 package org.transdroid.protocol.qbittorrent
 
+import org.transdroid.protocol.SpeedLimits
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -596,5 +597,34 @@ class QbittorrentAdapterTest {
         val remove = server.takeRequest()
         assertEquals("/api/v2/torrents/removeTrackers", remove.path)
         assertEquals("hash=abcdef&urls=https%3A%2F%2Fdead.example%2Fannounce", remove.body.readUtf8())
+    }
+
+    @Test
+    fun `speed limits are read in bytes per second, 0 meaning unlimited`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody("1048576"))
+        server.enqueue(MockResponse().setBody("0"))
+
+        assertEquals(SpeedLimits(1_048_576, null), adapter().getSpeedLimits())
+        server.takeRequest() // login
+        assertEquals("/api/v2/transfer/downloadLimit", server.takeRequest().path)
+        assertEquals("/api/v2/transfer/uploadLimit", server.takeRequest().path)
+    }
+
+    @Test
+    fun `setting speed limits posts bytes per second, 0 for no limit`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody(""))
+        server.enqueue(MockResponse().setBody(""))
+
+        adapter().setSpeedLimits(SpeedLimits(2048, null))
+
+        server.takeRequest() // login
+        val down = server.takeRequest()
+        assertEquals("/api/v2/transfer/setDownloadLimit", down.path)
+        assertEquals("limit=2048", down.body.readUtf8())
+        val up = server.takeRequest()
+        assertEquals("/api/v2/transfer/setUploadLimit", up.path)
+        assertEquals("limit=0", up.body.readUtf8())
     }
 }

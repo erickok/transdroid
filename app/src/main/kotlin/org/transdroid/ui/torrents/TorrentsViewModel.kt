@@ -45,6 +45,7 @@ import org.transdroid.errorlog.ErrorLog
 import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.Peer
+import org.transdroid.protocol.SpeedLimits
 import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
@@ -185,6 +186,11 @@ data class TorrentsUiState(
     /** Whether the active server's client can remove trackers, or (rTorrent) only disable them. */
     val trackerEditing: TrackerEditing = TrackerEditing.NONE,
     val altSpeedEnabled: Boolean = false,
+    /** Whether the active server's client can read and set global speed limits. */
+    val speedLimitsSupported: Boolean = false,
+    /** The server's global limits as last loaded for the speed limits dialog; null until loaded. */
+    val speedLimits: SpeedLimits? = null,
+    val speedLimitsLoading: Boolean = false,
     /** Download locations previously used on the active server, most-recent first; see [org.transdroid.data.SettingsRepository.recentDownloadLocations]. */
     val recentDownloadLocations: List<String> = emptyList(),
 ) {
@@ -426,6 +432,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                     altSpeedSupported = adapter.supportsAltSpeedLimits,
                     trackerEditing = adapter.trackerEditing,
                     altSpeedEnabled = altSpeedEnabled,
+                    speedLimitsSupported = adapter.supportsSpeedLimits,
                 ).withPrunedSelection() // Torrents removed elsewhere, or that left the filter, drop out
             }
             container.widgetStateRepository.update(profile.id, profile.displayName, torrents)
@@ -685,6 +692,39 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                     if (it.activeProfile?.id == profile.id) it.copy(altSpeedEnabled = !target, error = e.toUiError(profile.host))
                     else it
                 }
+            }
+        }
+    }
+
+    /** Loads the server's current global limits for the speed limits dialog. */
+    fun loadSpeedLimits() {
+        val profile = _ui.value.activeProfile ?: return
+        _ui.update { it.copy(speedLimits = null, speedLimitsLoading = true) }
+        viewModelScope.launch {
+            try {
+                val limits = container.adapterFor(profile).getSpeedLimits()
+                _ui.update { if (it.activeProfile?.id == profile.id) it.copy(speedLimits = limits, speedLimitsLoading = false) else it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _ui.update {
+                    if (it.activeProfile?.id == profile.id) it.copy(speedLimitsLoading = false, error = e.toUiError(profile.host))
+                    else it
+                }
+            }
+        }
+    }
+
+    fun setSpeedLimits(limits: SpeedLimits) {
+        val profile = _ui.value.activeProfile ?: return
+        viewModelScope.launch {
+            try {
+                container.adapterFor(profile).setSpeedLimits(limits)
+                _ui.update { if (it.activeProfile?.id == profile.id) it.copy(speedLimits = limits) else it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _ui.update { if (it.activeProfile?.id == profile.id) it.copy(error = e.toUiError(profile.host)) else it }
             }
         }
     }

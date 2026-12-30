@@ -130,6 +130,17 @@ interface DaemonAdapter {
 
     /** Enables or disables alternative ("turtle") speed limits. No-op where unsupported. */
     suspend fun setAltSpeedLimitsEnabled(enabled: Boolean) {}
+
+    /** Whether [getSpeedLimits] and [setSpeedLimits] apply to this client. */
+    val supportsSpeedLimits: Boolean get() = false
+
+    /** The daemon's global (normal, not alternative) download and upload limits. */
+    suspend fun getSpeedLimits(): SpeedLimits =
+        throw UnsupportedOperationException("Speed limits are not supported")
+
+    /** Sets the daemon's global download and upload limits; a null limit removes it. */
+    suspend fun setSpeedLimits(limits: SpeedLimits): Unit =
+        throw UnsupportedOperationException("Speed limits are not supported")
 }
 
 object DaemonAdapterFactory {

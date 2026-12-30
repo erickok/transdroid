@@ -16,6 +16,7 @@
  */
 package org.transdroid.protocol.deluge
 
+import org.transdroid.protocol.SpeedLimits
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -573,5 +574,34 @@ class DelugeAdapterTest {
                     """{"url":"udp://backup.tracker.net:80/announce","tier":2}]]"""
             )
         )
+    }
+
+    @Test
+    fun `speed limits are read in KiB per second, -1 meaning unlimited`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(connectedOk())
+        server.enqueue(MockResponse().setBody("""{"result": 1024.0, "error": null, "id": 3}"""))
+        server.enqueue(MockResponse().setBody("""{"result": -1, "error": null, "id": 4}"""))
+
+        assertEquals(SpeedLimits(1_048_576, null), adapter.getSpeedLimits())
+        server.takeRequest() // login
+        server.takeRequest() // web.connected
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"core.get_config_value\",\"params\":[\"max_download_speed\"]"))
+    }
+
+    @Test
+    fun `setting speed limits sends KiB per second to core-set_config, -1 for no limit`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(connectedOk())
+        server.enqueue(MockResponse().setBody("""{"result": null, "error": null, "id": 3}"""))
+
+        adapter.setSpeedLimits(SpeedLimits(512 * 1024, null))
+
+        server.takeRequest() // login
+        server.takeRequest() // web.connected
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body.contains("\"method\":\"core.set_config\""))
+        assertTrue(body.contains("\"max_download_speed\":512.0"))
+        assertTrue(body.contains("\"max_upload_speed\":-1.0"))
     }
 }

@@ -179,6 +179,9 @@ enum class TrackerEditing {
     DISABLE,
 }
 
+/** A daemon's global transfer limits in bytes per second; null means unlimited. */
+data class SpeedLimits(val downloadBytesPerSecond: Long?, val uploadBytesPerSecond: Long?)
+
 /** One tracker a torrent announces to, normalized across client types. */
 data class Tracker(
     val url: String,

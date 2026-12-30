@@ -16,6 +16,7 @@
  */
 package org.transdroid.protocol.transmission
 
+import org.transdroid.protocol.SpeedLimits
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -467,5 +468,32 @@ class TransmissionAdapterTest {
         assertTrue(body.contains("\"method\":\"torrent-set\""))
         assertTrue(body.contains("\"ids\":[7]"))
         assertTrue(body.contains("\"trackerRemove\":[2]"))
+    }
+
+    @Test
+    fun `speed limits are read in the server's kB unit, disabled meaning unlimited`() = runTest {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"result":"success","arguments":{"speed-limit-down":500,"speed-limit-down-enabled":true,""" +
+                    """"speed-limit-up":100,"speed-limit-up-enabled":false,"units":{"speed-bytes":1000}}}""",
+            ),
+        )
+
+        assertEquals(SpeedLimits(500_000, null), adapter.getSpeedLimits())
+    }
+
+    @Test
+    fun `setting speed limits converts bytes to kB and disables a null limit`() = runTest {
+        server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{"units":{"speed-bytes":1000}}}"""))
+        server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{}}"""))
+
+        adapter.setSpeedLimits(SpeedLimits(1_000_000, null))
+
+        server.takeRequest() // session-get, for the unit
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body.contains("\"method\":\"session-set\""))
+        assertTrue(body.contains("\"speed-limit-down-enabled\":true"))
+        assertTrue(body.contains("\"speed-limit-down\":1000"))
+        assertTrue(body.contains("\"speed-limit-up-enabled\":false"))
     }
 }

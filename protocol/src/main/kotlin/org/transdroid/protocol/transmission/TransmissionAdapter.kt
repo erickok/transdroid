@@ -42,6 +42,7 @@ import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.Peer
+import org.transdroid.protocol.SpeedLimits
 import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
@@ -244,6 +245,31 @@ class TransmissionAdapter(
         request("session-set") { put("alt-speed-enabled", enabled) }
     }
 
+    override val supportsSpeedLimits: Boolean get() = true
+
+    override suspend fun getSpeedLimits(): SpeedLimits {
+        val session = request("session-get", SessionInfo.serializer())
+            ?: throw DaemonException.UnexpectedResponse("Missing session in session-get response")
+        val bytesPerKb = session.speedBytes
+        return SpeedLimits(
+            downloadBytesPerSecond = if (session.speedLimitDownEnabled) session.speedLimitDown * bytesPerKb else null,
+            uploadBytesPerSecond = if (session.speedLimitUpEnabled) session.speedLimitUp * bytesPerKb else null,
+        )
+    }
+
+    override suspend fun setSpeedLimits(limits: SpeedLimits) {
+        val bytesPerKb = request("session-get", SessionInfo.serializer())?.speedBytes ?: DEFAULT_SPEED_BYTES
+        request("session-set") {
+            put("speed-limit-down-enabled", limits.downloadBytesPerSecond != null)
+            limits.downloadBytesPerSecond?.let { put("speed-limit-down", toKb(it, bytesPerKb)) }
+            put("speed-limit-up-enabled", limits.uploadBytesPerSecond != null)
+            limits.uploadBytesPerSecond?.let { put("speed-limit-up", toKb(it, bytesPerKb)) }
+        }
+    }
+
+    // Transmission limits are whole kB/s; never round a set limit down to 0
+    private fun toKb(bytesPerSecond: Long, bytesPerKb: Int): Long = maxOf(1L, (bytesPerSecond + bytesPerKb / 2) / bytesPerKb)
+
     /** torrent-get for all torrents, or just [torrentId]; each reply entry decoded as [fields]' shape. */
     private suspend fun <T> torrentGet(entry: KSerializer<T>, fields: List<String>, torrentId: String?): List<T> {
         val arguments = request("torrent-get", TorrentGetArguments.serializer(entry)) {
@@ -390,7 +416,18 @@ class TransmissionAdapter(
         val version: String? = null,
         @SerialName("rpc-version") val rpcVersion: Int? = null,
         @SerialName("alt-speed-enabled") val altSpeedEnabled: Boolean = false,
-    )
+        @SerialName("speed-limit-down") val speedLimitDown: Long = 0,
+        @SerialName("speed-limit-down-enabled") val speedLimitDownEnabled: Boolean = false,
+        @SerialName("speed-limit-up") val speedLimitUp: Long = 0,
+        @SerialName("speed-limit-up-enabled") val speedLimitUpEnabled: Boolean = false,
+        val units: SessionUnits? = null,
+    ) {
+        /** Bytes in one of the server's speed "kB"s: 1000 on current versions, 1024 on old ones. */
+        val speedBytes: Int get() = units?.speedBytes ?: DEFAULT_SPEED_BYTES
+    }
+
+    @Serializable
+    private data class SessionUnits(@SerialName("speed-bytes") val speedBytes: Int? = null)
 
     @Serializable
     private data class TorrentInfo(
@@ -547,3 +584,6 @@ class TransmissionAdapter(
         )
     }
 }
+
+// Servers without a "units" object (before Transmission 2.40) count speeds in KiB
+private const val DEFAULT_SPEED_BYTES = 1024

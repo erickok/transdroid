@@ -38,6 +38,7 @@ import org.transdroid.protocol.DaemonConfig
 import org.transdroid.protocol.DaemonException
 import org.transdroid.protocol.FilePriority
 import org.transdroid.protocol.Peer
+import org.transdroid.protocol.SpeedLimits
 import org.transdroid.protocol.Torrent
 import org.transdroid.protocol.TorrentFile
 import org.transdroid.protocol.TorrentStatus
@@ -193,6 +194,23 @@ class RtorrentAdapter(
         call("d.directory.set", torrentId, location)
         call("d.open", torrentId)
     }
+
+    override val supportsSpeedLimits: Boolean get() = true
+
+    /** Queries report bytes/s, with 0 for no limit. */
+    override suspend fun getSpeedLimits(): SpeedLimits = SpeedLimits(
+        downloadBytesPerSecond = query("throttle.global_down.max_rate", Long.serializer()).takeIf { it > 0 },
+        uploadBytesPerSecond = query("throttle.global_up.max_rate", Long.serializer()).takeIf { it > 0 },
+    )
+
+    // Set in KiB/s with set_kb: rTorrent's docs warn the plain .set commands are buggy
+    override suspend fun setSpeedLimits(limits: SpeedLimits) {
+        call("throttle.global_down.max_rate.set_kb", "", toKib(limits.downloadBytesPerSecond))
+        call("throttle.global_up.max_rate.set_kb", "", toKib(limits.uploadBytesPerSecond))
+    }
+
+    // 0 is no limit, so never round a set limit down to it
+    private fun toKib(bytesPerSecond: Long?): Long = bytesPerSecond?.let { maxOf(1L, (it + 512) / 1024) } ?: 0L
 
     override suspend fun listFiles(torrentId: String): List<TorrentFile> =
         multicall("f.multicall", FileRow.serializer(), torrentId, "").mapIndexed { index, row ->
