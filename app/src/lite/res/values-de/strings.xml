@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Transdrone, as this flavor has always been called on Google Play -->
+    <string name="settings_url_hint">Vollständige Adresse der Web-UI von %1$s – Transdrone ermittelt den Rest.</string>
     <!-- Moving over from Transdrone 2, which had no RSS feeds either -->
+    <string name="legacy_import_file">Einstellungen von Transdrone 2 importieren</string>
+    <string name="legacy_import_file_summary">Server aus einer von Transdrone 2 exportierten Einstellungsdatei hinzufügen</string>
+    <string name="legacy_import_invalid">Das ist keine Einstellungsdatei von Transdrone 2</string>
+    <string name="legacy_import_title">Aus Transdrone 2 importiert</string>
+    <string name="legacy_import_server_count">Einstellungen von Transdrone 2 wurden übernommen: %1$d Server</string>
+    <string name="legacy_skip_unsupported_client">%1$s: Dieser Torrent-Client wird von Transdrone 3 nicht unterstützt</string>
     <!-- Lite flavor: donate_available (bools.xml) is false, so this is never read -->
 </resources>
