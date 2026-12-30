@@ -152,7 +152,7 @@ fun FilterDrawerContent(
                     DrawerItemRow(
                         dotColor = dotColor,
                         label = label,
-                        count = ui.countForLabel(label),
+                        count = ui.drawerCountForLabel(label),
                         selected = label in ui.labelFilters,
                         onClick = { onToggleLabel(label) },
                     )
@@ -161,7 +161,7 @@ fun FilterDrawerContent(
                 DrawerItemRow(
                     hollowDot = true,
                     label = stringResource(R.string.drawer_no_label),
-                    count = ui.countForLabel(NO_LABEL),
+                    count = ui.drawerCountForLabel(NO_LABEL),
                     selected = NO_LABEL in ui.labelFilters,
                     onClick = { onToggleLabel(NO_LABEL) },
                 )

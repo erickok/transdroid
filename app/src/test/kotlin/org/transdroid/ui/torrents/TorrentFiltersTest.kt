@@ -25,10 +25,15 @@ import org.transdroid.protocol.TorrentStatus
 
 class TorrentFiltersTest {
 
-    private fun torrent(id: String, labels: List<String> = emptyList(), trackers: List<String> = emptyList()) = Torrent(
+    private fun torrent(
+        id: String,
+        labels: List<String> = emptyList(),
+        trackers: List<String> = emptyList(),
+        status: TorrentStatus = TorrentStatus.SEEDING,
+    ) = Torrent(
         id = id,
         name = id,
-        status = TorrentStatus.SEEDING,
+        status = status,
         progress = 1f,
         downloadRate = 0,
         uploadRate = 0,
@@ -51,6 +56,35 @@ class TorrentFiltersTest {
         assertEquals(listOf("a"), filtered.selectedTorrents.map { it.id })
         // Hiding every selected torrent ends selection mode
         assertFalse(ui.copy(nameQuery = "zzz").withPrunedSelection().selecting)
+    }
+
+    @Test
+    fun `drawer counts follow the other sections' filters but not their own`() {
+        val ui = TorrentsUiState(
+            torrents = listOf(
+                torrent("a", labels = listOf("tv"), trackers = listOf("t1"), status = TorrentStatus.SEEDING),
+                torrent("b", labels = listOf("tv"), trackers = listOf("t2"), status = TorrentStatus.DOWNLOADING),
+                torrent("c", trackers = listOf("t1"), status = TorrentStatus.DOWNLOADING),
+            ),
+        )
+        // Nothing selected: plain totals
+        assertEquals(2, ui.countFor(TorrentFilter.DOWNLOADING))
+        assertEquals(2, ui.countForTracker("t1"))
+
+        val downloadingOnT1 = ui.copy(filter = TorrentFilter.DOWNLOADING, trackerFilters = setOf("t1"))
+        // Status counts within tracker t1; own section ignored, so Seeding still shows its count
+        assertEquals(1, downloadingOnT1.countFor(TorrentFilter.DOWNLOADING))
+        assertEquals(1, downloadingOnT1.countFor(TorrentFilter.SEEDING))
+        // Tracker counts within Downloading
+        assertEquals(1, downloadingOnT1.countForTracker("t1"))
+        assertEquals(1, downloadingOnT1.countForTracker("t2"))
+        // Label counts within both
+        assertEquals(0, downloadingOnT1.drawerCountForLabel("tv"))
+        assertEquals(1, downloadingOnT1.drawerCountForLabel(NO_LABEL))
+        // The label pickers keep server-wide counts
+        assertEquals(2, downloadingOnT1.countForLabel("tv"))
+        // The name filter narrows every section
+        assertEquals(0, downloadingOnT1.copy(nameQuery = "a").countFor(TorrentFilter.DOWNLOADING))
     }
 
     @Test

@@ -221,18 +221,20 @@ data class TorrentsUiState(
     // Computed once per state (every change makes a new copy), not on each of its several reads per redraw
     val visibleTorrents: List<Torrent> by lazy {
         torrents
-            .filter {
-                filter.matches(it) &&
-                    (
-                        labelFilters.isEmpty() ||
-                            it.labels.any { label -> label in labelFilters } ||
-                            (NO_LABEL in labelFilters && it.labels.isEmpty())
-                        ) &&
-                    (trackerFilters.isEmpty() || it.trackers.any { tracker -> tracker in trackerFilters }) &&
-                    (nameQuery.isBlank() || it.name.contains(nameQuery, ignoreCase = true))
-            }
+            .filter { filter.matches(it) && matchesLabels(it) && matchesTrackers(it) && matchesName(it) }
             .sortedWith(sort.comparator(sortDescending).thenBy { it.name.lowercase() })
     }
+
+    private fun matchesLabels(torrent: Torrent): Boolean =
+        labelFilters.isEmpty() ||
+            torrent.labels.any { it in labelFilters } ||
+            (NO_LABEL in labelFilters && torrent.labels.isEmpty())
+
+    private fun matchesTrackers(torrent: Torrent): Boolean =
+        trackerFilters.isEmpty() || torrent.trackers.any { it in trackerFilters }
+
+    private fun matchesName(torrent: Torrent): Boolean =
+        nameQuery.isBlank() || torrent.name.contains(nameQuery, ignoreCase = true)
 
     val selecting: Boolean
         get() = selection.isNotEmpty()
@@ -259,12 +261,22 @@ data class TorrentsUiState(
     val selectedTorrent: Torrent?
         get() = torrents.firstOrNull { it.id == selectedTorrentId }
 
-    fun countFor(filter: TorrentFilter): Int = torrents.count { filter.matches(it) }
+    // Drawer counts are faceted (#753): each section counts within the other sections' filters and
+    // the name filter, but ignores its own, so picking one status doesn't zero out the others.
+    fun countFor(filter: TorrentFilter): Int =
+        torrents.count { filter.matches(it) && matchesLabels(it) && matchesTrackers(it) && matchesName(it) }
 
-    fun countForLabel(label: String): Int =
-        if (label == NO_LABEL) torrents.count { it.labels.isEmpty() } else torrents.count { label in it.labels }
+    fun drawerCountForLabel(label: String): Int =
+        torrents.count { filter.matches(it) && matchesTrackers(it) && matchesName(it) && hasLabel(it, label) }
 
-    fun countForTracker(tracker: String): Int = torrents.count { tracker in it.trackers }
+    fun countForTracker(tracker: String): Int =
+        torrents.count { filter.matches(it) && matchesLabels(it) && matchesName(it) && tracker in it.trackers }
+
+    /** Server-wide label usage, regardless of filters; for the label pickers. */
+    fun countForLabel(label: String): Int = torrents.count { hasLabel(it, label) }
+
+    private fun hasLabel(torrent: Torrent, label: String): Boolean =
+        if (label == NO_LABEL) torrent.labels.isEmpty() else label in torrent.labels
 
     val totalDownloadRate: Long
         get() = torrents.sumOf { it.downloadRate }
