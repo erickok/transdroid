@@ -18,6 +18,7 @@
     <string name="torrents_retry">Opnieuw proberen</string>
     <string name="torrents_alt_speed_on">Alternatieve snelheidslimieten staan aan</string>
     <string name="torrents_alt_speed_off">Alternatieve snelheidslimieten staan uit</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Alles</string>
     <string name="filter_downloading">Downloaden</string>
     <string name="filter_seeding">Seeden</string>
