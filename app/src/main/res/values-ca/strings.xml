@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Refresca</string>
     <string name="torrents_settings">Preferències</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Tot</string>
     <string name="filter_downloading">Descarregant</string>
     <string name="filter_seeding">Sembra</string>
