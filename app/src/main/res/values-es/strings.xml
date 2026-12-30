@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Actualizar</string>
     <string name="torrents_settings">Configuración</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Todo</string>
     <string name="filter_downloading">Descargando</string>
     <string name="filter_seeding">Sembrando</string>
