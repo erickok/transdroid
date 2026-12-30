@@ -214,6 +214,11 @@ private fun LimitsEditor(limits: SpeedLimits, onDismiss: () -> Unit, onConfirm: 
             label = { Text(stringResource(R.string.speed_limits_unlimited)) },
             leadingIcon = { Icon(Icons.Rounded.AllInclusive, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
             shape = RoundedCornerShape(24.dp),
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            ),
             modifier = Modifier.height(48.dp),
         )
     }
@@ -290,8 +295,9 @@ private fun UnitSwitch(megabytes: Boolean, onSelect: (Boolean) -> Unit, modifier
                 selected = selected,
                 onClick = { onSelect(mb) },
                 shape = RoundedCornerShape(50),
-                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                // tertiaryContainer is the theme's selection pill (the mockups' --sel-bg)
+                color = if (selected) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent,
+                contentColor = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).height(40.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
