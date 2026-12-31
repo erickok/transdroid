@@ -935,6 +935,8 @@ internal fun TorrentSort.label(): String = stringResource(
         TorrentSort.DOWNLOAD_SPEED -> R.string.sort_download_speed
         TorrentSort.UPLOAD_SPEED -> R.string.sort_upload_speed
         TorrentSort.RATIO -> R.string.sort_ratio
+        TorrentSort.SEEDERS -> R.string.sort_seeders
+        TorrentSort.LEECHERS -> R.string.sort_leechers
     }
 )
 

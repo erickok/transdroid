@@ -175,6 +175,8 @@
     <string name="sort_download_speed">Download speed</string>
     <string name="sort_upload_speed">Upload speed</string>
     <string name="sort_ratio">Ratio</string>
+    <string name="sort_seeders">Seeders</string>
+    <string name="sort_leechers">Leechers</string>
     <string name="sort_ascending">Ascending</string>
     <string name="sort_descending">Descending</string>
 

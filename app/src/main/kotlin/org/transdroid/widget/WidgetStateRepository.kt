@@ -47,6 +47,8 @@ data class WidgetTorrent(
     val ratio: Float = 0f,
     val completedTimestamp: Long? = null,
     val sizeBytes: Long = 0,
+    val seeders: Int = 0,
+    val leechers: Int = 0,
     /** See [Torrent.canStart]; a running rTorrent torrent can be in ERROR. */
     val canStart: Boolean = status.canStart,
 )
@@ -123,6 +125,8 @@ class WidgetStateRepository(private val context: Context) {
                     ratio = it.ratio,
                     completedTimestamp = it.completedTimestamp,
                     sizeBytes = it.sizeBytes,
+                    seeders = it.seedersConnected,
+                    leechers = it.leechersConnected,
                     canStart = it.canStart,
                 )
             }

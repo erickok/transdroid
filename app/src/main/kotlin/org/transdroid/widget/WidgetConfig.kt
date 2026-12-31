@@ -65,6 +65,8 @@ data class WidgetListOptions(val sort: TorrentSort, val descending: Boolean, val
                 TorrentSort.DOWNLOAD_SPEED -> compareBy<WidgetTorrent> { it.downloadRate }.directed(descending)
                 TorrentSort.UPLOAD_SPEED -> compareBy<WidgetTorrent> { it.uploadRate }.directed(descending)
                 TorrentSort.RATIO -> compareBy<WidgetTorrent> { it.ratio }.directed(descending)
+                TorrentSort.SEEDERS -> compareBy<WidgetTorrent> { it.seeders }.directed(descending)
+                TorrentSort.LEECHERS -> compareBy<WidgetTorrent> { it.leechers }.directed(descending)
             }
             return ordered.thenBy { it.name.lowercase() }
         }

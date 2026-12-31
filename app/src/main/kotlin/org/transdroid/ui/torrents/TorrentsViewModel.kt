@@ -108,7 +108,7 @@ data class TorrentFilters(
 )
 
 enum class TorrentSort {
-    DATE_ADDED, DATE_COMPLETED, NAME, SIZE, PROGRESS, DOWNLOAD_SPEED, UPLOAD_SPEED, RATIO;
+    DATE_ADDED, DATE_COMPLETED, NAME, SIZE, PROGRESS, DOWNLOAD_SPEED, UPLOAD_SPEED, RATIO, SEEDERS, LEECHERS;
 
     /**
      * The direction a field starts in the first time it's selected - matches Transdroid 2's
@@ -126,6 +126,9 @@ enum class TorrentSort {
         DOWNLOAD_SPEED -> compareBy<Torrent> { it.downloadRate }.directed(descending)
         UPLOAD_SPEED -> compareBy<Torrent> { it.uploadRate }.directed(descending)
         RATIO -> compareBy<Torrent> { it.ratio }.directed(descending)
+        // The peers this client is connected to, not the tracker's swarm counts
+        SEEDERS -> compareBy<Torrent> { it.seedersConnected }.directed(descending)
+        LEECHERS -> compareBy<Torrent> { it.leechersConnected }.directed(descending)
     }
 
     companion object {
