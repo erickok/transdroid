@@ -31,6 +31,8 @@ class LimitInputTest {
         assertEquals(LimitInput("512", megabytes = false, unlimited = false), LimitInput.from(512L * 1024))
         // A Transmission server counting 1000-byte kB: 500 kB/s shows as the nearest KB
         assertEquals(LimitInput("488", megabytes = false, unlimited = false), LimitInput.from(500_000))
+        // ...but 1.5 MB/s sent as 1573 kB comes back as 1.5 MB/s
+        assertEquals(LimitInput("1.5", megabytes = true, unlimited = false), LimitInput.from(1_573_000))
         assertEquals(LimitInput("", megabytes = true, unlimited = true), LimitInput.from(null))
     }
 

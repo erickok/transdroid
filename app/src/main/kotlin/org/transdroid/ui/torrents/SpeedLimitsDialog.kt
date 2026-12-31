@@ -73,6 +73,7 @@ import org.transdroid.protocol.SpeedLimits
 import org.transdroid.ui.theme.LocalStatusColors
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 private const val KIB = 1024L
@@ -115,8 +116,9 @@ internal data class LimitInput(val text: String, val megabytes: Boolean, val unl
         /** Shows whole or one-decimal MB/s where that's exact, KB/s otherwise; MB/s for a new value. */
         fun from(bytesPerSecond: Long?): LimitInput = when {
             bytesPerSecond == null -> LimitInput("", megabytes = true, unlimited = true)
-            bytesPerSecond >= MIB && bytesPerSecond * 10 % MIB == 0L -> {
-                val tenths = bytesPerSecond * 10 / MIB
+            // Within 1 KiB of a tenth of a MiB counts as MB, so servers counting 1000-byte kB (Transmission) still read back 1.5 MB/s
+            (bytesPerSecond * 10 + MIB / 2) / MIB >= 10 && abs((bytesPerSecond * 10 + MIB / 2) / MIB * MIB / 10 - bytesPerSecond) < KIB -> {
+                val tenths = (bytesPerSecond * 10 + MIB / 2) / MIB
                 LimitInput(if (tenths % 10 == 0L) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}", megabytes = true, unlimited = false)
             }
             else -> LimitInput("${(bytesPerSecond + KIB / 2) / KIB}", megabytes = false, unlimited = false)
