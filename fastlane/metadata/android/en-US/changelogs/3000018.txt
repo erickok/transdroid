@@ -1,0 +1,7 @@
+* Set global speed limits by tapping the toolbar speeds
+* Client certificates for servers that require mutual TLS (@FingerlessGlov3s)
+* Start a queued torrent now on Transmission and qBittorrent
+* Sort by seeders or leechers
+* Translations, open to all on CrowdIn, and British English (@Forage)
+* Drawer counts follow your filters; finished paused torrents in muted green (@lightglitch)
+* Fixes, among them an unexpected error on some HTTPS servers

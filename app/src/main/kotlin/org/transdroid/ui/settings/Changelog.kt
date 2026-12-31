@@ -30,6 +30,21 @@ data class Release(val version: String, val date: String, val changes: List<Chan
  */
 val CHANGELOG: List<Release> = listOf(
     Release(
+        version = "3.0.0-beta6",
+        date = "December 2026",
+        changes = listOf(
+            ChangelogEntry(ChangeKind.NEW, "Set the server's global speed limits by tapping the speeds in the toolbar"),
+            ChangelogEntry(ChangeKind.NEW, "Client certificates for servers, or proxies in front of them, that require mutual TLS (@FingerlessGlov3s)"),
+            ChangelogEntry(ChangeKind.NEW, "Start a queued torrent now, skipping the queue, on Transmission and qBittorrent"),
+            ChangelogEntry(ChangeKind.NEW, "Sort torrents by seeders or leechers"),
+            ChangelogEntry(ChangeKind.NEW, "Translations, now open to everyone on CrowdIn, and British English (@Forage)"),
+            ChangelogEntry(ChangeKind.IMPROVED, "Drawer counts follow the filters you selected"),
+            ChangelogEntry(ChangeKind.IMPROVED, "Paused torrents that finished downloading show in a muted green (@lightglitch)"),
+            ChangelogEntry(ChangeKind.IMPROVED, "The Pause and Start label always fits in a torrent's details"),
+            ChangelogEntry(ChangeKind.FIXED, "An unexpected error on some HTTPS servers, after Transmission's session handshake among others"),
+        ),
+    ),
+    Release(
         version = "3.0.0-beta5",
         date = "December 2026",
         changes = listOf(

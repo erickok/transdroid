@@ -21,8 +21,8 @@ android {
         applicationId = "org.transdroid"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3000017
-        versionName = "3.0.0-beta5"
+        versionCode = 3000018
+        versionName = "3.0.0-beta6"
     }
 
     if (hasSigningConfig) {
