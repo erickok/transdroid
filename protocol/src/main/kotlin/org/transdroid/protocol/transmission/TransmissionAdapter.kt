@@ -303,7 +303,8 @@ class TransmissionAdapter(
         method: String,
         arguments: KSerializer<A>,
         argumentsBuilder: (JsonObjectBuilder.() -> Unit)? = null,
-    ): A? {
+    ): A? = withContext(Dispatchers.IO) {
+        // Closing or reading an unread HTTPS body blocks on the socket, so all of it stays on IO
         val payload = buildJsonObject {
             put("method", method)
             if (argumentsBuilder != null) putJsonObject("arguments", argumentsBuilder)
@@ -341,7 +342,7 @@ class TransmissionAdapter(
             if (reply.result != "success") {
                 throw DaemonException.UnexpectedResponse("Transmission error: ${reply.result ?: "no result"}")
             }
-            return reply.arguments
+            reply.arguments
         }
     }
 
