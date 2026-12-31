@@ -94,7 +94,7 @@ body{
 /* Compact rows, as in the app: the 22px icon column and a 10px gap put the
    content column at 6(list) + 8(row) + 22 + 10 = 46px. */
 .row{
-  position:relative; display:grid; grid-template-columns:22px 1fr; gap:0 10px;
+  position:relative; display:grid; grid-template-columns:22px minmax(0,1fr); gap:0 10px;
   padding:12px 8px;
 }
 .row + .row::before{
@@ -130,6 +130,11 @@ body{
 }
 .detail b{font-weight:600; color:var(--on-surface-var); font-variant-numeric:tabular-nums;}
 
+.mright{flex:none; display:inline-flex; align-items:center; gap:10px; white-space:nowrap;}
+.dates{flex:none; display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums;}
+.dates > span{display:inline-flex; align-items:center; gap:2px;}
+.dates .msr{font-size:13px; color:var(--outline);}
+
 /* label pill */
 .lpill{
   flex:none; display:inline-flex; align-items:center; gap:6px;
@@ -152,7 +157,7 @@ body{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
   font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;
 }
-.meta .left{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.meta .left{display:inline-flex; align-items:center; gap:5px; white-space:nowrap; min-width:0; overflow:hidden;}
 .meta .left .msr{font-size:14px; color:var(--outline);}
 .speeds{display:flex; align-items:center; gap:12px; white-space:nowrap;}
 .speeds .msr{font-size:13px; vertical-align:-1px; color:var(--outline);}
@@ -242,6 +247,18 @@ body{
   </div></div>
 
 <script>
+// Added, and once finished completed: relative within the last day, else a short date and time
+const DATES = {
+  'Book 1':        { added:'24 Dec, 09:12' },
+  'CD Image 2':    { added:'4 Dec, 21:40',  done:'5 Dec, 02:15' },
+  'Mix tape 3':    { added:'26 Nov, 18:03', done:'27 Nov, 11:47' },
+  'App 4':         { added:'5 hr. ago' },
+  'Documentary 5': { added:'20 Dec, 16:25', done:'21 Dec, 08:02' },
+  'Book 6':        { added:'2 min. ago' },
+};
+const datesHtml = it => { const d = DATES[it.name]; if (!d) return '';
+  return `<span class="dates">${d.added ? `<span><span class="msr">add</span>${d.added}</span>` : ''}${d.done ? `<span><span class="msr">done</span>${d.done}</span>` : ''}</span>`; };
+
 const items = [
   { name:'Book 1', state:'down', pct:38.3,
     detail:'80.1 MB of 209.3 MB · <b>38.3%</b>', tag:'1h 8m left', label:{cls:'books', text:'Books'},
@@ -285,7 +302,7 @@ items.forEach(it=>{
     <div class="titlerow"><div class="name">${it.name}</div><div class="tag">${it.tag}</div></div>
     <div class="detailrow"><div class="detail">${it.detail}</div>${it.label ? `<span class="lpill ${it.label.cls}"><span class="dot"></span>${it.label.text}</span>` : ''}</div>
     <div class="progress" data-state="${it.state}" data-pct="${it.pct}"></div>
-    <div class="meta"><span class="left"><span class="msr">${it.left.icon}</span>${it.left.text}</span>${right}</div>`;
+    <div class="meta"><span class="left"><span class="msr">${it.left.icon}</span>${it.left.text}</span>${DATES[it.name] ? `<span class="mright">${it.speeds ? right : ''}${datesHtml(it)}</span>` : right}</div>`;
   row.querySelectorAll('.titlerow,.detailrow,.progress,.meta').forEach(n=>n.style.gridColumn='2');
   list.appendChild(row);
 });

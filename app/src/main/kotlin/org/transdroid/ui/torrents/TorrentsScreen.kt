@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FilterAlt
@@ -126,6 +127,7 @@ import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -154,6 +156,7 @@ import org.transdroid.ui.theme.trackColor
 import org.transdroid.util.formatBytes
 import org.transdroid.util.formatEta
 import org.transdroid.util.formatRatio
+import org.transdroid.util.formatShortDateTime
 import org.transdroid.util.formatSpeed
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1066,13 +1069,13 @@ private fun TorrentRow(
                     trackColor = torrent.trackColor,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 9.dp),
                 )
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RowMetaLeft(torrent)
-                    RowMetaRight(torrent)
+                // Below the bar, where the label pill above leaves the dates room: speeds, then dates
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    RowMetaLeft(torrent, Modifier.weight(1f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RowMetaRight(torrent)
+                        RowDates(torrent)
+                    }
                 }
             }
         }
@@ -1122,16 +1125,41 @@ private fun rowDetail(torrent: Torrent): String = when {
     )
 }
 
+/** When the torrent was added, and once it's finished, when it completed; read out as one phrase. */
 @Composable
-private fun RowMetaLeft(torrent: Torrent) {
+private fun RowDates(torrent: Torrent) {
+    val added = torrent.addedTimestamp?.let(::formatShortDateTime)
+    val completed = torrent.completedTimestamp?.takeIf { torrent.isFinished }?.let(::formatShortDateTime)
+    if (added == null && completed == null) return
+    val description = listOfNotNull(
+        added?.let { stringResource(R.string.torrent_row_added, it) },
+        completed?.let { stringResource(R.string.torrent_row_completed, it) },
+    ).joinToString(", ")
+    Row(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        added?.let { SpeedChip(Icons.Rounded.Add, it) }
+        completed?.let { SpeedChip(Icons.Rounded.Done, it) }
+    }
+}
+
+@Composable
+private fun RowMetaLeft(torrent: Torrent, modifier: Modifier = Modifier) {
     val (icon, text) = when (torrent.status) {
         TorrentStatus.DOWNLOADING -> Icons.Rounded.Group to stringResource(R.string.torrent_row_peers, torrent.peersConnected)
         TorrentStatus.QUEUED, TorrentStatus.CHECKING -> Icons.Rounded.Schedule to torrent.statusLabel()
         else -> Icons.Rounded.SyncAlt to (stringResource(R.string.details_ratio) + " " + formatRatio(torrent.ratio))
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(14.dp))
-        Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
