@@ -17,7 +17,11 @@
 package org.transdroid.ui.settings
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
+import android.security.KeyChain
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -223,6 +227,7 @@ fun EditServerScreen(
             }
             ConnectionSection(form)
             CredentialsSection(form)
+            ClientCertificateSection(form)
             LocalNetworkFormSection(form)
             TestAndSaveSection(
                 form = form,
@@ -245,6 +250,7 @@ private fun ConnectionHelpDialog(onDismiss: () -> Unit) {
                 HelpEntry(R.string.settings_help_domain_title, R.string.settings_help_domain)
                 HelpEntry(R.string.settings_help_portal_title, R.string.settings_help_portal)
                 HelpEntry(R.string.settings_help_selfsigned_title, R.string.settings_help_selfsigned)
+                HelpEntry(R.string.settings_help_client_cert_title, R.string.settings_help_client_cert)
             }
         },
         confirmButton = {
@@ -491,6 +497,49 @@ private fun CredentialsSection(form: EditServerFormState) {
         minLines = 2,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** The client certificate for servers that require mutual TLS; picked from Android's own store. */
+@Composable
+private fun ClientCertificateSection(form: EditServerFormState) {
+    // Only meaningful over HTTPS, but a chosen one stays visible so it can be removed
+    if (!form.useSsl && !(form.localNetworkEnabled && form.localUseSsl) && form.clientCertAlias.isBlank()) return
+    val activity = LocalContext.current.findActivity() ?: return
+    Text(stringResource(R.string.settings_client_cert), style = MaterialTheme.typography.titleSmall)
+    Text(
+        form.clientCertAlias.ifBlank { stringResource(R.string.settings_client_cert_summary) },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = {
+                // Answers on a background thread, with null when the user backs out
+                KeyChain.choosePrivateKeyAlias(
+                    activity,
+                    { alias -> if (alias != null) activity.runOnUiThread { form.clientCertAlias = alias } },
+                    null,
+                    null,
+                    form.host.trim().ifBlank { null },
+                    form.port.toIntOrNull()?.takeIf { it in 1..65535 } ?: -1,
+                    form.clientCertAlias.ifBlank { null },
+                )
+            },
+        ) {
+            Text(stringResource(R.string.settings_client_cert_select))
+        }
+        if (form.clientCertAlias.isNotBlank()) {
+            TextButton(onClick = { form.clientCertAlias = "" }) {
+                Text(stringResource(R.string.settings_client_cert_remove))
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** The local Wi-Fi override, including reading the current network's name. */
