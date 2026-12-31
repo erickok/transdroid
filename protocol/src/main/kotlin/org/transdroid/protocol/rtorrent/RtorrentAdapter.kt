@@ -47,6 +47,7 @@ import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.readTorrentFile
+import org.transdroid.protocol.internal.useOnIo
 
 /**
  * Adapter for rTorrent 0.9.7+ via XML-RPC over HTTP, the common seedbox setup where a web
@@ -124,8 +125,8 @@ class RtorrentAdapter(
     private suspend fun downloadTorrent(url: String): ByteArray? {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
         return try {
-            downloadClient.executeOnIo(Request.Builder().url(url).build()).use { response ->
-                if (!response.isSuccessful) return null
+            downloadClient.executeOnIo(Request.Builder().url(url).build()).useOnIo { response ->
+                if (!response.isSuccessful) return@useOnIo null
                 withContext(Dispatchers.IO) {
                     val source = response.body?.source() ?: return@withContext null
                     // Don't pull in whatever large file a link may serve instead of a .torrent
@@ -325,7 +326,7 @@ class RtorrentAdapter(
         if (!username.isNullOrEmpty()) {
             builder.header("Authorization", Credentials.basic(username, config.password.orEmpty(), Charsets.UTF_8))
         }
-        httpClient.executeOnIo(builder.build()).use { response ->
+        return httpClient.executeOnIo(builder.build()).useOnIo { response ->
             when {
                 response.code == 401 || response.code == 403 ->
                     throw DaemonException.Authentication("rTorrent's web server rejected the username/password")
@@ -337,7 +338,7 @@ class RtorrentAdapter(
             // streams off the same connection, so parsing it can still block on the socket
             // and must stay on IO too, or it risks a NetworkOnMainThreadException on whatever
             // dispatcher called the adapter.
-            return withContext(Dispatchers.IO) { XmlRpc.decodeResponse(body.byteStream(), result) }
+            withContext(Dispatchers.IO) { XmlRpc.decodeResponse(body.byteStream(), result) }
         }
     }
 

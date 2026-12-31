@@ -53,10 +53,12 @@ import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
+import org.transdroid.protocol.internal.closeOnIo
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.jsonRequestBody
 import org.transdroid.protocol.internal.joinPath
 import org.transdroid.protocol.internal.trackerHost
+import org.transdroid.protocol.internal.useOnIo
 
 /**
  * Adapter for the Deluge Web UI JSON-RPC API (POST /json with an _session_id cookie),
@@ -332,7 +334,7 @@ class DelugeAdapter(
 
     private suspend fun login() {
         val response = send("auth.login", listOf(JsonPrimitive(config.password.orEmpty())))
-        response.use {
+        response.useOnIo {
             val cookie = it.headers("Set-Cookie").firstOrNull { header -> header.startsWith("_session_id=") }
             val reply = parseBody(it, Reply.serializer(Boolean.serializer()))
             val loggedIn = reply.result == true
@@ -354,13 +356,13 @@ class DelugeAdapter(
      */
     private suspend fun ensureConnectedToDaemon() {
         val connected = send("web.connected", emptyList())
-            .use { parseBody(it, Reply.serializer(Boolean.serializer())) }.result ?: false
+            .useOnIo { parseBody(it, Reply.serializer(Boolean.serializer())) }.result ?: false
         if (connected) return
 
         // A tiny reply whose entries are mixed-type [id, host, port, status-or-user] tuples
         // (or bare ids on some versions), so it's decoded as plain JSON elements
         val hosts = send("web.get_hosts", emptyList())
-            .use { parseBody(it, Reply.serializer(ListSerializer(JsonElement.serializer()))) }.result
+            .useOnIo { parseBody(it, Reply.serializer(ListSerializer(JsonElement.serializer()))) }.result
         val firstHost = hosts?.firstOrNull()
         val hostId = when {
             firstHost is JsonArray -> firstHost.firstOrNull()?.jsonPrimitive?.contentOrNull
@@ -368,7 +370,7 @@ class DelugeAdapter(
             else -> null
         } ?: throw DaemonException.UnexpectedResponse("Deluge Web UI has no daemon host configured")
 
-        val connectError = send("web.connect", listOf(hostId)).use { parseBody(it, ErrorOnlyReply.serializer()) }.error
+        val connectError = send("web.connect", listOf(hostId)).useOnIo { parseBody(it, ErrorOnlyReply.serializer()) }.error
         if (connectError != null) {
             throw DaemonException.UnexpectedResponse(
                 "Deluge could not connect the Web UI to its daemon: ${connectError.message ?: "unknown error"}"
@@ -392,15 +394,15 @@ class DelugeAdapter(
 
     /** Sends one JSON-RPC call, re-authenticating once if the session expired. */
     private suspend fun <R : RpcReply> exchange(method: String, params: List<Any?>, reply: KSerializer<R>): R {
-        var body = send(method, params).use { parseBody(it, reply) }
+        var body = send(method, params).useOnIo { parseBody(it, reply) }
         if (isNotAuthenticated(body.error)) {
             login()
-            body = send(method, params).use { parseBody(it, reply) }
+            body = send(method, params).useOnIo { parseBody(it, reply) }
         } else if (method.startsWith("core.") && isUnknownMethod(body.error)) {
             // The session outlived its daemon connection (routine after the daemon restarts):
             // the web UI only knows core.* while attached, so re-attach and retry once
             ensureConnectedToDaemon()
-            body = send(method, params).use { parseBody(it, reply) }
+            body = send(method, params).useOnIo { parseBody(it, reply) }
         }
         val error = body.error
         if (error != null) {
@@ -441,7 +443,7 @@ class DelugeAdapter(
         val response = httpClient.executeOnIo(builder.build())
         if (!response.isSuccessful) {
             val code = response.code
-            response.close()
+            response.closeOnIo()
             throw DaemonException.UnexpectedResponse("Deluge returned HTTP $code")
         }
         return response

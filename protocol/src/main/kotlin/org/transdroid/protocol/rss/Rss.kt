@@ -27,6 +27,7 @@ import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.parseIsoDate
 import org.transdroid.protocol.internal.parsePubDate
 import org.transdroid.protocol.internal.parseXmlSafely
+import org.transdroid.protocol.internal.useOnIo
 import org.w3c.dom.Element
 
 data class RssItem(
@@ -51,7 +52,7 @@ class RssFetcher(private val httpClient: OkHttpClient) {
 
     suspend fun fetch(url: String): RssChannel {
         val request = Request.Builder().url(url).get().build()
-        val body = httpClient.executeOnIo(request).use { response ->
+        val body = httpClient.executeOnIo(request).useOnIo { response ->
             if (!response.isSuccessful) {
                 throw DaemonException.UnexpectedResponse("Feed returned HTTP ${response.code}")
             }

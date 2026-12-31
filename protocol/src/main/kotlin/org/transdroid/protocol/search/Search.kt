@@ -28,6 +28,7 @@ import org.transdroid.protocol.internal.childText
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.parsePubDate
 import org.transdroid.protocol.internal.parseXmlSafely
+import org.transdroid.protocol.internal.useOnIo
 
 data class SearchResult(
     val title: String,
@@ -79,7 +80,7 @@ class TorznabProvider(
         if (!username.isNullOrBlank() && !password.isNullOrBlank()) {
             requestBuilder.header("Authorization", Credentials.basic(username, password, Charsets.UTF_8))
         }
-        val body = httpClient.executeOnIo(requestBuilder.build()).use { response ->
+        val body = httpClient.executeOnIo(requestBuilder.build()).useOnIo { response ->
             when {
                 response.code == 401 || response.code == 403 ->
                     throw DaemonException.Authentication(
@@ -130,7 +131,7 @@ class TorznabProvider(
         } catch (e: IllegalArgumentException) {
             throw DaemonException.UnexpectedResponse("Invalid download URL", e)
         }
-        return httpClient.executeOnIo(request).use { response ->
+        return httpClient.executeOnIo(request).useOnIo { response ->
             when {
                 response.code == 401 || response.code == 403 ->
                     throw DaemonException.Authentication("The indexer rejected the login while downloading the file")

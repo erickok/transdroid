@@ -42,9 +42,11 @@ import org.transdroid.protocol.TorrentStatus
 import org.transdroid.protocol.Tracker
 import org.transdroid.protocol.TrackerEditing
 import org.transdroid.protocol.TrackerStatus
+import org.transdroid.protocol.internal.closeOnIo
 import org.transdroid.protocol.internal.executeOnIo
 import org.transdroid.protocol.internal.joinPath
 import org.transdroid.protocol.internal.trackerHost
+import org.transdroid.protocol.internal.useOnIo
 
 /**
  * Adapter for the qBittorrent Web API v2 (REST over HTTP with SID cookie auth), as documented
@@ -77,17 +79,17 @@ class QbittorrentAdapter(
     private var lastAuthFailureMessage: String? = null
 
     override suspend fun testConnection(): String {
-        val version = get("api/v2/app/version").use { it.readBodyOrThrow() }
+        val version = get("api/v2/app/version").useOnIo { it.readBodyOrThrow() }
         return "qBittorrent $version"
     }
 
     override suspend fun listTorrents(): List<Torrent> {
-        val infos = get("api/v2/torrents/info").use { it.decodeJsonListOrThrow<TorrentInfo>("torrent list") }
+        val infos = get("api/v2/torrents/info").useOnIo { it.decodeJsonListOrThrow<TorrentInfo>("torrent list") }
         return infos.map { it.toTorrent() }
     }
 
     override suspend fun listConfiguredLabels(): List<String> =
-        get("api/v2/torrents/categories").use {
+        get("api/v2/torrents/categories").useOnIo {
             it.decodeJsonObjectOrThrow<JsonObject>("category list").keys.toList()
         }
 
@@ -107,7 +109,7 @@ class QbittorrentAdapter(
             // qBittorrent creates a category that doesn't exist yet
             if (!label.isNullOrBlank()) add("category", label)
         }.build()
-        post("api/v2/torrents/add", form).use { it.checkAddSucceeded() }
+        post("api/v2/torrents/add", form).useOnIo { it.checkAddSucceeded() }
     }
 
     override suspend fun addByFile(fileName: String, contents: ByteArray, startPaused: Boolean, downloadLocation: String?, label: String?) {
@@ -129,7 +131,7 @@ class QbittorrentAdapter(
                 if (!label.isNullOrBlank()) addFormDataPart("category", label)
             }
             .build()
-        post("api/v2/torrents/add", body).use { it.checkAddSucceeded() }
+        post("api/v2/torrents/add", body).useOnIo { it.checkAddSucceeded() }
     }
 
     /** torrents/add reports failure as HTTP 200 with the body "Fails." */
@@ -152,21 +154,21 @@ class QbittorrentAdapter(
             .add("hashes", torrentId)
             .add("deleteFiles", deleteData.toString())
             .build()
-        post("api/v2/torrents/delete", form).use { it.readBodyOrThrow() }
+        post("api/v2/torrents/delete", form).useOnIo { it.readBodyOrThrow() }
     }
 
     override suspend fun checkData(torrentId: String) {
         val form = FormBody.Builder().add("hashes", torrentId).build()
-        post("api/v2/torrents/recheck", form).use { it.readBodyOrThrow() }
+        post("api/v2/torrents/recheck", form).useOnIo { it.readBodyOrThrow() }
     }
 
     override suspend fun setDownloadLocation(torrentId: String, location: String) {
         val form = FormBody.Builder().add("hashes", torrentId).add("location", location).build()
-        post("api/v2/torrents/setLocation", form).use { it.readBodyOrThrow() }
+        post("api/v2/torrents/setLocation", form).useOnIo { it.readBodyOrThrow() }
     }
 
     override suspend fun listFiles(torrentId: String): List<TorrentFile> {
-        val files = get("api/v2/torrents/files?hash=$torrentId").use { it.decodeJsonListOrThrow<FileInfo>("file list") }
+        val files = get("api/v2/torrents/files?hash=$torrentId").useOnIo { it.decodeJsonListOrThrow<FileInfo>("file list") }
         return files.mapIndexed { listIndex, file ->
             TorrentFile(
                 // Newer qBittorrent reports the real file index; fall back to list position
@@ -195,31 +197,31 @@ class QbittorrentAdapter(
             .add("id", fileIndex.toString())
             .add("priority", value.toString())
             .build()
-        post("api/v2/torrents/filePrio", form).use { it.readBodyOrThrow() }
+        post("api/v2/torrents/filePrio", form).useOnIo { it.readBodyOrThrow() }
     }
 
     override suspend fun listTrackers(torrentId: String): List<Tracker> {
         val trackers = get("api/v2/torrents/trackers?hash=$torrentId")
-            .use { it.decodeJsonListOrThrow<TrackerInfo>("tracker list") }
+            .useOnIo { it.decodeJsonListOrThrow<TrackerInfo>("tracker list") }
         // qBittorrent lists DHT/PeX/LSD as pseudo-trackers with urls like "** [DHT] **"
         return trackers.filterNot { it.url.startsWith("**") }.map { it.toTracker() }
     }
 
     override suspend fun getComment(torrentId: String): String? =
         get("api/v2/torrents/properties?hash=$torrentId")
-            .use { it.decodeJsonObjectOrThrow<TorrentProperties>("torrent properties") }
+            .useOnIo { it.decodeJsonObjectOrThrow<TorrentProperties>("torrent properties") }
             .comment.takeIf { it.isNotBlank() }
 
     override val trackerEditing: TrackerEditing get() = TrackerEditing.REMOVE
 
     override suspend fun removeTracker(torrentId: String, tracker: Tracker) {
         val form = FormBody.Builder().add("hash", torrentId).add("urls", tracker.url).build()
-        post("api/v2/torrents/removeTrackers", form).use { it.readBodyOrThrow() }
+        post("api/v2/torrents/removeTrackers", form).useOnIo { it.readBodyOrThrow() }
     }
 
     override suspend fun listPeers(torrentId: String): List<Peer> {
         val response = get("api/v2/sync/torrentPeers?hash=$torrentId&rid=0")
-            .use { it.decodeJsonObjectOrThrow<PeersSyncResponse>("peer list") }
+            .useOnIo { it.decodeJsonObjectOrThrow<PeersSyncResponse>("peer list") }
         return response.peers.values.map { it.toPeer(showFlags = response.show_flags) }
     }
 
@@ -228,24 +230,24 @@ class QbittorrentAdapter(
         if (label.isNotBlank()) {
             try {
                 val createForm = FormBody.Builder().add("category", label).build()
-                post("api/v2/torrents/createCategory", createForm).use { it.readBodyOrThrow() }
+                post("api/v2/torrents/createCategory", createForm).useOnIo { it.readBodyOrThrow() }
             } catch (e: DaemonException.UnexpectedResponse) {
                 // Most likely already exists (qBittorrent answers 409); setCategory below still works
             }
         }
         val form = FormBody.Builder().add("hashes", torrentId).add("category", label).build()
-        post("api/v2/torrents/setCategory", form).use { it.readBodyOrThrow() }
+        post("api/v2/torrents/setCategory", form).useOnIo { it.readBodyOrThrow() }
     }
 
     override val supportsAltSpeedLimits: Boolean get() = true
 
     override suspend fun isAltSpeedLimitsEnabled(): Boolean =
-        get("api/v2/transfer/speedLimitsMode").use { it.readBodyOrThrow() }.trim() == "1"
+        get("api/v2/transfer/speedLimitsMode").useOnIo { it.readBodyOrThrow() }.trim() == "1"
 
     /** There's no "set" endpoint, only a toggle - so only flip it if it's not already at [enabled]. */
     override suspend fun setAltSpeedLimitsEnabled(enabled: Boolean) {
         if (isAltSpeedLimitsEnabled() != enabled) {
-            post("api/v2/transfer/toggleSpeedLimitsMode", FormBody.Builder().build()).use { it.readBodyOrThrow() }
+            post("api/v2/transfer/toggleSpeedLimitsMode", FormBody.Builder().build()).useOnIo { it.readBodyOrThrow() }
         }
     }
 
@@ -261,14 +263,14 @@ class QbittorrentAdapter(
 
     /** The transfer endpoints use bytes/s, with 0 for no limit. */
     private suspend fun readLimit(endpoint: String): Long? {
-        val body = get(endpoint).use { it.readBodyOrThrow() }.trim()
+        val body = get(endpoint).useOnIo { it.readBodyOrThrow() }.trim()
         val limit = body.toLongOrNull() ?: throw DaemonException.UnexpectedResponse("Unexpected speed limit '$body'")
         return limit.takeIf { it > 0 }
     }
 
     private suspend fun writeLimit(endpoint: String, bytesPerSecond: Long?) {
         val form = FormBody.Builder().add("limit", (bytesPerSecond ?: 0L).toString()).build()
-        post(endpoint, form).use { it.readBodyOrThrow() }
+        post(endpoint, form).useOnIo { it.readBodyOrThrow() }
     }
 
     /** qBittorrent 5 renamed pause/resume to stop/start; try new name first, fall back on 404. */
@@ -276,10 +278,10 @@ class QbittorrentAdapter(
         val form = { FormBody.Builder().add("hashes", hash).build() }
         val response = post("api/v2/torrents/$newEndpoint", form(), allowNotFound = true)
         if (response.code == 404) {
-            response.close()
-            post("api/v2/torrents/$legacyEndpoint", form()).use { it.readBodyOrThrow() }
+            response.closeOnIo()
+            post("api/v2/torrents/$legacyEndpoint", form()).useOnIo { it.readBodyOrThrow() }
         } else {
-            response.use { it.readBodyOrThrow() }
+            response.useOnIo { it.readBodyOrThrow() }
         }
     }
 
@@ -323,7 +325,7 @@ class QbittorrentAdapter(
             .url(config.baseUrl + joinPath(config.path, "api/v2/auth/login"))
             .post(form)
             .build()
-        httpClient.executeOnIo(request).use { response ->
+        httpClient.executeOnIo(request).useOnIo { response ->
             if (response.code == 403) {
                 throw DaemonException.Authentication("qBittorrent blocked this address (too many failed logins)")
             }
@@ -363,7 +365,7 @@ class QbittorrentAdapter(
         val usingApiKey = !config.apiKey.isNullOrBlank()
         var response = send(build())
         if (response.code == 403 && !usingApiKey && !config.username.isNullOrEmpty()) {
-            response.close()
+            response.closeOnIo()
             loginWithBackoff()
             response = send(build())
         }
@@ -372,11 +374,11 @@ class QbittorrentAdapter(
             // cross-site checks (typical behind a reverse proxy), never for credentials
             response.code == 401 && !usingApiKey -> {
                 val message = unauthorizedMessage(response)
-                response.close()
+                response.closeOnIo()
                 throw DaemonException.Authentication(message)
             }
             response.code == 401 || response.code == 403 -> {
-                response.close()
+                response.closeOnIo()
                 throw DaemonException.Authentication(
                     // The Host-header check runs before the key is looked at, so a 401 can be either
                     if (usingApiKey) {
@@ -389,7 +391,7 @@ class QbittorrentAdapter(
             response.code == 404 && allowNotFound -> return response
             !response.isSuccessful -> {
                 val code = response.code
-                response.close()
+                response.closeOnIo()
                 throw DaemonException.UnexpectedResponse("qBittorrent returned HTTP $code")
             }
         }

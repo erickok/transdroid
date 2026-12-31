@@ -61,6 +61,16 @@ internal suspend fun OkHttpClient.executeOnIo(request: Request): Response =
     }
 
 /**
+ * [use], but on IO: closing an HTTPS body that wasn't read to its end reads the socket to discard
+ * the rest, which throws NetworkOnMainThreadException on the main thread.
+ */
+internal suspend fun <T> Response.useOnIo(block: suspend (Response) -> T): T =
+    withContext(Dispatchers.IO) { use { block(it) } }
+
+/** [Response.close] on IO, for the same reason as [useOnIo]. */
+internal suspend fun Response.closeOnIo() = withContext(Dispatchers.IO) { close() }
+
+/**
  * TLS alerts the server sends about the client's certificate, as worded by the JDK ("Received
  * fatal alert: bad_certificate") and by Android's BoringSSL ("TLSV1_ALERT_UNKNOWN_CA", and
  * "TLSV1_CERTIFICATE_REQUIRED" for TLS 1.3's alert). Failures to verify the server are raised
