@@ -29,6 +29,7 @@
   --dl:#3f68b8; --dl-track:#d3ddf2;
   --seed:#4d7d2a; --seed-track:#d3e6be;
   --idle:#8a8d80; --idle-track:#d6d9cb;
+  --done:#6f9254;    --done-track:#dde7d2; /* paused once complete */
   --wait:#9a7b33; --wait-track:#e7ddc6;
 
   --shadow-1:0 1px 2px rgba(31,35,22,.14), 0 1px 3px rgba(31,35,22,.10);
@@ -111,7 +112,7 @@ body{
 .lead .msr{font-size:22px; color:var(--muted);}
 .row.sel .lead .msr{color:var(--sel-fg);}
 .stripe{position:absolute; left:27.5px; width:3px; top:42px; bottom:15px; border-radius:2px; pointer-events:none;}
-.stripe.down{background:var(--dl);} .stripe.seed{background:var(--seed);} .stripe.idle{background:var(--idle);} .stripe.wait{background:var(--wait);}
+.stripe.down{background:var(--dl);} .stripe.seed{background:var(--seed);} .stripe.idle{background:var(--idle);} .stripe.done{background:var(--done);} .stripe.wait{background:var(--wait);}
 .titlerow{display:flex; align-items:baseline; gap:10px; min-width:0;}
 .name{flex:1; min-width:0; font-size:15px; font-weight:600; letter-spacing:.1px; color:var(--on-surface); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .tag{flex:none; font-size:12px; font-weight:500; color:var(--muted);}
@@ -142,6 +143,7 @@ body{
 .d-badge.down{background:var(--dl-track); color:var(--dl);}
 .d-badge.seed{background:var(--primary-container); color:var(--seed);}
 .d-badge.idle{background:var(--surface-highest); color:var(--idle);}
+.d-badge.done{background:var(--done-track); color:var(--done);}
 .d-badge.wait{background:var(--wait-track); color:var(--wait);}
 .d-badge .msr{font-size:27px;}
 .d-htext{flex:1; min-width:0;}
@@ -284,8 +286,8 @@ body{
   </div></div>
 
 <script>
-const ICON = { down:'download', seed:'upload', idle:'pause', wait:'schedule' };
-const STATUS = { down:'Downloading', seed:'Seeding', idle:'Paused', wait:'Queued' };
+const ICON = { down:'download', seed:'upload', idle:'pause', done:'pause', wait:'schedule' };
+const STATUS = { down:'Downloading', seed:'Seeding', idle:'Paused', done:'Paused', wait:'Queued' };
 
 const items = [
   { name:'Book 1', state:'down', pct:38.3, tag:'1h 8m left',
@@ -304,7 +306,7 @@ const items = [
     files:[ {n:'distro-live.iso', s:'194.1 MB', p:100, prio:'normal'} ],
     trackers:[ {h:'linuxtracker.org', d:'2 seeds · 0 peers'} ] },
 
-  { name:'Mix tape 3', state:'idle', pct:100, tag:'Paused',
+  { name:'Mix tape 3', state:'done', pct:100, tag:'Paused',
     detail:'474.3 MB · complete',
     left:{icon:'sync_alt', text:'Ratio 0.0'}, note:'Uploaded 3.8 MB',
     label:'Music',
@@ -396,7 +398,7 @@ const PEERS = {
 };
 
 function renderDetail(it){
-  const paused = it.state==='idle' || it.state==='wait';
+  const paused = it.state==='idle' || it.state==='done' || it.state==='wait';
   const primary = paused
     ? `<button class="btn btn-primary"><span class="msr fill">play_arrow</span> ${it.state==='wait'?'Start now':'Resume'}</button>`
     : `<button class="btn btn-primary"><span class="msr fill">pause</span> Pause</button>`;
@@ -459,7 +461,7 @@ function renderDetail(it){
       <div class="d-badge ${it.state}"><span class="msr fill">${ICON[it.state]}</span></div>
       <div class="d-htext">
         <h2>${it.name}</h2>
-        <div class="sub"><span class="pill"><span class="msr" style="font-size:15px">${it.state==='down'?'download':it.state==='seed'?'upload':it.state==='idle'?'pause':'schedule'}</span>${STATUS[it.state]}</span>
+        <div class="sub"><span class="pill"><span class="msr" style="font-size:15px">${it.state==='down'?'download':it.state==='seed'?'upload':(it.state==='idle'||it.state==='done')?'pause':'schedule'}</span>${STATUS[it.state]}</span>
           <span class="pill"><span class="msr" style="font-size:15px">label</span>${it.label}</span></div>
       </div>
     </div>
@@ -502,6 +504,7 @@ const COLOR = {
   down:{ active:'var(--dl)',   track:'var(--dl-track)' },
   seed:{ active:'var(--seed)', track:'var(--seed-track)' },
   idle:{ active:'var(--idle)', track:'var(--idle-track)' },
+  done:{ active:'var(--done)', track:'var(--done-track)' },
   wait:{ active:'var(--wait)', track:'var(--wait-track)' },
 };
 let waveId = 0;

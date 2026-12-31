@@ -28,6 +28,7 @@
   --dl:#3f68b8;      --dl-track:#d3ddf2;
   --seed:#4d7d2a;    --seed-track:#d3e6be;
   --idle:#8a8d80;    --idle-track:#d6d9cb;
+  --done:#6f9254;    --done-track:#dde7d2; /* paused once complete */
   --wait:#9a7b33;    --wait-track:#e7ddc6;
 
   /* label hues (match the filter drawer / set-label sheet) */
@@ -113,6 +114,7 @@ body{
 .stripe.down{background:var(--dl);}
 .stripe.seed{background:var(--seed);}
 .stripe.idle{background:var(--idle);}
+.stripe.done{background:var(--done);}
 .stripe.wait{background:var(--wait);}
 
 .titlerow{display:flex; align-items:baseline; gap:10px; min-width:0;}
@@ -247,7 +249,7 @@ const items = [
   { name:'CD Image 2', state:'seed', pct:100,
     detail:'194.1 MB · complete', tag:'Seeding', label:{cls:'soft', text:'Software'},
     left:{icon:'sync_alt', text:'Ratio 1.6'}, note:'Uploaded 311.7 MB' },
-  { name:'Mix tape 3', state:'idle', pct:100,
+  { name:'Mix tape 3', state:'done', pct:100,
     detail:'474.3 MB · complete', tag:'Paused', label:{cls:'music', text:'Music'},
     left:{icon:'sync_alt', text:'Ratio 0.0'}, note:'Uploaded 3.8 MB' },
   { name:'App 4', state:'down', pct:47.8,
@@ -259,9 +261,12 @@ const items = [
   { name:'Book 6', state:'wait', pct:0,
     detail:'4.6 GB', tag:'Queued', label:null,
     left:{icon:'schedule', text:'In queue'}, note:'Waiting to download' },
+  { name:'Album 7', state:'idle', pct:62,
+    detail:'301.2 MB of 485.8 MB · <b>62.0%</b>', tag:'Paused', label:{cls:'music', text:'Music'},
+    left:{icon:'sync_alt', text:'Ratio 0.0'}, note:'Uploaded 0 B' },
 ];
 
-const ICON = { down:'download', seed:'upload', idle:'pause', wait:'schedule' };
+const ICON = { down:'download', seed:'upload', idle:'pause', done:'pause', wait:'schedule' };
 const list = document.getElementById('list');
 
 items.forEach(it=>{
@@ -289,6 +294,7 @@ const COLOR = {
   down:{ active:'var(--dl)',   track:'var(--dl-track)' },
   seed:{ active:'var(--seed)', track:'var(--seed-track)' },
   idle:{ active:'var(--idle)', track:'var(--idle-track)' },
+  done:{ active:'var(--done)', track:'var(--done-track)' },
   wait:{ active:'var(--wait)', track:'var(--wait-track)' },
 };
 
