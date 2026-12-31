@@ -18,6 +18,7 @@
     <string name="torrents_retry">Opnieuw proberen</string>
     <string name="torrents_alt_speed_on">Alternatieve snelheidslimieten staan aan</string>
     <string name="torrents_alt_speed_off">Alternatieve snelheidslimieten staan uit</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Alles</string>
     <string name="filter_downloading">Downloaden</string>
     <string name="filter_seeding">Seeden</string>
@@ -407,7 +408,7 @@
     <string name="about_report_issue">Meld een probleem</string>
     <string name="about_report_issue_subtitle">Bugs en feature-aanvragen</string>
     <string name="about_support_section">Ondersteuning</string>
-    <string name="about_footer">©️ 2010–2026 Transdroid\nVrijgegeven onder de GNU GPL-3.0 licentie</string>
+    <string name="about_footer">©️ 2010–2026 Transdroid\nvrijgegeven onder de GNU GPL-3.0 licentie</string>
     <!-- Changelog -->
     <string name="changelog_title">Wat is er nieuw</string>
     <string name="changelog_latest">Meest recent</string>

@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Värskenda</string>
     <string name="torrents_settings">Sätted</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Kõik</string>
     <string name="filter_downloading">Allalaadimine</string>
     <string name="filter_paused">Peatatud</string>

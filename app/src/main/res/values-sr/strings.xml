@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <!-- Navigation / filter drawer -->
     <!-- Torrents bottom toolbar -->
     <!-- Torrent row -->

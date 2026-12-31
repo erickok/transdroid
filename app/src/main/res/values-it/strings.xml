@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Aggiorna</string>
     <string name="torrents_settings">Impostazioni</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Tutti</string>
     <string name="filter_downloading">In download</string>
     <string name="filter_seeding">In invio</string>

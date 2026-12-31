@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">更新</string>
     <string name="torrents_settings">設定</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">すべて</string>
     <string name="filter_downloading">ダウンロード中</string>
     <string name="filter_seeding">シード中</string>

@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Osveži</string>
     <string name="torrents_settings">Nastavitve</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Vse</string>
     <string name="filter_downloading">Prejemanje</string>
     <string name="filter_seeding">Sejanje</string>

@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">새로고침</string>
     <string name="torrents_settings">설정</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">모두</string>
     <string name="filter_downloading">다운로드 중</string>
     <string name="filter_seeding">배포 중</string>

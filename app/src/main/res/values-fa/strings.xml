@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">بارگذاری مجدد</string>
     <string name="torrents_settings">تنظیمات</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">همه</string>
     <string name="filter_downloading">دانلود</string>
     <string name="filter_seeding">بذر</string>

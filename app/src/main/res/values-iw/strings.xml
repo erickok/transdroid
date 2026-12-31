@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">רענן</string>
     <string name="torrents_settings">הגדרות</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">הכל</string>
     <string name="filter_downloading">מוריד</string>
     <string name="filter_seeding">משתף</string>

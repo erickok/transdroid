@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Обновити</string>
     <string name="torrents_settings">Налаштування</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Все</string>
     <string name="filter_downloading">Скачано</string>
     <string name="filter_seeding">Роздано</string>

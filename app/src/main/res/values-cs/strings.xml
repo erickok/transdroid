@@ -3,6 +3,7 @@
     <!-- Torrents list -->
     <string name="torrents_refresh">Obnovit</string>
     <string name="torrents_settings">Nastavení</string>
+    <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
     <string name="filter_all">Vše</string>
     <string name="filter_downloading">Stahování</string>
     <string name="filter_seeding">Odesílání</string>
