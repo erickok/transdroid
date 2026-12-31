@@ -26,6 +26,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -57,11 +58,13 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -104,6 +107,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -499,38 +503,108 @@ private fun CredentialsSection(form: EditServerFormState) {
     )
 }
 
-/** The client certificate for servers that require mutual TLS; picked from Android's own store. */
+/**
+ * The client certificate for servers that require mutual TLS, picked from Android's own store.
+ * Follows design/mockups/transdroid-m3-server-config.html.
+ */
 @Composable
 private fun ClientCertificateSection(form: EditServerFormState) {
-    // Only meaningful over HTTPS, but a chosen one stays visible so it can be removed
-    if (!form.useSsl && !(form.localNetworkEnabled && form.localUseSsl) && form.clientCertAlias.isBlank()) return
+    // Only meaningful over HTTPS, but one that is switched on stays visible so it can be turned off
+    if (!form.useSsl && !(form.localNetworkEnabled && form.localUseSsl) && !form.clientCertEnabled) return
     val activity = LocalContext.current.findActivity() ?: return
-    Text(stringResource(R.string.settings_client_cert), style = MaterialTheme.typography.titleSmall)
-    Text(
-        form.clientCertAlias.ifBlank { stringResource(R.string.settings_client_cert_summary) },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-            onClick = {
-                // Answers on a background thread, with null when the user backs out
-                KeyChain.choosePrivateKeyAlias(
-                    activity,
-                    { alias -> if (alias != null) activity.runOnUiThread { form.clientCertAlias = alias } },
-                    null,
-                    null,
-                    form.host.trim().ifBlank { null },
-                    form.port.toIntOrNull()?.takeIf { it in 1..65535 } ?: -1,
-                    form.clientCertAlias.ifBlank { null },
+    val alias = form.clientCertAlias
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Row(
+                Modifier.padding(16.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_client_cert), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        stringResource(R.string.settings_client_cert_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = form.clientCertEnabled,
+                    onCheckedChange = {
+                        form.clientCertEnabled = it
+                        if (!it) form.clientCertAlias = ""
+                    },
                 )
-            },
-        ) {
-            Text(stringResource(R.string.settings_client_cert_select))
-        }
-        if (form.clientCertAlias.isNotBlank()) {
-            TextButton(onClick = { form.clientCertAlias = "" }) {
-                Text(stringResource(R.string.settings_client_cert_remove))
+            }
+            if (form.clientCertEnabled) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                ) {
+                    Row(
+                        Modifier.padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = if (alias.isNotBlank()) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = if (alias.isNotBlank()) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(if (alias.isNotBlank()) Icons.Rounded.VerifiedUser else Icons.Rounded.Badge, contentDescription = null)
+                            }
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                alias.ifBlank { stringResource(R.string.settings_client_cert_none) },
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                stringResource(if (alias.isNotBlank()) R.string.settings_client_cert_source else R.string.settings_client_cert_none_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                // Answers on a background thread, with null when the user backs out
+                                KeyChain.choosePrivateKeyAlias(
+                                    activity,
+                                    { picked -> if (picked != null) activity.runOnUiThread { form.clientCertAlias = picked } },
+                                    null,
+                                    null,
+                                    form.host.trim().ifBlank { null },
+                                    form.port.toIntOrNull()?.takeIf { it in 1..65535 } ?: -1,
+                                    alias.ifBlank { null },
+                                )
+                            },
+                            // secondaryContainer is the surface colour in this theme, so tonal uses tertiary
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            ),
+                        ) {
+                            Text(stringResource(if (alias.isNotBlank()) R.string.settings_client_cert_change else R.string.settings_client_cert_select))
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.settings_client_cert_install),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
+                )
             }
         }
     }

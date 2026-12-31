@@ -43,6 +43,8 @@ class EditServerFormState(existing: ServerProfile?) {
     var apiKey by mutableStateOf(existing?.apiKey.orEmpty())
     var pinnedCert by mutableStateOf(existing?.pinnedCertSha256.orEmpty())
     var clientCertAlias by mutableStateOf(existing?.clientCertAlias.orEmpty())
+    /** The client certificate switch; on without an alias while the user has yet to pick one. */
+    var clientCertEnabled by mutableStateOf(clientCertAlias.isNotBlank())
     var customHeaders by mutableStateOf(existing?.customHeaders.orEmpty())
     var hostError by mutableStateOf(false)
     var portError by mutableStateOf(false)
@@ -281,7 +283,7 @@ class EditServerFormState(existing: ServerProfile?) {
                     form.url, form.overridden, form.rtorrentUseUrl,
                     form.localNetworkEnabled, ArrayList(form.localSsids), form.localSsidDraft, form.localHost,
                     form.localPort, form.localUseSsl, form.localPath, form.localUsername, form.localPassword, form.localUrl,
-                    form.xirvikExpanded, form.xirvikServer, form.xirvikUser, form.xirvikPass, form.clientCertAlias,
+                    form.xirvikExpanded, form.xirvikServer, form.xirvikUser, form.xirvikPass, form.clientCertAlias, form.clientCertEnabled,
                 )
             },
             restore = { saved ->
@@ -299,7 +301,7 @@ class EditServerFormState(existing: ServerProfile?) {
                     localSsidDraft = string(); localHost = string(); localPort = string(); localUseSsl = bool()
                     localPath = string(); localUsername = string(); localPassword = string(); localUrl = string()
                     xirvikExpanded = bool(); xirvikServer = string(); xirvikUser = string(); xirvikPass = string()
-                    clientCertAlias = string()
+                    clientCertAlias = string(); clientCertEnabled = bool()
                     urlUnparsed = url.isNotBlank() && parseServerUrl(url) == null
                     localUrlUnparsed = localUrl.isNotBlank() && parseServerUrl(localUrl) == null
                 }

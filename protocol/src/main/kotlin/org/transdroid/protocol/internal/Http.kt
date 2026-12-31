@@ -62,13 +62,15 @@ internal suspend fun OkHttpClient.executeOnIo(request: Request): Response =
 
 /**
  * TLS alerts the server sends about the client's certificate, as worded by the JDK ("Received
- * fatal alert: bad_certificate") and by Android's BoringSSL ("TLSV1_ALERT_UNKNOWN_CA"). Failures to
- * verify the server are raised locally and match neither.
+ * fatal alert: bad_certificate") and by Android's BoringSSL ("TLSV1_ALERT_UNKNOWN_CA", and
+ * "TLSV1_CERTIFICATE_REQUIRED" for TLS 1.3's alert). Failures to verify the server are raised
+ * locally and match neither. OpenSSL-based servers (HAProxy, Python) refuse a missing certificate
+ * with a plain handshake_failure; on a modern server a cipher mismatch, its other cause, is rare.
  */
-private val CLIENT_CERTIFICATE_ALERT = Regex(
-    "(Received fatal alert: |_ALERT_)" +
+internal val CLIENT_CERTIFICATE_ALERT = Regex(
+    "(Received fatal alert: |_ALERT_|TLSV1_)" +
         "(certificate_required|bad_certificate|unknown_ca|certificate_unknown|certificate_expired|" +
-        "certificate_revoked|access_denied)",
+        "certificate_revoked|access_denied|handshake_failure)",
     RegexOption.IGNORE_CASE,
 )
 

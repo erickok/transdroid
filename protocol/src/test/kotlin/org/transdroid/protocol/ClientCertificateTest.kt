@@ -26,9 +26,12 @@ import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
+import org.transdroid.protocol.internal.CLIENT_CERTIFICATE_ALERT
 import org.transdroid.protocol.internal.executeOnIo
 
 class ClientCertificateTest {
@@ -130,5 +133,16 @@ class ClientCertificateTest {
     @Test
     fun `the fingerprint of a server requiring a certificate can still be read`() = runTest {
         assertEquals(serverPin, Tls.fetchCertificate(server.hostName, server.port).sha256)
+    }
+
+    @Test
+    fun `Android's wording of a refused client certificate is recognised`() {
+        // As logged by BoringSSL on an API 34 emulator
+        val boring = "Read error: ssl=0xb4: Failure in SSL library, usually a protocol error\nerror:10000410:SSL routines:OPENSSL_internal:"
+        assertTrue(CLIENT_CERTIFICATE_ALERT.containsMatchIn(boring + "SSLV3_ALERT_HANDSHAKE_FAILURE"))
+        assertTrue(CLIENT_CERTIFICATE_ALERT.containsMatchIn(boring + "TLSV1_CERTIFICATE_REQUIRED"))
+        assertTrue(CLIENT_CERTIFICATE_ALERT.containsMatchIn(boring + "TLSV1_ALERT_UNKNOWN_CA"))
+        // A server certificate this phone does not trust is a local failure, not an alert
+        assertFalse(CLIENT_CERTIFICATE_ALERT.containsMatchIn("Trust anchor for certification path not found."))
     }
 }
