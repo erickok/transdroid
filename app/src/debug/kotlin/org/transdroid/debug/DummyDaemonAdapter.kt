@@ -104,6 +104,10 @@ class DummyDaemonAdapter : DaemonAdapter {
         mutate(torrentId) { it.copy(status = if (it.progress >= 1f) TorrentStatus.SEEDING else TorrentStatus.DOWNLOADING) }
     }
 
+    override val supportsForceStart: Boolean = true
+
+    override suspend fun forceStart(torrentId: String) = start(torrentId)
+
     override suspend fun pause(torrentId: String) = mutex.withLock {
         mutate(torrentId) { it.copy(status = TorrentStatus.PAUSED, downloadRate = 0, uploadRate = 0) }
     }
@@ -238,7 +242,8 @@ class DummyDaemonAdapter : DaemonAdapter {
         torrents[torrentId] ?: throw DaemonException.UnexpectedResponse("Unknown dummy torrent $torrentId")
 
     private fun mutate(torrentId: String, block: (Torrent) -> Torrent) {
-        torrents[torrentId] = block(requireTorrent(torrentId))
+        // canStart is a constructor default, so a copy with a new status would keep the old one
+        torrents[torrentId] = block(requireTorrent(torrentId)).let { it.copy(canStart = it.status.canStart) }
     }
 
     /** Advances one poll's worth of simulated progress, or reverts a just-shown "Checking" flash. */

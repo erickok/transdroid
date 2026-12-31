@@ -128,4 +128,18 @@ class TorrentFiltersTest {
         // No labels on the server at all: "No label" would just match everything
         assertFalse(TorrentsUiState(torrents = listOf(torrent("a"))).drawerShowsLabels)
     }
+
+    @Test
+    fun `Start applies to queued torrents only where the client can force-start them`() {
+        val queued = torrent("q", status = TorrentStatus.QUEUED)
+        val deluge = TorrentsUiState(torrents = listOf(queued), selection = setOf("q"))
+        assertFalse(deluge.canForceStart(queued))
+        assertFalse(deluge.selectionCanStart)
+        assertTrue("Pause still takes it out of the queue", deluge.selectionCanPause)
+
+        val transmission = deluge.copy(forceStartSupported = true)
+        assertTrue(transmission.canForceStart(queued))
+        assertTrue(transmission.selectionCanStart)
+        assertFalse(transmission.canForceStart(torrent("p", status = TorrentStatus.PAUSED)))
+    }
 }

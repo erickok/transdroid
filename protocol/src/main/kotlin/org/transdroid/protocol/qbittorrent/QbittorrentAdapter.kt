@@ -149,6 +149,14 @@ class QbittorrentAdapter(
         hashesActionWithFallback("stop", "pause", torrentId)
     }
 
+    override val supportsForceStart: Boolean get() = true
+
+    // A later normal start or pause clears the forced flag again
+    override suspend fun forceStart(torrentId: String) {
+        val form = FormBody.Builder().add("hashes", torrentId).add("value", "true").build()
+        post("api/v2/torrents/setForceStart", form).useOnIo { it.readBodyOrThrow() }
+    }
+
     override suspend fun remove(torrentId: String, deleteData: Boolean) {
         val form = FormBody.Builder()
             .add("hashes", torrentId)

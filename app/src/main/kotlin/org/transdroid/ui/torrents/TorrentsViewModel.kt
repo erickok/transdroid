@@ -193,6 +193,8 @@ data class TorrentsUiState(
     val altSpeedEnabled: Boolean = false,
     /** Whether the active server's client can read and set global speed limits. */
     val speedLimitsSupported: Boolean = false,
+    /** Whether the active server's client can start a queued torrent now, skipping its queue. */
+    val forceStartSupported: Boolean = false,
     /** The server's global limits as last loaded for the speed limits dialog; null until loaded. */
     val speedLimits: SpeedLimits? = null,
     val speedLimitsLoading: Boolean = false,
@@ -264,10 +266,13 @@ data class TorrentsUiState(
         get() = torrents.filter { it.id in selection }
 
     val selectionCanStart: Boolean
-        get() = selectedTorrents.any { it.canStart }
+        get() = selectedTorrents.any { it.canStart || canForceStart(it) }
 
     val selectionCanPause: Boolean
         get() = selectedTorrents.any { !it.canStart }
+
+    /** A queued torrent on a client that can start it now; Start force-starts it then. */
+    fun canForceStart(torrent: Torrent): Boolean = forceStartSupported && torrent.status == TorrentStatus.QUEUED
 
     val selectedTorrent: Torrent?
         get() = torrents.firstOrNull { it.id == selectedTorrentId }
@@ -438,6 +443,7 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
                     trackerEditing = adapter.trackerEditing,
                     altSpeedEnabled = altSpeedEnabled,
                     speedLimitsSupported = adapter.supportsSpeedLimits,
+                    forceStartSupported = adapter.supportsForceStart,
                 ).withPrunedSelection() // Torrents removed elsewhere, or that left the filter, drop out
             }
             container.widgetStateRepository.update(profile.id, profile.displayName, torrents)
@@ -596,7 +602,13 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         _ui.update { it.copy(bulkResult = null) }
     }
 
-    fun startSelected() = runBulk(BulkAction.START, { it.canStart }) { adapter, t -> adapter.start(t.id) }
+    /** Paused torrents get a normal start, which respects the client's queue; queued ones are forced. */
+    fun startSelected() {
+        val ui = _ui.value
+        runBulk(BulkAction.START, { it.canStart || ui.canForceStart(it) }) { adapter, t ->
+            if (ui.canForceStart(t)) adapter.forceStart(t.id) else adapter.start(t.id)
+        }
+    }
 
     fun pauseSelected() = runBulk(BulkAction.PAUSE, { !it.canStart }) { adapter, t -> adapter.pause(t.id) }
 
@@ -651,6 +663,10 @@ class TorrentsViewModel(private val container: AppContainer) : ViewModel() {
         runAction { adapter ->
             if (torrent.canStart) adapter.start(torrent.id) else adapter.pause(torrent.id)
         }
+    }
+
+    fun forceStart(torrent: Torrent) {
+        runAction { adapter -> adapter.forceStart(torrent.id) }
     }
 
     fun remove(torrent: Torrent, deleteData: Boolean) {

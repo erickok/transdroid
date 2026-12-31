@@ -69,6 +69,16 @@ interface DaemonAdapter {
 
     suspend fun pause(torrentId: String)
 
+    /** Whether [forceStart] applies to this client. */
+    val supportsForceStart: Boolean get() = false
+
+    /**
+     * Starts a queued torrent now, skipping the client's queue (Transmission's Resume Now,
+     * qBittorrent's Force Resume).
+     */
+    suspend fun forceStart(torrentId: String): Unit =
+        throw UnsupportedOperationException("Force start is not supported")
+
     suspend fun remove(torrentId: String, deleteData: Boolean)
 
     suspend fun listFiles(torrentId: String): List<TorrentFile>

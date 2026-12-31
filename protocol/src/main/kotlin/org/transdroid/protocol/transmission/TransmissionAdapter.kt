@@ -119,6 +119,12 @@ class TransmissionAdapter(
         request("torrent-stop") { putIds(torrentId) }
     }
 
+    override val supportsForceStart: Boolean get() = true
+
+    override suspend fun forceStart(torrentId: String) {
+        request("torrent-start-now") { putIds(torrentId) }
+    }
+
     override suspend fun remove(torrentId: String, deleteData: Boolean) {
         request("torrent-remove") {
             putIds(torrentId)

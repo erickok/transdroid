@@ -390,6 +390,19 @@ class QbittorrentAdapterTest {
     }
 
     @Test
+    fun `force start sets the forced flag`() = runTest {
+        server.enqueue(loginOk())
+        server.enqueue(MockResponse().setBody(""))
+
+        adapter().forceStart("abcdef")
+
+        server.takeRequest() // login
+        val request = server.takeRequest()
+        assertEquals("/api/v2/torrents/setForceStart", request.path)
+        assertEquals("hashes=abcdef&value=true", request.body.readUtf8())
+    }
+
+    @Test
     fun `expired session re-authenticates once`() = runTest {
         server.enqueue(loginOk())
         server.enqueue(MockResponse().setResponseCode(403))

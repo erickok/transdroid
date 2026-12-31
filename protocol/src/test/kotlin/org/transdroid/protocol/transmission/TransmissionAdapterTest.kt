@@ -224,6 +224,17 @@ class TransmissionAdapterTest {
     }
 
     @Test
+    fun `force start sends torrent-start-now`() = runTest {
+        server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{}}"""))
+
+        adapter.forceStart("42")
+
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body.contains("\"method\":\"torrent-start-now\""))
+        assertTrue(body.contains("\"ids\":[42]"))
+    }
+
+    @Test
     fun `add by url sends torrent-add with filename`() = runTest {
         server.enqueue(MockResponse().setBody("""{"result":"success","arguments":{}}"""))
 

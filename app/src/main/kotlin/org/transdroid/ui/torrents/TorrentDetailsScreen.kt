@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,7 +70,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -234,6 +235,7 @@ fun TorrentDetailsContent(
             Column(Modifier.onSizeChanged { aboveTabContentPx = it.height }) {
                 DetailsSummary(
                     torrent = torrent,
+                    canForceStart = ui.canForceStart(torrent),
                     viewModel = viewModel,
                     onRemove = { showRemoveDialog = true },
                     onSetLabel = { showLabelSheet = true },
@@ -394,6 +396,7 @@ private fun Modifier.minWidthKeepingIntrinsics(minWidthPx: Int): Modifier = layo
 @Composable
 private fun DetailsSummary(
     torrent: Torrent,
+    canForceStart: Boolean,
     viewModel: TorrentsViewModel,
     onRemove: () -> Unit,
     onSetLabel: () -> Unit,
@@ -403,25 +406,51 @@ private fun DetailsSummary(
         DetailsHeader(torrent)
 
         Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val showStart = torrent.canStart
+        // Icon buttons carry their own padding, so a small gap leaves the main button room for its label
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            // A queued torrent the client can force-start gets Start now; Pause then moves to an icon button
+            val showStart = torrent.canStart || canForceStart
             Button(
-                onClick = { viewModel.toggleStartPause(torrent) },
+                onClick = { if (canForceStart) viewModel.forceStart(torrent) else viewModel.toggleStartPause(torrent) },
                 shape = MaterialTheme.shapes.extraLarge,
+                contentPadding = PaddingValues(horizontal = 16.dp),
                 modifier = Modifier.weight(1f).height(48.dp),
             ) {
-                Icon(if (showStart) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (showStart) R.string.details_start else R.string.details_pause))
+                // Start now shares the row with the Pause button, so it drops its icon to fit its label
+                if (!canForceStart) {
+                    Icon(if (showStart) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    stringResource(
+                        when {
+                            canForceStart -> R.string.details_start_now
+                            showStart -> R.string.details_start
+                            else -> R.string.details_pause
+                        },
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            OutlinedButton(
-                onClick = onRemove,
-                shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.height(48.dp),
-            ) {
-                Icon(Icons.Rounded.Delete, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.details_remove))
+            if (canForceStart) {
+                IconTooltip(stringResource(R.string.details_pause)) {
+                    IconButton(
+                        onClick = { viewModel.toggleStartPause(torrent) },
+                        modifier = Modifier.size(48.dp),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    ) {
+                        Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.details_pause))
+                    }
+                }
+            }
+            // Icon-only, like the others, so the main button keeps room for its label
+            IconTooltip(stringResource(R.string.details_remove)) {
+                OutlinedIconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.details_remove))
+                }
             }
             IconTooltip(stringResource(R.string.details_check_data)) {
                 IconButton(

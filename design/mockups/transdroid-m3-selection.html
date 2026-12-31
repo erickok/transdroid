@@ -148,6 +148,7 @@ header.page p{margin:4px 0 0;font-size:13px;opacity:.8;font-weight:400;}
   <h1>Selection mode: long-press to select, act on one or many torrents
     <p>Long-press a row to start selecting. Tap rows to add or remove them. Tap a row without a selection to open its details. Try both devices.</p>
   </h1>
+  <button class="pgbtn" id="client">Client: Transmission / qBittorrent</button>
   <button class="pgbtn" id="reset">Reset</button>
   <button class="pgbtn" id="theme">Dark theme</button>
 </header>
@@ -163,7 +164,8 @@ header.page p{margin:4px 0 0;font-size:13px;opacity:.8;font-weight:400;}
   <h3>Phone</h3>
   <ul><li>Top bar becomes the selection bar: close, "N selected", select all (within the current filter).</li>
   <li>The floating speed toolbar turns into the action toolbar at thumb height: Start, Pause, Check data, Label, Move, Remove, with the same filled icons as the details screen. The Add button hides.</li>
-  <li>Start/Pause are only enabled when some selected torrent can be started or paused.</li></ul>
+  <li>Start/Pause are only enabled when some selected torrent can be started or paused.</li>
+  <li>Start also force-starts queued torrents on clients that can (Transmission's Resume Now, qBittorrent's Force Resume), skipping the client's queue. Paused torrents get a normal start, which still respects the queue. On Deluge, queued torrents can't be started; select only those and Start stays disabled.</li></ul>
   <h3>Tablet</h3>
   <ul><li>The selection bar spans both panes, as the normal tablet top bar does; its actions live in the summary pane, so they're not repeated in the bar.</li>
   <li>The details pane shows a summary of the selection (count, size, speeds, labels, the selected torrents) with large action buttons, instead of one torrent's details.</li>
@@ -187,10 +189,12 @@ const DATA=[
 const HINT=`<div class="hint"><span class="msr">touch_app</span>Tip: long-press a torrent to select it, then tap others to act on several at once.</div>`;
 const ICON={down:'download',seed:'upload',idle:'pause',wait:'schedule'};
 const COL={down:['--dl','--dl-track'],seed:['--seed','--seed-track'],idle:['--idle','--idle-track'],wait:['--wait','--wait-track']};
+// Mockup-only: whether the active client can force-start a queued torrent (Deluge can't)
+let forceStart=true;
 const GB=s=>s.endsWith('GB')?parseFloat(s):parseFloat(s)/1000;
 function make(root,tablet){
   let items=DATA.map(d=>({...d})), sel=new Set(), open=tablet?2:null, hinted=false, snackT;
-  const canStart=t=>t.st==='idle'||t.st==='wait', canPause=t=>t.st==='down'||t.st==='seed'||t.st==='wait';
+  const canStart=t=>t.st==='idle'||(t.st==='wait'&&forceStart), canPause=t=>t.st==='down'||t.st==='seed'||t.st==='wait';
   function snack(msg){clearTimeout(snackT);root.querySelector('.snack')?.remove();const s=document.createElement('div');s.className='snack fade';s.textContent=msg;root.appendChild(s);snackT=setTimeout(()=>s.remove(),2600);}
   function act(kind){
     const chosen=items.filter(t=>sel.has(t.id)); const n=chosen.length;
@@ -291,6 +295,7 @@ function make(root,tablet){
 }
 const resets=[make(document.getElementById('phone'),false),make(document.getElementById('tablet'),true)];
 document.getElementById('reset').onclick=()=>resets.forEach(r=>r());
+document.getElementById('client').onclick=e=>{forceStart=!forceStart;e.target.textContent=forceStart?'Client: Transmission / qBittorrent':'Client: Deluge';resets.forEach(r=>r());};
 document.getElementById('theme').onclick=e=>{document.body.classList.toggle('dark');e.target.textContent=document.body.classList.contains('dark')?'Light theme':'Dark theme';};
 </script>
 </body>

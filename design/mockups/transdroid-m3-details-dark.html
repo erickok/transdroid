@@ -107,6 +107,7 @@ body{
 .dtab:hover{color:var(--on-surface-var);}
 .dtab.sel{color:var(--primary);}
 .dtab.sel::after{content:""; position:absolute; left:14px; right:14px; bottom:-1px; height:3px; border-radius:3px 3px 0 0; background:var(--primary);}
+.hidden{display:none !important;}
 .panel{display:none;} .panel.sel{display:block;}
 
 /* split overview */
@@ -197,7 +198,13 @@ body{
 </style>
 </head>
 <body>
-  <div class="mock-ctl" role="group" aria-label="Mockup: tracker actions per client">
+  <div class="mock-ctl" id="stateCtl" role="group" aria-label="Mockup: torrent state">
+    <span>Mockup · torrent</span>
+    <button class="on" data-state="down">Downloading</button>
+    <button data-state="queued">Queued · Transmission, qBittorrent</button>
+    <button data-state="queued-deluge">Queued · Deluge</button>
+  </div>
+  <div class="mock-ctl" id="clientCtl" role="group" aria-label="Mockup: tracker actions per client">
     <span>Mockup · client</span>
     <button class="on" data-mode="remove">qBittorrent · Transmission · Deluge</button>
     <button data-mode="disable">rTorrent</button>
@@ -222,11 +229,11 @@ body{
 
     <main class="content">
       <div class="d-head">
-        <div class="d-badge down"><span class="msr fill">download</span></div>
+        <div class="d-badge down" id="badge"><span class="msr fill">download</span></div>
         <div class="d-htext">
           <h2>Book 1</h2>
           <div class="sub">
-            <span class="pill"><span class="msr">download</span>Downloading</span>
+            <span class="pill" id="statusPill"><span class="msr">download</span>Downloading</span>
             <span class="pill"><span class="msr">label</span>Books</span>
           </div>
         </div>
@@ -234,6 +241,8 @@ body{
 
       <div class="d-actions">
         <button class="btn btn-primary" id="primaryBtn"><span class="msr fill">pause</span> Pause</button>
+        <!-- Only for a queued torrent whose client can force-start it: Start now is the main action, Pause moves here -->
+        <button class="btn btn-ic hidden" id="queuedPauseBtn" title="Pause"><span class="msr fill">pause</span></button>
         <button class="btn btn-ic" title="Remove"><span class="msr">delete</span></button>
         <button class="btn btn-ic" title="Force recheck"><span class="msr">checklist</span></button>
         <button class="btn btn-ic" title="Set label"><span class="msr">sell</span></button>
@@ -241,7 +250,7 @@ body{
 
       <div class="d-progress">
         <div class="progress" id="prog" data-h="20" data-state="down" data-pct="38.3"></div>
-        <div class="d-progline"><span><b>80.1 MB</b> of 209.3 MB</span><span>1h 8m left</span></div>
+        <div class="d-progline"><span><b>80.1 MB</b> of 209.3 MB</span><span id="progRight">1h 8m left</span></div>
       </div>
 
       <div class="tabs">
@@ -409,22 +418,45 @@ function confirmDialog(title, body, last, verb, onOk){
   sc.addEventListener('click', e=>{ if(e.target===sc || e.target.dataset.a==='cancel') sc.remove(); if(e.target.dataset.a==='ok'){ sc.remove(); onOk(); } });
   screen.appendChild(sc);
 }
-document.querySelectorAll('.mock-ctl button').forEach(b=>b.addEventListener('click', ()=>{
+document.querySelectorAll('#clientCtl button').forEach(b=>b.addEventListener('click', ()=>{
   mode = b.dataset.mode;
-  document.querySelectorAll('.mock-ctl button').forEach(x=>x.classList.toggle('on', x===b));
+  document.querySelectorAll('#clientCtl button').forEach(x=>x.classList.toggle('on', x===b));
   trackers.forEach(t=>t.on=true);
   document.querySelector('.dtab[data-tab="trackers"]').click();
   renderTrackers();
 }));
 renderTrackers();
 
-const pb = document.getElementById('primaryBtn');
-pb.addEventListener('click', ()=>{
-  const paused = pb.dataset.paused === '1';
-  pb.dataset.paused = paused ? '0' : '1';
-  pb.querySelector('.msr').textContent = paused ? 'pause' : 'play_arrow';
-  pb.childNodes[pb.childNodes.length-1].textContent = paused ? ' Pause' : ' Resume';
-});
+/*
+ * Torrent state. A queued torrent on a client that can force-start it (Transmission's Resume Now,
+ * qBittorrent's Force Resume) gets Start now as its main action, which skips the client's queue, and
+ * keeps Pause as an icon button. Deluge can't force-start, so its queued torrents keep Pause, as today.
+ */
+const STATES = {
+  down:            { badge:'down', icon:'download', pill:'Downloading', bar:'down', right:'1h 8m left', primary:['pause','Pause'],          next:'paused' },
+  paused:          { badge:'idle', icon:'pause',    pill:'Paused',      bar:'idle', right:'Paused',     primary:['play_arrow','Start'],    next:'down' },
+  queued:          { badge:'wait', icon:'schedule', pill:'Queued',      bar:'wait', right:'Queued',     primary:['play_arrow','Start now'], next:'down', queuedPause:true },
+  'queued-deluge': { badge:'wait', icon:'schedule', pill:'Queued',      bar:'wait', right:'Queued',     primary:['pause','Pause'],          next:'paused' },
+};
+const pb = document.getElementById('primaryBtn'), qpb = document.getElementById('queuedPauseBtn');
+let state = 'down';
+function setState(next){
+  state = next; const st = STATES[state];
+  const badge = document.getElementById('badge');
+  badge.className = 'd-badge ' + st.badge; badge.innerHTML = `<span class="msr fill">${st.icon}</span>`;
+  document.getElementById('statusPill').innerHTML = `<span class="msr">${st.icon}</span>${st.pill}`;
+  document.getElementById('progRight').textContent = st.right;
+  // Start now drops its icon so its label fits beside the Pause button
+  pb.innerHTML = st.queuedPause ? st.primary[1] : `<span class="msr fill">${st.primary[0]}</span> ${st.primary[1]}`;
+  qpb.classList.toggle('hidden', !st.queuedPause);
+  prog.dataset.state = st.bar; draw();
+}
+pb.addEventListener('click', ()=>setState(STATES[state].next));
+qpb.addEventListener('click', ()=>setState('paused'));
+document.querySelectorAll('#stateCtl button').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('#stateCtl button').forEach(x=>x.classList.toggle('on', x===b));
+  setState(b.dataset.state);
+}));
 </script>
 </body>
 </html>

@@ -79,6 +79,7 @@
     <string name="details_back">Back</string>
     <string name="details_start">Start</string>
     <string name="details_pause">Pause</string>
+    <string name="details_start_now">Start now</string>
     <string name="details_remove">Remove</string>
     <string name="details_remove_title">Remove torrent?</string>
     <string name="details_remove_message">%1$s will be removed from the server.</string>
