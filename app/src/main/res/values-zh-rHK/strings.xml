@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_title">Torrent</string>
     <string name="torrents_select_title">未選取任何 Torrent</string>
     <string name="torrents_select_prompt">從清單中選取 Torrent 即可查看詳細資料</string>
     <string name="torrents_no_server_title">未設定伺服器</string>
@@ -298,7 +299,40 @@
     <string name="settings_client_cert_install">請先在 Android 的安全性設定中安裝憑證和金鑰 (.p12 或 .pfx 檔案)。</string>
     <string name="settings_custom_headers">自訂 HTTP 標頭 (選填)</string>
     <string name="settings_custom_headers_summary">每行一個「名稱: 值」，會隨每個要求一併傳送。適用於反向 Proxy、自訂驗證、服務權杖等。</string>
-    <string name="settings_port_hint">用戶端在你區域網絡上的連接埠；如透過反向 Proxy 或通道使用 HTTPS 網域，請使用 443</string>
+    <string name="settings_port_hint">用戶端在你本地網絡上的連接埠；如透過反向 Proxy 或通道使用 HTTPS 網域，請使用 443</string>
+    <string name="settings_url_label">網頁介面網址</string>
+    <string name="settings_url_hint">%1$s 網頁介面的完整地址，其餘部分將由 Transdroid 自動判斷。</string>
+    <string name="settings_detected_title">偵測到的設定</string>
+    <string name="settings_detected_ssl">安全連線</string>
+    <string name="settings_yes">是</string>
+    <string name="settings_no">否</string>
+    <string name="settings_detected_host">主機</string>
+    <string name="settings_detected_folder">資料夾</string>
+    <string name="settings_override_parts">個別覆寫各部分</string>
+    <string name="settings_rtorrent_how">連線方式</string>
+    <string name="settings_rtorrent_mode_url">ruTorrent 網址</string>
+    <string name="settings_rtorrent_mode_scgi">手動 (SCGI)</string>
+    <string name="settings_rturl_label">ruTorrent 網址</string>
+    <string name="settings_rturl_hint">指向你安裝的 ruTorrent，做法與其他用戶端相同。</string>
+    <string name="settings_scgi_host">主機名稱/IP</string>
+    <string name="settings_scgi_port">SCGI 連接埠</string>
+    <string name="settings_scgi_path">SCGI 掛載路徑 (選填)</string>
+    <string name="settings_scgi_hint">直接連線至 rTorrent 的 SCGI Socket，略過網頁伺服器。</string>
+    <string name="settings_connection_help">連線說明</string>
+    <string name="settings_xirvik_title">Xirvik seedbox</string>
+    <string name="settings_xirvik_summary">自動偵測你的 rTorrent 連線設定</string>
+    <string name="settings_xirvik_action">自動設定</string>
+    <string name="settings_xirvik_server">Xirvik 主機名稱</string>
+    <string name="settings_xirvik_server_hint">例如 eplus001.xirvik.com</string>
+    <string name="settings_xirvik_detect">偵測設定</string>
+    <string name="settings_xirvik_detecting">正在偵測你的 Seedbox…</string>
+    <string name="settings_xirvik_success">已找到掛載點，請檢查下方的設定</string>
+    <string name="settings_xirvik_failed">無法自動偵測 SCGI 掛載點，因此改用 /RPC2。請檢查主機名稱和登入資料，或在下方手動編輯路徑。</string>
+    <string name="settings_help_close">知道了</string>
+    <string name="settings_help_lan_title">直接在家用網絡上連線</string>
+    <string name="settings_help_domain_title">透過網域或公用 IP</string>
+    <string name="settings_help_portal_title">位於登入入口網站或反向 Proxy 後方</string>
+    <string name="settings_help_client_cert_title">用戶端憑證 (mTLS)</string>
     <!-- Local network override -->
     <string name="settings_local_network_title">本地網絡</string>
     <string name="settings_local_network_toggle_summary">當手機連接到其中一個所選網絡時，使用其他地址和登入資料連線。</string>
@@ -396,6 +430,7 @@
     <string name="widget_pause">暫停</string>
     <string name="widget_starting">正在開始 Torrent…</string>
     <string name="widget_pausing">正在暫停 Torrent…</string>
+    <string name="widget_action_failed">小工具操作失敗：%1$s</string>
     <string name="widget_configure_title">小工具設定</string>
     <string name="widget_configure_server">要顯示的伺服器</string>
     <string name="widget_configure_direction">方向</string>
