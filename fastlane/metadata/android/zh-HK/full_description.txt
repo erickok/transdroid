@@ -1,22 +1,22 @@
-Manage the torrents on your home server or seedbox from your Android device.
+透過 Android 裝置管理家用伺服器或 Seedbox 上的 Torrent。
 
-Transdroid connects to the torrent client you already run:
+Transdroid 可連線至你正在使用的 Torrent 用戶端：
 
 * Transmission
-* qBittorrent (4.1+ and 5.x)
-* rTorrent (including ruTorrent seedboxes)
-* Deluge (1.3 and 2.x)
+* qBittorrent (4.1 或以上版本及 5.x)
+* rTorrent (包括 ruTorrent Seedbox)
+* Deluge (1.3 及 2.x)
 
-Features:
+功能：
 
-* View, filter, sort and manage running torrents; start, pause and remove them
-* Per-file progress and download priorities
-* Add torrents via magnet links, .torrent files, URLs, RSS feeds or Torznab search (Jackett/Prowlarr)
-* Labels/categories from your client, shown as filters
-* Optional notifications when torrents finish, and a home screen widget
-* Automatic discovery of torrent clients on your local network
-* Adaptive layout for phones, foldables and tablets
+* 查看、篩選、排序和管理執行中的 Torrent；開始、暫停和移除 Torrent
+* 個別檔案的進度和下載優先級
+* 透過磁力連結、.torrent 檔案、網址、RSS 訂閱源或 Torznab 搜尋 (Jackett/Prowlarr) 新增 Torrent
+* 以篩選器形式顯示用戶端的標籤／類別
+* 可選擇在 Torrent 完成時接收通知，並提供主畫面小工具
+* 自動探索本地網絡上的 Torrent 用戶端
+* 自動調整版面，適用於手機、摺疊式裝置和平板電腦
 
-Your server credentials are stored encrypted with a hardware-backed key and never leave your device. Self-signed HTTPS servers are supported by pinning their certificate.
+你的伺服器登入資料會以硬件支援的金鑰加密儲存，絕不會離開你的裝置。 Self-signed HTTPS servers are supported by pinning their certificate.
 
-Transdroid is free software, licensed under the GNU GPL v3.
+Transdroid 是自由軟件，採用 GNU GPL v3 授權。

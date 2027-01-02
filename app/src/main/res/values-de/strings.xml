@@ -1,28 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Torrents list -->
+    <string name="torrents_title">Torrents</string>
+    <string name="torrents_select_title">Kein Torrent ausgewählt</string>
+    <string name="torrents_select_prompt">Wähle einen Torrent aus der Liste aus, um Details zu sehen</string>
+    <string name="torrents_no_server_title">Kein Server eingerichtet</string>
+    <string name="torrents_no_server_message">Transmission-, rTorrent- oder qBittorrent-Server einrichten, um Torrents zu verwalten.</string>
+    <string name="torrents_no_server_button">Server hinzufügen</string>
+    <string name="torrents_no_torrents_title">Noch keine Torrents</string>
+    <string name="torrents_no_torrents_message">Füge einen mit \'+\' hinzu oder finde etwas per Suche oder RSS zum Downloaden.</string>
+    <string name="torrents_no_filter_title">Keine Treffer</string>
+    <string name="torrents_no_filter_message">Verbunden, aber keine Torrents entsprechen den aktuellen Filtern.</string>
+    <string name="torrents_show_all">Alle Torrents anzeigen</string>
     <string name="torrents_refresh">Aktualisieren</string>
+    <string name="torrents_add">Torrent hinzufügen</string>
     <string name="torrents_settings">Einstellungen</string>
+    <string name="torrents_retry">Erneut versuchen</string>
+    <string name="torrents_alt_speed_on">Alternative Tempolimits an</string>
+    <string name="torrents_alt_speed_off">Alternative Geschwindigkeitsbegrenzung aus</string>
     <!-- Speed limits dialog, opened from the toolbar's download/upload figures -->
+    <string name="speed_limits_open">Tempolimits einstellen</string>
+    <string name="speed_limits_title">Tempolimits</string>
+    <string name="speed_limits_subtitle">Feld auswählen, dann einen Wert eingeben · %1$s</string>
+    <string name="speed_limits_download">Download</string>
+    <string name="speed_limits_upload">Upload</string>
+    <string name="speed_limits_unlimited">Unbegrenzt</string>
+    <string name="speed_limits_no_limit">Kein Limit</string>
+    <string name="speed_limits_approx">= %1$s KB/s</string>
+    <string name="speed_limits_decimal">Dezimalpunkt</string>
+    <string name="speed_limits_backspace">Rücktaste</string>
+    <string name="speed_limits_set">Limits festlegen</string>
     <string name="filter_all">alle</string>
     <string name="filter_downloading">Wird heruntergeladen</string>
     <string name="filter_seeding">Seeding</string>
+    <string name="filter_completed">Fertig</string>
     <string name="filter_paused">Pausiert</string>
+    <string name="filter_error">Fehler</string>
     <!-- Navigation / filter drawer -->
+    <string name="drawer_open">Menü öffnen</string>
+    <string name="drawer_filter_hint">Nach Namen filtern</string>
+    <string name="drawer_clear_filter">Filter zurücksetzen</string>
     <string name="drawer_status_header">Status</string>
+    <string name="drawer_labels_header">Labels</string>
+    <string name="drawer_no_label">Kein Label</string>
+    <string name="drawer_trackers_header">Tracker</string>
+    <string name="drawer_connected_count">Verbunden · %1$d Torrents</string>
+    <string name="drawer_connecting">Verbinde…</string>
+    <string name="drawer_connection_error">Verbindungsfehler</string>
     <!-- Torrents bottom toolbar -->
+    <string name="toolbar_download_active">%d aktiv</string>
+    <string name="toolbar_upload_sharing">%d wird geteilt</string>
     <!-- Torrent row -->
+    <string name="torrent_row_eta_left">%s verbleibend</string>
+    <string name="torrent_row_complete">%1$s · fertig</string>
+    <string name="torrent_row_progress">%1$s von %2$s · %3$d%%</string>
+    <string name="torrent_row_peers">%d Peers</string>
     <!-- Torrent statuses -->
     <string name="status_downloading">Wird heruntergeladen</string>
     <string name="status_seeding">Seeding</string>
     <string name="status_paused">Pausiert</string>
+    <string name="status_checking">Überprüfe</string>
     <string name="status_queued">in Warteschlange</string>
+    <string name="status_error">Fehler</string>
+    <string name="status_unknown">Unbekannt</string>
+    <string name="status_metadata">Rufe Metadaten ab</string>
     <!-- Torrent details -->
+    <string name="details_back">Zurück</string>
     <string name="details_start">Start</string>
     <string name="details_pause">Pausieren</string>
+    <string name="details_start_now">Sofort starten</string>
     <string name="details_remove">Entfernen</string>
+    <string name="details_remove_title">Torrent entfernen?</string>
+    <string name="details_remove_message">%1$s wird vom Server entfernt.</string>
+    <string name="details_remove_also_data">Auch heruntergeladene Daten löschen</string>
     <string name="details_remove_confirm">Entfernen</string>
+    <string name="details_cancel">Abbrechen</string>
+    <string name="details_check_data">Daten überprüfen</string>
+    <string name="details_set_location">Download-Verzeichnis festlegen</string>
+    <string name="details_set_location_subtitle">für “%1$s”</string>
+    <string name="details_set_location_hint">Gebe Verzeichnispfad an</string>
+    <string name="details_set_location_known">Bekannte bzw. letzte Standorte</string>
+    <string name="details_set_location_move_note">Vorhandene Dateien für diesen Torrent werden in den neuen Ordner verschoben.</string>
+    <string name="details_set_location_rtorrent_warning">rTorrent kann nur den Zielpfad für die Dateien dieses Torrents ändern - sie werden nicht dorthin verschoben. Stelle sicher, dass die Dateien bereits am neuen Speicherort liegen, sonst werden für den Torrent fehlende Daten angezeigt.</string>
+    <string name="details_set_location_save">Zielpfad festlegen</string>
     <string name="details_set_label">Label erstellen</string>
+    <string name="details_set_label_subtitle">für “%1$s”</string>
+    <string name="selection_count">%1$d ausgewählt</string>
+    <string name="selection_select">Auswählen</string>
     <string name="selection_select_all">Alle auswählen</string>
     <string name="selection_start">Start</string>
     <string name="selection_pause">Pausieren</string>

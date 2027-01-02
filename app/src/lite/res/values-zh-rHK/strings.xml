@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Transdrone, as this flavor has always been called on Google Play -->
+    <string name="settings_url_hint">%1$s 網頁介面的完整地址，其餘部分將由 Transdrone 自動判斷。</string>
     <!-- Moving over from Transdrone 2, which had no RSS feeds either -->
+    <string name="legacy_import_file">匯入 Transdrone 2 設定</string>
+    <string name="legacy_import_file_summary">從 Transdrone 2 匯出的 settings.json 檔案新增伺服器</string>
+    <string name="legacy_import_invalid">這不是 Transdrone 2 設定檔案</string>
+    <string name="legacy_import_title">已從 Transdrone 2 匯入</string>
+    <string name="legacy_import_server_count">已轉移你的 Transdrone 2 設定：%1$d 個伺服器。</string>
+    <string name="legacy_skip_unsupported_client">%1$s：Transdrone 3 不支援此 Torrent 用戶端</string>
     <!-- Lite flavor: donate_available (bools.xml) is false, so this is never read -->
 </resources>
